@@ -1,0 +1,51 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:realfy/data/plano.dart';
+import 'package:realfy/logic/regras.dart';
+import 'package:realfy/models/dia.dart';
+import 'package:realfy/util/datas.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(Plano.carregar);
+
+  test('datas e sono', () {
+    expect(addDays('2026-11-30', 1), '2026-12-01');
+    expect(diaSemana('2026-11-30'), 1); // segunda
+    expect(horasSono('22:45', '06:45'), 8);
+    expect(fmtH(7.5), '7h30');
+    expect(fmtKg(42.5), '42,5');
+    expect(num_('79,4'), 79.4);
+  });
+
+  test('plano: semana do ciclo e séries', () {
+    expect(semanaCiclo('2026-11-16'), 1);
+    expect(semanaCiclo('2026-11-30'), 3);
+    expect(nSeries('2-3', '2026-11-20'), 2);
+    expect(nSeries('2-3', '2026-11-30'), 3);
+    expect(tipoDo({}, '2026-11-30'), 'A');
+    expect(tipoDo({}, '2026-11-29'), 'descanso');
+  });
+
+  test('progressão: só sobe carga ao bater o topo da faixa', () {
+    final ex = plano.treinos['A']!.ex.first, v = ex.v.first;
+    final dias = {
+      '2026-11-23': Dia('2026-11-23')..ex[v.id] = [Serie(kg: 40, reps: 12), Serie(kg: 40, reps: 12)],
+    };
+    final uv = ultimaVez(dias, v.id, '2026-11-30');
+    expect(uv?.k, '2026-11-23');
+    expect(sugestao(ex, v, uv), contains('Pode subir'));
+    dias['2026-11-23']!.ex[v.id] = [Serie(kg: 40, reps: 10), Serie(kg: 40, reps: 7)];
+    expect(sugestao(ex, v, ultimaVez(dias, v.id, '2026-11-30')), contains('abaixo de 8'));
+  });
+
+  test('JSON do dia ida e volta', () {
+    final d = Dia('2026-11-30')
+      ..tipo = 'A'
+      ..pesoKg = 79.4
+      ..refeicoes.add(Refeicao(id: '1', hora: '09:00', desc: '3 ovos', prot: 18));
+    final back = Dia.fromJson(d.date, d.toJson());
+    expect(back.pesoKg, 79.4);
+    expect(back.proteina, 18);
+    expect(back.tipo, 'A');
+  });
+}

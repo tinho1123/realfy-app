@@ -1,0 +1,697 @@
+{
+ "ciclo_inicio": "2026-11-16",
+ "prot_min": 130,
+ "prot_max": 160,
+ "sono_deitar": "22:45",
+ "sono_acordar": "06:45",
+ "guia": "https://claude.ai/artifact/X9cU5HZ3rFAQ5qiYqQATyg",
+ "incrementos": {
+  "halter": "+1 a 2 kg em cada halter",
+  "maquina": "+1 placa (2,5 a 5 kg)",
+  "leg": "+10 kg (5 kg de cada lado)",
+  "barra": "+2,5 a 5 kg no total"
+ },
+ "semana_padrao": {
+  "0": "descanso",
+  "1": "A",
+  "2": "cardio",
+  "3": "B",
+  "4": "cardio",
+  "5": "C",
+  "6": "cardio"
+ },
+ "tipo_nome": {
+  "A": "Treino A",
+  "B": "Treino B",
+  "C": "Treino C",
+  "cardio": "Cardio leve + alongamento",
+  "descanso": "Descanso"
+ },
+ "treinos": {
+  "A": {
+   "nome": "Treino A",
+   "sub": "Corpo superior",
+   "ex": [
+    {
+     "k": "supino",
+     "s": "2-3",
+     "r": [
+      8,
+      12
+     ],
+     "d": "2 min",
+     "poses": [
+      "benchA",
+      "benchB"
+     ],
+     "guia": "supino-reto",
+     "tec": "Escápulas para trás e para baixo, pés firmes, desce até a linha do peito com cotovelos a uns 45° do tronco.",
+     "v": [
+      {
+       "id": "supino-barra",
+       "nome": "Supino reto com barra",
+       "ref": 40,
+       "refTxt": "40 kg na barra (16/11)",
+       "inc": "barra"
+      },
+      {
+       "id": "supino-halter",
+       "nome": "Supino reto com halteres",
+       "ref": null,
+       "refTxt": "8–10 kg cada halter",
+       "inc": "halter"
+      }
+     ]
+    },
+    {
+     "k": "puxada",
+     "s": "2-3",
+     "r": [
+      8,
+      12
+     ],
+     "d": "2 min",
+     "poses": [
+      "pullA",
+      "pullB"
+     ],
+     "guia": "puxada-aberta",
+     "tec": "Peito alto, puxe a barra até o queixo/peito levando os cotovelos para baixo, sem jogar o tronco para trás.",
+     "v": [
+      {
+       "id": "puxada-aberta",
+       "nome": "Puxada frontal, pegada aberta",
+       "ref": 47,
+       "refTxt": "47 kg (16/11)",
+       "inc": "maquina"
+      }
+     ]
+    },
+    {
+     "k": "desenv",
+     "s": "2-3",
+     "r": [
+      8,
+      12
+     ],
+     "d": "90 s",
+     "poses": [
+      "pressA",
+      "pressB"
+     ],
+     "guia": "desenvolvimento",
+     "tec": "Costas apoiadas, abdômen firme, não arqueie a lombar, desce até a altura das orelhas.",
+     "v": [
+      {
+       "id": "desenv-maquina",
+       "nome": "Desenvolvimento na máquina",
+       "ref": 20,
+       "refTxt": "20 kg (16/11)",
+       "inc": "maquina"
+      },
+      {
+       "id": "desenvolvimento",
+       "nome": "Desenvolvimento com halteres sentado",
+       "ref": null,
+       "refTxt": "6–8 kg cada halter",
+       "inc": "halter"
+      }
+     ]
+    },
+    {
+     "k": "remadaA",
+     "s": "2-3",
+     "r": [
+      10,
+      12
+     ],
+     "d": "90 s",
+     "poses": [
+      "tbarA",
+      "tbarB"
+     ],
+     "guia": null,
+     "tec": "Joelhos levemente dobrados, tronco a uns 45° com a coluna reta, puxe até a barriga apertando as escápulas, desça devagar.",
+     "v": [
+      {
+       "id": "remada-cavalinho",
+       "nome": "Remada cavalinho (barra T)",
+       "ref": 20,
+       "refTxt": "20 kg (16/11)",
+       "inc": "barra"
+      }
+     ]
+    },
+    {
+     "k": "lateral",
+     "s": "2-3",
+     "r": [
+      12,
+      15
+     ],
+     "d": "60 s",
+     "poses": [
+      "latA",
+      "latB"
+     ],
+     "guia": "elevacao-lateral",
+     "tec": "Carga leve, cotovelos levemente dobrados, suba até a altura do ombro, sem balanço.",
+     "v": [
+      {
+       "id": "elevacao-lateral",
+       "nome": "Elevação lateral com halteres",
+       "ref": 6,
+       "refTxt": "6 kg cada (10 kg foi pesado demais)",
+       "inc": "halter"
+      }
+     ]
+    },
+    {
+     "k": "rosca",
+     "s": "2",
+     "r": [
+      10,
+      12
+     ],
+     "d": "60 s",
+     "poses": [
+      "curlA",
+      "curlB"
+     ],
+     "guia": "rosca-direta",
+     "tec": "Cotovelos colados ao corpo, sem impulso do tronco, descida em 2 segundos.",
+     "v": [
+      {
+       "id": "rosca-direta",
+       "nome": "Rosca direta com halteres",
+       "ref": 8,
+       "refTxt": "8 kg cada (16/11)",
+       "inc": "halter"
+      }
+     ]
+    },
+    {
+     "k": "triceps",
+     "s": "2",
+     "r": [
+      10,
+      12
+     ],
+     "d": "60 s",
+     "poses": [
+      "triA",
+      "triB"
+     ],
+     "guia": "triceps-corda",
+     "tec": "Cotovelos fixos ao lado do corpo; na corda, abra as mãos no final.",
+     "v": [
+      {
+       "id": "triceps-maquina",
+       "nome": "Tríceps na máquina de extensão",
+       "ref": 50,
+       "refTxt": "50 kg (16/11)",
+       "inc": "maquina"
+      },
+      {
+       "id": "triceps-corda",
+       "nome": "Tríceps na polia com corda",
+       "ref": null,
+       "refTxt": "10–15 kg",
+       "inc": "maquina"
+      }
+     ]
+    }
+   ]
+  },
+  "B": {
+   "nome": "Treino B",
+   "sub": "Pernas e core",
+   "ex": [
+    {
+     "k": "legpress",
+     "s": "2-3",
+     "r": [
+      10,
+      12
+     ],
+     "d": "2 min",
+     "poses": [
+      "legA",
+      "legB"
+     ],
+     "guia": "leg-press",
+     "tec": "Pés na largura dos ombros, desça até onde a lombar não sai do banco, não trave os joelhos no topo.",
+     "v": [
+      {
+       "id": "leg-press",
+       "nome": "Leg press 45°",
+       "ref": 110,
+       "refTxt": "110 kg (24/11 fez 100 e 120 × 12)",
+       "inc": "leg"
+      }
+     ]
+    },
+    {
+     "k": "goblet",
+     "s": "2-3",
+     "r": [
+      8,
+      12
+     ],
+     "d": "2 min",
+     "poses": [
+      "gobA",
+      "gobB"
+     ],
+     "guia": "goblet",
+     "tec": "Halter junto ao peito, joelhos na direção dos pés, tronco alto, calcanhar no chão.",
+     "v": [
+      {
+       "id": "goblet",
+       "nome": "Agachamento goblet com halter",
+       "ref": null,
+       "refTxt": "halter de 10–12 kg",
+       "inc": "halter"
+      }
+     ]
+    },
+    {
+     "k": "posterior",
+     "s": "2-3",
+     "r": [
+      8,
+      12
+     ],
+     "d": "2 min",
+     "poses": [
+      "rdlA",
+      "rdlB"
+     ],
+     "guia": "stiff",
+     "tec": "Stiff: joelhos levemente dobrados, quadril vai para trás, halteres rentes às coxas, coluna sempre neutra.",
+     "v": [
+      {
+       "id": "aducao",
+       "nome": "Adução de quadril (máquina)",
+       "ref": 80,
+       "refTxt": "80 kg × 15 (21/11)",
+       "inc": "maquina",
+       "r": [
+        12,
+        15
+       ],
+       "poses": [
+        "aducA",
+        "aducB"
+       ],
+       "tec": "Costas no encosto, feche as pernas apertando a parte interna da coxa e volte devagar, sem soltar o peso."
+      },
+      {
+       "id": "stiff",
+       "nome": "Stiff com halteres",
+       "ref": null,
+       "refTxt": "10–12 kg cada halter",
+       "inc": "halter"
+      }
+     ]
+    },
+    {
+     "k": "flexora",
+     "s": "2-3",
+     "r": [
+      10,
+      12
+     ],
+     "d": "90 s",
+     "poses": [
+      "curlLegA",
+      "curlLegB"
+     ],
+     "guia": "mesa-flexora",
+     "tec": "Quadril colado no banco, suba e desça controlando.",
+     "v": [
+      {
+       "id": "mesa-flexora",
+       "nome": "Mesa flexora",
+       "ref": 40,
+       "refTxt": "40 kg (24/11)",
+       "inc": "maquina"
+      }
+     ]
+    },
+    {
+     "k": "extensora",
+     "s": "2",
+     "r": [
+      12,
+      15
+     ],
+     "d": "90 s",
+     "poses": [
+      "extA",
+      "extB"
+     ],
+     "guia": "extensora",
+     "tec": "Movimento completo, segure 1 segundo em cima.",
+     "v": [
+      {
+       "id": "extensora",
+       "nome": "Cadeira extensora",
+       "ref": 42.5,
+       "refTxt": "42,5 kg (21/11)",
+       "inc": "maquina"
+      }
+     ]
+    },
+    {
+     "k": "panturrilha",
+     "s": "3",
+     "r": [
+      12,
+      15
+     ],
+     "d": "60 s",
+     "poses": [
+      "calfA",
+      "calfB"
+     ],
+     "guia": "panturrilha-maquina",
+     "tec": "Amplitude total, pausa de 1 segundo embaixo e em cima.",
+     "v": [
+      {
+       "id": "panturrilha",
+       "nome": "Panturrilha no leg press sentado",
+       "ref": 100,
+       "refTxt": "100 kg (24/11)",
+       "inc": "leg"
+      }
+     ]
+    },
+    {
+     "k": "prancha",
+     "s": "2-3",
+     "r": [
+      30,
+      45
+     ],
+     "unid": "s",
+     "d": "60 s",
+     "poses": [
+      "plankOk",
+      "plankBad"
+     ],
+     "guia": "prancha-academia",
+     "tec": "Glúteo e abdômen contraídos, corpo em linha reta, olhar para o chão.",
+     "v": [
+      {
+       "id": "prancha",
+       "nome": "Prancha",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null,
+       "tempo": true
+      }
+     ]
+    }
+   ]
+  },
+  "C": {
+   "nome": "Treino C",
+   "sub": "Superior e complementos",
+   "ex": [
+    {
+     "k": "inclinado",
+     "s": "2-3",
+     "r": [
+      8,
+      12
+     ],
+     "d": "2 min",
+     "poses": [
+      "inclA",
+      "inclB"
+     ],
+     "guia": "supino-inclinado",
+     "tec": "Mesmos cuidados do supino reto, banco baixo (uns 30°) para não virar exercício de ombro.",
+     "v": [
+      {
+       "id": "inclinado-barra",
+       "nome": "Supino inclinado com barra",
+       "ref": 40,
+       "refTxt": "40 kg (25/11); próxima 50 se 12 saírem fáceis",
+       "inc": "barra"
+      },
+      {
+       "id": "supino-inclinado",
+       "nome": "Supino inclinado com halteres",
+       "ref": null,
+       "refTxt": "8 kg cada halter",
+       "inc": "halter"
+      }
+     ]
+    },
+    {
+     "k": "remadaC",
+     "s": "2-3",
+     "r": [
+      8,
+      12
+     ],
+     "d": "90 s",
+     "poses": [
+      "rowA",
+      "rowB"
+     ],
+     "guia": "remada-unilateral",
+     "tec": "Peito apoiado (máquina) ou mão e joelho no banco (halter), costas retas, puxe levando o cotovelo para trás.",
+     "v": [
+      {
+       "id": "remada-maquina",
+       "nome": "Máquina de remada",
+       "ref": 42.5,
+       "refTxt": "42,5 kg (25/11)",
+       "inc": "maquina"
+      },
+      {
+       "id": "remada-unilateral",
+       "nome": "Remada unilateral com halter",
+       "ref": null,
+       "refTxt": "halter de 12–14 kg",
+       "inc": "halter",
+       "poses": [
+        "oneA",
+        "oneB"
+       ]
+      }
+     ]
+    },
+    {
+     "k": "neutra",
+     "s": "2-3",
+     "r": [
+      10,
+      12
+     ],
+     "d": "90 s",
+     "poses": [
+      "pullA",
+      "pullB"
+     ],
+     "guia": "puxada-neutra",
+     "tec": "Mesmo padrão da puxada do treino A, com o puxador de palmas viradas uma para a outra.",
+     "v": [
+      {
+       "id": "puxada-neutra",
+       "nome": "Puxada, pegada neutra",
+       "ref": 35,
+       "refTxt": "35–40 kg (25/11: 40 × 8)",
+       "inc": "maquina"
+      }
+     ]
+    },
+    {
+     "k": "peck",
+     "s": "2",
+     "r": [
+      12,
+      15
+     ],
+     "d": "60 s",
+     "poses": [
+      "pecA",
+      "pecB"
+     ],
+     "guia": "peck-deck",
+     "tec": "Cotovelos levemente dobrados, feche apertando o peito, volte devagar sem passar da linha dos ombros.",
+     "v": [
+      {
+       "id": "peck-deck",
+       "nome": "Crucifixo na máquina (peck deck)",
+       "ref": 40,
+       "refTxt": "40 kg (25/11)",
+       "inc": "maquina"
+      }
+     ]
+    },
+    {
+     "k": "inverso",
+     "s": "2",
+     "r": [
+      12,
+      15
+     ],
+     "d": "60 s",
+     "poses": [
+      "pecB",
+      "pecA"
+     ],
+     "guia": "crucifixo-inverso",
+     "tec": "Posterior do ombro: carga leve, abra até a linha dos ombros sem encolher.",
+     "v": [
+      {
+       "id": "crucifixo-inverso",
+       "nome": "Crucifixo inverso na máquina",
+       "ref": 20,
+       "refTxt": "20 kg (25/11)",
+       "inc": "maquina"
+      }
+     ]
+    },
+    {
+     "k": "martelo",
+     "s": "2",
+     "r": [
+      10,
+      12
+     ],
+     "d": "60 s",
+     "poses": [
+      "curlA",
+      "curlB"
+     ],
+     "guia": "rosca-martelo",
+     "tec": "Palmas viradas para o corpo o tempo todo, sem impulso.",
+     "v": [
+      {
+       "id": "rosca-martelo",
+       "nome": "Rosca martelo",
+       "ref": null,
+       "refTxt": "6–8 kg cada halter",
+       "inc": "halter"
+      }
+     ]
+    },
+    {
+     "k": "frances",
+     "s": "2",
+     "r": [
+      10,
+      12
+     ],
+     "d": "60 s",
+     "poses": [
+      "frA",
+      "frB"
+     ],
+     "guia": "triceps-frances",
+     "tec": "Cotovelos apontando para cima, desça o halter atrás da cabeça com controle.",
+     "v": [
+      {
+       "id": "triceps-frances",
+       "nome": "Tríceps francês com halter (sentado)",
+       "ref": null,
+       "refTxt": "8–10 kg (1 halter, duas mãos)",
+       "inc": "halter"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "atalhos": [
+  {
+   "d": "1 ovo",
+   "p": 6
+  },
+  {
+   "d": "2 ovos",
+   "p": 12
+  },
+  {
+   "d": "3 ovos",
+   "p": 18
+  },
+  {
+   "d": "Frango 100 g (carne, sem osso)",
+   "p": 28
+  },
+  {
+   "d": "Frango 150 g (carne, sem osso)",
+   "p": 42
+  },
+  {
+   "d": "Leite 1 copo (200 ml)",
+   "p": 6
+  },
+  {
+   "d": "Pão de queijo (1 unidade)",
+   "p": 2
+  },
+  {
+   "d": "Arroz 4 colheres",
+   "p": 3
+  },
+  {
+   "d": "Feijão 1 concha",
+   "p": 5
+  },
+  {
+   "d": "Aveia 3 colheres (30 g)",
+   "p": 4
+  },
+  {
+   "d": "Iogurte natural (170 g)",
+   "p": 7
+  },
+  {
+   "d": "Banana",
+   "p": 1
+  },
+  {
+   "d": "Whey 1 dose (30 g)",
+   "p": 22
+  }
+ ],
+ "cardapio": [
+  [
+   "~09:00 café no trabalho",
+   "Pão de queijo (2–3) + café + 2–3 ovos cozidos levados de casa",
+   "20–25 g"
+  ],
+  [
+   "12:00 almoço",
+   "4 colheres de arroz + 1 concha de feijão + 150 g de frango + salada + 1 colher de azeite",
+   "45 g"
+  ],
+  [
+   "16:00 lanche",
+   "Iogurte natural + 3 colheres de aveia + 1 fruta (ou pão com ovo)",
+   "12 g"
+  ],
+  [
+   "18:30 pré-treino",
+   "1 banana + 1 pão com ovo",
+   "8 g"
+  ],
+  [
+   "21:15 jantar",
+   "Arroz ou batata + 150 g de frango, carne moída ou 3 ovos + legumes",
+   "40 g"
+  ],
+  [
+   "Antes de dormir (opcional)",
+   "1 copo de leite (300 ml)",
+   "9 g"
+  ]
+ ]
+}

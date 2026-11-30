@@ -1,0 +1,14 @@
+# Servidor do coach do Realfy (Cloudflare Workers, plano grátis).
+name = "realfy-coach"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Modelo da IA (escolha do Wellington: Haiku 5.5, o mais barato). Para respostas mais caprichadas: "claude-opus-5-5".
+MODEL = "claude-haiku-5-5"
+
+# Segredos (NUNCA escreva aqui; use `npx wrangler secret put NOME`):
+#   ANTHROPIC_API_KEY  chave da API da Anthropic
+#   ACCESS_CODE        código que você digita no app
+#   PERFIL             seu perfil (idade, objetivo, rotina, restrições), em texto

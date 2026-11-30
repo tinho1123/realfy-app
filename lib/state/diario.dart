@@ -1,0 +1,66 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+import '../data/repositorio.dart';
+import '../models/dia.dart';
+
+/// Estado do app: todos os dias registrados + chat. As telas escutam este objeto.
+class Diario extends ChangeNotifier {
+  final Repositorio repo;
+  Diario(this.repo);
+
+  Map<String, Dia> dias = {};
+  List<ChatMsg> chat = [];
+  String? codigoCoach;
+
+  Future<void> carregar() async {
+    dias = await repo.carregarDias();
+    chat = await repo.carregarChat();
+    codigoCoach = await repo.lerConfig('codigo_coach');
+    notifyListeners();
+  }
+
+  Dia dia(String k) => dias[k] ?? Dia(k);
+
+  /// Altera um dia e salva.
+  void alterar(String k, void Function(Dia d) fn) {
+    final d = dias[k]?.copia() ?? Dia(k);
+    fn(d);
+    d.atualizado = DateTime.now().toIso8601String();
+    dias = {...dias, k: d};
+    notifyListeners();
+    repo.salvarDia(d);
+  }
+
+  void setChat(List<ChatMsg> msgs) {
+    chat = msgs.length > 40 ? msgs.sublist(msgs.length - 40) : msgs;
+    notifyListeners();
+    repo.salvarChat(chat);
+  }
+
+  void setCodigoCoach(String? c) {
+    codigoCoach = (c == null || c.isEmpty) ? null : c;
+    notifyListeners();
+    repo.salvarConfig('codigo_coach', codigoCoach);
+  }
+
+  String exportar() => const JsonEncoder.withIndent(' ')
+      .convert({'app': 'realfy', 'versao': 1, 'exportado': DateTime.now().toIso8601String(), 'days': dias.map((k, v) => MapEntry(k, v.toJson()))});
+
+  /// Aceita o backup do Realfy ou o export do protótipo (mapa de dias). Retorna quantos dias entraram.
+  int importar(String texto) {
+    final j = jsonDecode(texto);
+    final Map src = (j is Map && j['days'] is Map) ? j['days'] : j as Map;
+    final novos = <String, Dia>{};
+    src.forEach((k, v) {
+      if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch('$k') && v is Map) {
+        novos['$k'] = Dia.fromJson('$k', Map<String, dynamic>.from(v));
+      }
+    });
+    dias = {...dias, ...novos};
+    notifyListeners();
+    repo.salvarDias(novos.values);
+    return novos.length;
+  }
+}

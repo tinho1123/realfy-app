@@ -95,6 +95,8 @@ class Dia {
 
   Map<String, dynamic> toJson() => {
     'date': date,
+    if (pulados.isNotEmpty) 'pulados': pulados,
+    if (alongFeitos.isNotEmpty) 'alongFeitos': alongFeitos,
     if (tipo != null) 'tipo': tipo,
     if (status != null) 'status': status,
     if (inicio != null) 'inicio': inicio,

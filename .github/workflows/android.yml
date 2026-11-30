@@ -1,5 +1,9 @@
 # Compila o APK do Realfy a cada push e em cada pull request.
-# O APK fica para baixar na aba "Actions" do GitHub (artefato "realfy-apk").
+# Versão: o nome (ex.: 1.2.0) vem de "version:" no pubspec.yaml e o número do build
+# é o número da execução do GitHub Actions, que sempre aumenta (o Android exige isso
+# para instalar uma atualização por cima).
+# O APK sai como "realfy-v<versão>-build<n>.apk" nos Artifacts da execução.
+# Em push na main também vira uma Release com a tag v<versão>-build<n>.
 name: Android APK
 
 on:
@@ -7,6 +11,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -23,13 +30,59 @@ jobs:
           flutter-version: "3.50.1"
           channel: stable
           cache: true
+
+      - name: Definir versão
+        id: versao
+        run: |
+          NOME=$(grep -m1 '^version:' pubspec.yaml | sed -E 's/version:[[:space:]]*//; s/\+.*//')
+          BUILD=${{ github.run_number }}
+          echo "nome=$NOME" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "arquivo=realfy-v$NOME-build$BUILD" >> "$GITHUB_OUTPUT"
+          echo "Versão $NOME (build $BUILD)" >> "$GITHUB_STEP_SUMMARY"
+
+      # Chave de assinatura (Settings > Secrets and variables > Actions > Secrets):
+      # ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+      # Com a mesma chave, cada APK novo instala por cima do anterior sem perder os dados.
+      - name: Preparar assinatura
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS" ]; then
+            echo "::warning::Sem chave de assinatura nos Secrets: o APK sai com chave de debug e não atualiza por cima de outro."
+            exit 0
+          fi
+          echo "$KS" | base64 -d > android/app/realfy-release.jks
+          printf 'storeFile=realfy-release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS_PASS" "$ALIAS" "$KEY_PASS" > android/key.properties
+
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
       # COACH_URL é opcional: configure em Settings > Secrets and variables > Actions > Variables.
-      - run: flutter build apk --release --dart-define=COACH_URL=${{ vars.COACH_URL }}
+      - name: Compilar APK
+        run: >
+          flutter build apk --release
+          --build-name=${{ steps.versao.outputs.nome }}
+          --build-number=${{ steps.versao.outputs.build }}
+          --dart-define=APP_VERSAO=${{ steps.versao.outputs.nome }}
+          --dart-define=APP_BUILD=${{ steps.versao.outputs.build }}
+          --dart-define=COACH_URL=${{ vars.COACH_URL }}
+      - run: mv build/app/outputs/flutter-apk/app-release.apk ${{ steps.versao.outputs.arquivo }}.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: realfy-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: ${{ steps.versao.outputs.arquivo }}
+          path: ${{ steps.versao.outputs.arquivo }}.apk
           retention-days: 30
+      - name: Publicar Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.versao.outputs.nome }}-build${{ steps.versao.outputs.build }}" \
+            "${{ steps.versao.outputs.arquivo }}.apk" \
+            --title "Realfy ${{ steps.versao.outputs.nome }} (build ${{ steps.versao.outputs.build }})" \
+            --target "${{ github.sha }}" \
+            --generate-notes

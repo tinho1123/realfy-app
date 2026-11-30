@@ -15,10 +15,34 @@ Os dados ficam **salvos no próprio celular** por enquanto. Quando o login entra
 
 ## Como baixar o APK (sem instalar nada)
 
-1. Abra a aba **Actions** do repositório no GitHub.
-2. Entre na execução mais recente de **Android APK** que terminou com ✅.
-3. Em **Artifacts**, baixe `realfy-apk` (vem um .zip com o `app-release.apk`).
-4. Passe o APK para o celular e abra. O Android vai pedir para permitir "instalar apps de fontes desconhecidas".
+Cada APK sai com versão: o nome vem de `version:` no `pubspec.yaml` (ex.: `1.2.0`) e o número do build é o número da execução do GitHub Actions, que sempre aumenta. A versão aparece no app em **Perfil > Sobre**.
+
+- **Versões da main**: aba **Releases** do repositório, arquivo `realfy-v<versão>-build<n>.apk`.
+- **Pull requests**: aba **Actions** > execução de **Android APK** > **Artifacts** > `realfy-v<versão>-build<n>` (vem um .zip com o APK).
+
+Passe o APK para o celular e abra. O Android vai pedir para permitir "instalar apps de fontes desconhecidas".
+
+Para lançar uma versão nova (ex.: 1.3.0), mude `version:` no `pubspec.yaml`. O número do build não precisa ser mexido.
+
+### Chave de assinatura
+
+Para cada APK novo instalar por cima do anterior (sem perder os dados), todos precisam ser assinados com a mesma chave. Gere uma vez no seu computador (precisa do Java):
+
+```bash
+keytool -genkeypair -v -keystore realfy-release.jks -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias realfy
+base64 -w0 realfy-release.jks   # no macOS: base64 -i realfy-release.jks
+```
+
+E cadastre em **Settings > Secrets and variables > Actions > Secrets**:
+
+| Secret | Conteúdo |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | a saída do comando `base64` |
+| `ANDROID_KEYSTORE_PASSWORD` | a senha que você escolheu |
+| `ANDROID_KEY_ALIAS` | `realfy` |
+| `ANDROID_KEY_PASSWORD` | a mesma senha |
+
+Guarde o `.jks` e a senha num lugar seguro: sem eles não dá para atualizar o app (nem na Play Store). Sem os Secrets, o build usa uma chave de debug e avisa.
 
 ## Como rodar no computador (para desenvolver)
 

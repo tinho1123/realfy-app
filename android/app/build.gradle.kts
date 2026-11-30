@@ -14,6 +14,23 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Assinatura de release: o CI cria android/key.properties a partir dos Secrets do GitHub.
+    // Sem ele (build local), usa a chave de debug.
+    val keyProps = java.util.Properties()
+    val keyFile = rootProject.file("key.properties")
+    if (keyFile.exists()) keyFile.inputStream().use { keyProps.load(it) }
+
+    signingConfigs {
+        if (keyFile.exists()) {
+            create("release") {
+                storeFile = file(keyProps.getProperty("storeFile"))
+                storePassword = keyProps.getProperty("storePassword")
+                keyAlias = keyProps.getProperty("keyAlias")
+                keyPassword = keyProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     defaultConfig {
         // ID do app na Play Store (não pode mudar depois de publicar).
         applicationId = "com.realfy.app"
@@ -31,9 +48,7 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }

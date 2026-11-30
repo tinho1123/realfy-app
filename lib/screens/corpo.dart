@@ -26,7 +26,7 @@ class TelaCorpo extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = s.dia(k), dias = s.dias;
     final pts = (dias.keys.toList()..sort()).where((x) => dias[x]!.pesoKg != null).map((x) => (x, dias[x]!.pesoKg!, !dias[x]!.pesoJejum)).toList();
-    final prox = fotoDatas().firstWhere((x) => x.compareTo(k) >= 0);
+    final prox = fotoDatas(k).firstWhere((x) => x.compareTo(k) >= 0);
     final feitas = (dias.keys.where((x) => dias[x]!.fotos).toList()..sort());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

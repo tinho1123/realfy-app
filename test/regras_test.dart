@@ -33,9 +33,17 @@ void main() {
     };
     final uv = ultimaVez(dias, v.id, '2026-11-30');
     expect(uv?.k, '2026-11-23');
-    expect(sugestao(ex, v, uv), contains('Pode subir'));
+    expect(sugestao(ex, v, uv, '2026-11-30'), contains('Pode subir'));
+    // semana 7 (28/12): manter as cargas, mesmo batendo o topo
+    expect(sugestao(ex, v, uv, '2026-12-28'), contains('manter'));
     dias['2026-11-23']!.ex[v.id] = [Serie(kg: 40, reps: 10), Serie(kg: 40, reps: 7)];
-    expect(sugestao(ex, v, ultimaVez(dias, v.id, '2026-11-30')), contains('abaixo de 8'));
+    expect(sugestao(ex, v, ultimaVez(dias, v.id, '2026-11-30'), '2026-11-30'), contains('abaixo de 8'));
+  });
+
+  test('fotos: sempre existe uma próxima data', () {
+    final ds = fotoDatas('2030-06-01');
+    expect(ds.any((x) => x.compareTo('2030-06-01') >= 0), isTrue);
+    expect(ds.first, '2026-12-13');
   });
 
   test('JSON do dia ida e volta', () {

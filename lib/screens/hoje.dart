@@ -87,7 +87,7 @@ class TelaHoje extends StatelessWidget {
   };
 
   Widget? _fotos(BuildContext context) {
-    final prox = fotoDatas().where((f) => f.compareTo(addDays(k, -6)) >= 0).firstOrNull;
+    final prox = fotoDatas(k).where((f) => f.compareTo(addDays(k, -6)) >= 0).firstOrNull;
     if (prox == null || prox.compareTo(k) > 0 || s.dia(prox).fotos || s.dia(k).fotos) return null;
     return Cartao(
       children: [
@@ -286,7 +286,7 @@ class _CartaoExercicio extends StatelessWidget {
     final c = context.cores, dias = s.dias;
     final v = variante(dias, ex, k), d = s.dia(k), sets = d.ex[v.id] ?? [];
     final n = nSeries(ex.s, k), r = v.r ?? ex.r, poses = v.poses ?? ex.poses, tec = v.tec ?? ex.tec;
-    final uv = ultimaVez(dias, v.id, k), sg = sugestao(ex, v, uv);
+    final uv = ultimaVez(dias, v.id, k), sg = sugestao(ex, v, uv, k);
     final double? defKg = uv != null ? uv.sets.whereType<Serie>().where((x) => x.kg != null).lastOrNull?.kg : v.ref;
     final total = n > sets.length ? n : sets.length;
 

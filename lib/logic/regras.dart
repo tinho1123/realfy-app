@@ -18,9 +18,11 @@ String rirTexto(String k) {
   return 'ciclo 1 terminou: combine o ciclo 2 com seu coach';
 }
 
-List<String> fotoDatas() {
+/// Datas das fotos: 13/12, 10/01 e depois a cada 4 semanas, sempre cobrindo pelo menos até `ate`.
+List<String> fotoDatas([String? ate]) {
+  final limite = addDays(ate ?? hoje(), 28);
   final out = ['2026-12-13', '2027-01-10'];
-  while (out.length < 20) {
+  while (out.last.compareTo(limite) < 0) {
     out.add(addDays(out.last, 28));
   }
   return out;
@@ -50,7 +52,7 @@ Variante variante(Map<String, Dia> dias, Exercicio ex, String k) {
   return ex.v.firstWhere((x) => x.id == sel, orElse: () => ex.v.first);
 }
 
-String sugestao(Exercicio ex, Variante v, UltimaVez? uv) {
+String sugestao(Exercicio ex, Variante v, UltimaVez? uv, String k) {
   final r = v.r ?? ex.r;
   if (uv == null) {
     if (v.tempo) return '';
@@ -60,6 +62,8 @@ String sugestao(Exercicio ex, Variante v, UltimaVez? uv) {
   if (sets.isEmpty) return 'Última carga: ${fmtKg(uv.sets.whereType<Serie>().firstOrNull?.kg)} kg. Repita e anote as repetições.';
   final topo = sets.every((s) => s.reps! >= r[1]), abaixo = sets.any((s) => s.reps! < r[0]);
   if (v.tempo) return topo ? 'Segurou o tempo máximo em todas. Pode somar 5 a 10 s.' : 'Mantenha o tempo e capriche na forma.';
+  if (topo && semanaCiclo(k) == 7) return 'Bateu ${r[1]} em todas, mas esta é a semana de manter as cargas da semana 6. Repita a carga.';
+  if (topo && semanaCiclo(k) >= 8) return 'Bateu ${r[1]} em todas. Semana de avaliação: não suba a carga agora.';
   if (topo && v.inc != null) return 'Bateu ${r[1]} em todas da última vez. Pode subir: ${plano.incrementos[v.inc]}.';
   if (abaixo) return 'Na última vez ficou abaixo de ${r[0]} em alguma série. Mantenha a carga (ou desça um pouco) até completar a faixa.';
   return 'Mantenha a carga e tente 1 repetição a mais por série.';

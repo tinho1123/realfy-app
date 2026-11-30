@@ -69,17 +69,25 @@ class _TelaCoachState extends State<TelaCoach> {
   @override
   Widget build(BuildContext context) {
     final s = widget.s, c = context.cores;
+    final Widget corpo;
     if (coachUrl.isEmpty) {
-      return const Cartao(
+      corpo = Cartao(
         children: [
-          Titulo('Coach de IA (em breve)'),
-          Text('O chat com o coach precisa de um pequeno servidor para guardar a chave da IA com segurança. Ele ainda não foi ligado nesta versão.'),
+          Row(
+            spacing: 12,
+            children: [
+              IconeQuadro(Icons.auto_awesome_rounded),
+              const Expanded(child: Titulo('Seu coach de IA está chegando', size: 18)),
+            ],
+          ),
+          const Text(
+            'O chat com o coach precisa de um pequeno servidor para guardar a chave da IA com segurança. Ele ainda não foi ligado nesta versão.',
+          ),
           Pequeno('Enquanto isso, registre tudo nas abas. Seus dados ficam neste celular e o coach vai usá-los quando for ligado.', muted: true),
         ],
       );
-    }
-    if (s.codigoCoach == null) {
-      return Cartao(
+    } else if (s.codigoCoach == null) {
+      corpo = Cartao(
         children: [
           const Titulo('Código de acesso'),
           const Pequeno('Digite o código do coach. Ele fica salvo só neste celular e impede que outras pessoas usem o seu servidor.'),
@@ -98,63 +106,76 @@ class _TelaCoachState extends State<TelaCoach> {
           ),
         ],
       );
+    } else {
+      corpo = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          const Cartao(
+            children: [
+              Pequeno(
+                'Fale como no chat: "comi 3 ovos e arroz, deu quanto de proteína?", "o leg press ficou leve, subo?". Por enquanto o coach responde; o registro você faz nas abas.',
+              ),
+            ],
+          ),
+          if (s.chat.isEmpty) Center(child: Pequeno('Nenhuma conversa ainda.', muted: true)),
+          for (final m in s.chat)
+            Align(
+              alignment: m.role == 'user' ? Alignment.centerRight : (m.role == 'sys' ? Alignment.center : Alignment.centerLeft),
+              child: Container(
+                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .8),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: m.role == 'sys'
+                    ? null
+                    : BoxDecoration(
+                        color: m.role == 'user' ? c.accent : c.surface,
+                        border: m.role == 'user' ? null : Border.all(color: c.line),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                child: Text(
+                  m.content,
+                  style: TextStyle(color: m.role == 'user' ? c.accentInk : (m.role == 'sys' ? c.muted : c.ink), fontSize: m.role == 'sys' ? 12 : 15),
+                ),
+              ),
+            ),
+          if (_pendente)
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(padding: EdgeInsets.all(8), child: Text('Pensando…')),
+            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _msg,
+                  minLines: 1,
+                  maxLines: 5,
+                  decoration: const InputDecoration(hintText: 'Escreva para o coach'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(onPressed: _pendente ? null : _enviar, child: const Text('Enviar')),
+            ],
+          ),
+          if (s.chat.isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(onPressed: () => s.setChat([]), child: const Text('Limpar conversa')),
+            ),
+        ],
+      );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: [
-        const Cartao(
-          children: [
-            Pequeno(
-              'Fale como no chat: "comi 3 ovos e arroz, deu quanto de proteína?", "o leg press ficou leve, subo?". Por enquanto o coach responde; o registro você faz nas abas.',
-            ),
-          ],
+        Text(
+          'Coach',
+          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: c.ink),
         ),
-        if (s.chat.isEmpty) Center(child: Pequeno('Nenhuma conversa ainda.', muted: true)),
-        for (final m in s.chat)
-          Align(
-            alignment: m.role == 'user' ? Alignment.centerRight : (m.role == 'sys' ? Alignment.center : Alignment.centerLeft),
-            child: Container(
-              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: m.role == 'sys'
-                  ? null
-                  : BoxDecoration(
-                      color: m.role == 'user' ? c.accent : c.surface,
-                      border: m.role == 'user' ? null : Border.all(color: c.line),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-              child: Text(
-                m.content,
-                style: TextStyle(color: m.role == 'user' ? c.accentInk : (m.role == 'sys' ? c.muted : c.ink), fontSize: m.role == 'sys' ? 12 : 15),
-              ),
-            ),
-          ),
-        if (_pendente)
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(padding: EdgeInsets.all(8), child: Text('Pensando…')),
-          ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _msg,
-                minLines: 1,
-                maxLines: 5,
-                decoration: const InputDecoration(hintText: 'Escreva para o coach'),
-              ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(onPressed: _pendente ? null : _enviar, child: const Text('Enviar')),
-          ],
-        ),
-        if (s.chat.isNotEmpty)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(onPressed: () => s.setChat([]), child: const Text('Limpar conversa')),
-          ),
+        Pequeno('Tire dúvidas de treino e alimentação', muted: true),
+        const SizedBox(height: 16),
+        corpo,
       ],
     );
   }

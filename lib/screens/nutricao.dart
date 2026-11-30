@@ -1,0 +1,254 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../logic/regras.dart';
+import '../models/dia.dart';
+import '../state/diario.dart';
+import '../util/datas.dart';
+import '../widgets/comuns.dart';
+import '../widgets/desenhos.dart';
+import '../widgets/tema.dart';
+
+/// Aba Nutrição: proteína do dia, refeições, atalhos e cardápio.
+class TelaNutricao extends StatelessWidget {
+  final Diario s;
+  final String k;
+  const TelaNutricao({super.key, required this.s, required this.k});
+
+  void _add(String desc, int prot, String hora) =>
+      s.alterar(k, (d) => d.refeicoes.add(Refeicao(id: DateTime.now().microsecondsSinceEpoch.toRadixString(36), hora: hora, desc: desc, prot: prot)));
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores, d = s.dia(k);
+    final ms = [...d.refeicoes]..sort((a, b) => a.hora.compareTo(b.hora));
+    final p = d.proteina, falta = (plano.protMin - p).clamp(0, 999);
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _novaRefeicao(context),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Refeição', style: TextStyle(fontWeight: FontWeight.w700)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
+        children: espacar([
+          const Titulo('Nutrição', size: 30),
+          Cartao(
+            children: [
+              Row(
+                children: [
+                  SizedBox(
+                    width: 96,
+                    height: 96,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox.expand(
+                          child: CircularProgressIndicator(
+                            value: (p / plano.protMin).clamp(0, 1),
+                            strokeWidth: 10,
+                            backgroundColor: c.surface2,
+                            color: c.accent,
+                            strokeCap: StrokeCap.round,
+                          ),
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('$p', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+                            Text('gramas', style: TextStyle(fontSize: 11, color: c.muted)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Sobre('Proteína hoje'),
+                        const SizedBox(height: 4),
+                        Titulo(falta > 0 ? 'Faltam $falta g' : 'Meta batida!', size: 22),
+                        const SizedBox(height: 4),
+                        Pequeno('Meta diária: ${plano.protMin}–${plano.protMax} g', muted: true),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (falta > 0) Nota('Ideias rápidas: 3 ovos = 18 g · 150 g de frango = 42 g · 1 copo de leite = 6 g.', icone: Icons.egg_alt_outlined),
+            ],
+          ),
+          const Secao('Atalhos rápidos'),
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final a in plano.atalhos)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ActionChip(
+                      avatar: Icon(Icons.add_rounded, size: 18, color: c.accentDeep),
+                      label: Text('${a.d} · ${a.p} g', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      onPressed: () {
+                        _add(a.d, a.p, agoraHM());
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${a.d} adicionado (+${a.p} g)')));
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Secao(
+            'Refeições de hoje',
+            acao: Text(
+              '${ms.length}',
+              style: TextStyle(color: c.muted, fontWeight: FontWeight.w700),
+            ),
+          ),
+          if (ms.isEmpty)
+            Cartao(
+              children: [
+                Row(
+                  children: [
+                    const IconeQuadro(Icons.free_breakfast_outlined),
+                    const SizedBox(width: 12),
+                    Expanded(child: Pequeno('Nada registrado ainda. Comece pelo café: pão de queijo + 2 ovos cozidos dá uns 16 g.', muted: true)),
+                  ],
+                ),
+              ],
+            )
+          else
+            Cartao(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              gap: 0,
+              children: [
+                for (final m in ms)
+                  Dismissible(
+                    key: ValueKey(m.id),
+                    direction: DismissDirection.endToStart,
+                    background: Container(
+                      alignment: Alignment.centerRight,
+                      padding: const EdgeInsets.only(right: 20),
+                      color: c.warnSoft,
+                      child: Icon(Icons.delete_outline, color: c.warn),
+                    ),
+                    onDismissed: (_) => s.alterar(k, (x) => x.refeicoes.removeWhere((r) => r.id == m.id)),
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: c.surface2,
+                        child: Text(
+                          m.hora.split(':').first,
+                          style: TextStyle(fontWeight: FontWeight.w800, color: c.ink),
+                        ),
+                      ),
+                      title: Text(m.desc, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text(m.hora),
+                      trailing: Text(
+                        '${m.prot} g',
+                        style: TextStyle(fontWeight: FontWeight.w800, color: c.accentDeep, fontSize: 15),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          if (ms.isNotEmpty) Pequeno('Arraste uma refeição para a esquerda para apagar.', muted: true),
+          const Secao('Últimos 7 dias'),
+          Cartao(
+            children: [Barras7(k: k, valor: (dk) => protDia(s.dias, dk).toDouble(), meta: plano.protMin.toDouble())],
+          ),
+          const Secao('Cardápio do plano'),
+          Cartao(
+            gap: 14,
+            children: [
+              for (final item in plano.cardapio)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 4,
+                      height: 40,
+                      decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(4)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item[0], style: const TextStyle(fontWeight: FontWeight.w800)),
+                          Pequeno(item[1], muted: true),
+                        ],
+                      ),
+                    ),
+                    Pill(item[2], tom: TomPill.ok),
+                  ],
+                ),
+              Pequeno('Valores de proteína aproximados. Base barata: ovos, frango, arroz, banana, cenoura.', muted: true),
+            ],
+          ),
+        ], 14),
+      ),
+    );
+  }
+
+  Future<void> _novaRefeicao(BuildContext context) async {
+    final desc = TextEditingController(), prot = TextEditingController();
+    var hora = agoraHM();
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => Padding(
+          padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(ctx).bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: espacar([
+              const Titulo('Nova refeição', size: 22),
+              TextField(
+                controller: desc,
+                autofocus: true,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'O que você comeu?', hintText: 'Ex.: arroz, feijão e 150 g de frango'),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: prot,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Proteína', suffixText: 'g'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final t = await showTimePicker(context: ctx, initialTime: TimeOfDay.now());
+                        if (t != null) set(() => hora = '${pad(t.hour)}:${pad(t.minute)}');
+                      },
+                      icon: const Icon(Icons.schedule_rounded),
+                      label: Text(hora),
+                    ),
+                  ),
+                ],
+              ),
+              Pequeno('Não sabe a proteína? Use os atalhos como referência: 100 g de frango ≈ 28 g, 1 ovo ≈ 6 g.', muted: true),
+              FilledButton(
+                onPressed: () {
+                  final pr = num_(prot.text);
+                  if (desc.text.trim().isEmpty || pr == null) return;
+                  _add(desc.text.trim(), pr.round(), hora);
+                  Navigator.pop(ctx);
+                },
+                child: const Text('Salvar refeição'),
+              ),
+            ], 14),
+          ),
+        ),
+      ),
+    );
+  }
+}

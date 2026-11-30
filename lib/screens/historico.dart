@@ -33,36 +33,41 @@ class _TelaHistoricoState extends State<TelaHistorico> {
       if (x.compareTo(plano.cicloInicio) < 0) break;
       ks.add(x);
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
-      children: [
-        Cartao(
-          children: [
-            const Titulo('Evolução das cargas'),
-            DropdownButtonFormField<String>(
-              initialValue: cur.$2.id,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Exercício'),
-              items: [
-                for (final x in vs)
-                  DropdownMenuItem(
-                    value: x.$2.id,
-                    child: Text('${x.$1} · ${x.$2.nome}', overflow: TextOverflow.ellipsis),
-                  ),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Histórico e evolução', style: TextStyle(fontWeight: FontWeight.w800)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+
+        children: espacar([
+          Cartao(
+            children: [
+              const Titulo('Evolução das cargas'),
+              DropdownButtonFormField<String>(
+                initialValue: cur.$2.id,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Exercício'),
+                items: [
+                  for (final x in vs)
+                    DropdownMenuItem(
+                      value: x.$2.id,
+                      child: Text('${x.$1} · ${x.$2.nome}', overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _sel = v ?? _sel),
+              ),
+              if (pts.isEmpty)
+                const Pequeno('Ainda sem registro deste exercício.', muted: true)
+              else ...[
+                if (pts.length > 1) GraficoLinha([for (final p in pts) (p.$1, p.$2, false)], porIndice: true),
+                for (final p in pts.reversed) LinhaEntre(Text(fmtData(p.$1)), Pequeno(fmtSets(p.$3))),
               ],
-              onChanged: (v) => setState(() => _sel = v ?? _sel),
-            ),
-            if (pts.isEmpty)
-              const Pequeno('Ainda sem registro deste exercício.', muted: true)
-            else ...[
-              if (pts.length > 1) GraficoLinha([for (final p in pts) (p.$1, p.$2, false)], porIndice: true),
-              for (final p in pts.reversed) LinhaEntre(Text(fmtData(p.$1)), Pequeno(fmtSets(p.$3))),
             ],
-          ],
-        ),
-        Cartao(children: [const Titulo('Últimos dias'), for (final x in ks) _linha(dias, x, k)]),
-      ],
+          ),
+          Cartao(children: [const Titulo('Últimos dias'), for (final x in ks) _linha(dias, x, k)]),
+        ], 14),
+      ),
     );
   }
 

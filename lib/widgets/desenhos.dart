@@ -22,7 +22,7 @@ class Pose extends StatelessWidget {
     final c = context.cores;
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
-      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(14)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,6 +44,17 @@ class Pose extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Só o desenho, sem moldura.
+class PoseSimples extends StatelessWidget {
+  final String nome;
+  const PoseSimples(this.nome, {super.key});
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: 200 / 140,
+    child: CustomPaint(painter: _PosePainter(Poses.get(nome), context.cores)),
+  );
 }
 
 class ParPoses extends StatelessWidget {

@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
 import '../logic/regras.dart';
 import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
+import '../widgets/tema.dart';
 import 'checkin.dart';
 
+/// Aba Corpo: peso (com a pesagem de segunda), sono, fotos e check-in.
 class TelaCorpo extends StatelessWidget {
   final Diario s;
   final String k;
@@ -24,153 +25,187 @@ class TelaCorpo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final d = s.dia(k), dias = s.dias;
+    final c = context.cores, d = s.dia(k), dias = s.dias;
     final pts = (dias.keys.toList()..sort()).where((x) => dias[x]!.pesoKg != null).map((x) => (x, dias[x]!.pesoKg!, !dias[x]!.pesoJejum)).toList();
+    final jejum = pts.where((p) => !p.$3).toList();
+    final variacao = jejum.length >= 2 ? jejum.last.$2 - jejum.first.$2 : null;
     final prox = fotoDatas(k).firstWhere((x) => x.compareTo(k) >= 0);
-    final feitas = (dias.keys.where((x) => dias[x]!.fotos).toList()..sort());
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
-      children: [
+    final feitas = dias.keys.where((x) => dias[x]!.fotos).toList()..sort();
+    final segunda = diaSemana(k) == 1;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      children: espacar([
+        const Titulo('Corpo', size: 30),
+        // Peso
         Cartao(
           children: [
-            LinhaEntre(const Titulo('Sono da noite passada'), Pill('meta ${plano.sonoDeitar}–${plano.sonoAcordar}')),
             Row(
-              spacing: 10,
+              children: [
+                const IconeQuadro(Icons.monitor_weight_outlined),
+                const SizedBox(width: 12),
+                const Expanded(child: Titulo('Peso', size: 18)),
+                Pill(segunda ? 'hoje é dia de pesar' : 'pesagem às segundas', tom: segunda && d.pesoKg == null ? TomPill.warn : TomPill.normal),
+              ],
+            ),
+            if (pts.isNotEmpty)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(fmtKg(pts.last.$2), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, height: 1)),
+                  const SizedBox(width: 4),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: Text(
+                      'kg',
+                      style: TextStyle(color: c.muted, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  const Spacer(),
+                  if (variacao != null)
+                    Pill(
+                      '${variacao > 0 ? '+' : ''}${fmtKg(double.parse(variacao.toStringAsFixed(1)))} kg desde ${fmtData(jejum.first.$1)}',
+                      tom: TomPill.ok,
+                    ),
+                ],
+              ),
+            CampoSalva(
+              rotulo: segunda ? 'Peso de hoje, em jejum' : 'Peso de hoje',
+              dica: 'Ex.: 79,4',
+              sufixo: 'kg',
+              teclado: tecladoDecimal,
+              valor: d.pesoKg != null ? fmtKg(d.pesoKg) : '',
+              onSalvar: (t) {
+                final kg = num_(t);
+                s.alterar(k, (x) {
+                  if (kg != null && kg > 40 && kg < 200) {
+                    x.pesoKg = kg;
+                  } else if (kg == null) {
+                    x.pesoKg = null;
+                  }
+                });
+              },
+            ),
+            Segmentos<bool>(
+              opcoes: const [(true, 'Em jejum'), (false, 'Depois de comer')],
+              valor: d.pesoJejum,
+              onChanged: (v) => s.alterar(k, (x) => x.pesoJejum = v),
+            ),
+            if (pts.length >= 2) GraficoLinha(pts),
+            Pequeno(
+              pts.length >= 2
+                  ? 'Ponto cheio = em jejum. Compare só pesagens em jejum: 1 kg de um dia para o outro é água, não gordura.'
+                  : 'Pese às segundas, ao acordar, depois do banheiro e antes de comer. O gráfico aparece a partir da segunda pesagem.',
+              muted: true,
+            ),
+          ],
+        ),
+        // Sono
+        Cartao(
+          children: [
+            Row(
+              children: [
+                const IconeQuadro(Icons.bedtime_outlined),
+                const SizedBox(width: 12),
+                const Expanded(child: Titulo('Sono', size: 18)),
+                Pill('meta ${plano.sonoDeitar}–${plano.sonoAcordar}'),
+              ],
+            ),
+            Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => _hora(context, d.deitou, (v) => s.alterar(k, (x) => x.deitou = v)),
-                    child: Text('Deitei: ${d.deitou ?? '--:--'}'),
+                  child: _horaBotao(
+                    context,
+                    c,
+                    'Deitei',
+                    d.deitou,
+                    Icons.nightlight_round,
+                    () => _hora(context, d.deitou, (v) => s.alterar(k, (x) => x.deitou = v)),
                   ),
                 ),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => _hora(context, d.acordou, (v) => s.alterar(k, (x) => x.acordou = v)),
-                    child: Text('Acordei: ${d.acordou ?? '--:--'}'),
+                  child: _horaBotao(
+                    context,
+                    c,
+                    'Acordei',
+                    d.acordou,
+                    Icons.wb_sunny_outlined,
+                    () => _hora(context, d.acordou, (v) => s.alterar(k, (x) => x.acordou = v)),
                   ),
                 ),
               ],
             ),
             Pequeno(
-              '${d.sonoHoras != null ? 'Dormiu ${fmtH(d.sonoHoras)}.' : 'Preencha ao acordar.'} Celular longe da cama 30 min antes ajuda a pegar no sono.',
+              d.sonoHoras != null
+                  ? 'Você dormiu ${fmtH(d.sonoHoras)} esta noite.'
+                  : 'Preencha ao acordar. Celular longe da cama 30 min antes ajuda a pegar no sono.',
               muted: true,
             ),
             Barras7(k: k, valor: (dk) => s.dia(dk).sonoHoras, meta: 8, horas: true),
           ],
         ),
+        // Fotos
         Cartao(
           children: [
-            const LinhaEntre(Titulo('Peso'), Pill('segunda, em jejum')),
             Row(
-              spacing: 10,
               children: [
-                Expanded(
-                  child: CampoSalva(
-                    rotulo: 'Peso hoje (kg)',
-                    dica: 'Ex.: 79,4',
-                    teclado: tecladoDecimal,
-                    valor: d.pesoKg != null ? fmtKg(d.pesoKg) : '',
-                    onSalvar: (t) {
-                      final kg = num_(t);
-                      s.alterar(k, (x) => (kg != null && kg > 40 && kg < 200) ? x.pesoKg = kg : (kg == null ? x.pesoKg = null : null));
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: DropdownButtonFormField<bool>(
-                    initialValue: d.pesoJejum,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Como pesou'),
-                    items: const [
-                      DropdownMenuItem(value: true, child: Text('Em jejum')),
-                      DropdownMenuItem(value: false, child: Text('Depois de comer')),
-                    ],
-                    onChanged: (v) => s.alterar(k, (x) => x.pesoJejum = v ?? true),
-                  ),
-                ),
+                const IconeQuadro(Icons.photo_camera_outlined),
+                const SizedBox(width: 12),
+                const Expanded(child: Titulo('Fotos de evolução', size: 18)),
+                const Pill('a cada 4 semanas'),
               ],
             ),
-            if (pts.length >= 2) ...[
-              GraficoLinha(pts),
-              const Pequeno('Ponto cheio = em jejum; vazio = depois de comer ou vestido.', muted: true),
-            ] else
-              Pequeno(pts.isNotEmpty ? '1 pesagem registrada. O gráfico aparece a partir da segunda.' : 'Nenhuma pesagem ainda.', muted: true),
-            const Pequeno('Compare só pesagens em jejum. Variação de 1 kg de um dia para o outro é água, não gordura.', muted: true),
-          ],
-        ),
-        Cartao(
-          children: [
-            const LinhaEntre(Titulo('Fotos de evolução'), Pill('a cada 4 semanas')),
             Text.rich(
               TextSpan(
                 children: [
                   const TextSpan(text: 'Próximas fotos: '),
                   TextSpan(
                     text: fmtDiaLongo(prox),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ],
               ),
             ),
-            const Pequeno('Frente, lado e costas; mesma luz, mesmo lugar, de manhã em jejum. Guarde no celular numa pasta só delas.'),
+            const Pequeno('Frente, lado e costas. Mesma luz, mesmo lugar, de manhã em jejum. As fotos ficam no seu celular.', muted: true),
+            if (prox.compareTo(addDays(k, 6)) <= 0 && !s.dia(prox).fotos)
+              FilledButton.icon(
+                onPressed: () => s.alterar(prox, (x) => x.fotos = true),
+                icon: const Icon(Icons.check_rounded),
+                label: const Text('Já tirei as fotos'),
+              ),
             if (feitas.isNotEmpty) Pequeno('Já tirou em: ${feitas.map(fmtData).join(', ')}.', muted: true),
           ],
         ),
-        CartaoCheckin(s: s, dom: lastSunday(k)),
-        Cartao(
+        CartaoCheckin(s: s, dom: diaSemana(k) == 0 ? k : lastSunday(k)),
+      ], 16),
+    );
+  }
+
+  Widget _horaBotao(BuildContext context, Cores c, String rot, String? v, IconData ic, VoidCallback onTap) => Material(
+    color: c.surface2,
+    borderRadius: BorderRadius.circular(14),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
           children: [
-            const Titulo('Seus dados'),
-            const Pequeno(
-              'Por enquanto tudo fica salvo só neste celular. Quando tiver login, os dados vão para a nuvem. Até lá, faça backup antes de trocar de aparelho.',
-            ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            Icon(ic, color: c.accentDeep, size: 20),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                OutlinedButton(
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: s.exportar()));
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context)
-                          .showSnackBar(const SnackBar(content: Text('Backup copiado. Cole num lugar seguro (ex.: e-mail para você).')));
-                    }
-                  },
-                  child: const Text('Copiar backup'),
+                Text(
+                  rot,
+                  style: TextStyle(fontSize: 12, color: c.muted, fontWeight: FontWeight.w600),
                 ),
-                OutlinedButton(onPressed: () => _importar(context), child: const Text('Importar backup')),
+                Text(v ?? '--:--', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
               ],
             ),
           ],
         ),
-      ],
-    );
-  }
-
-  Future<void> _importar(BuildContext context) async {
-    final c = TextEditingController();
-    final texto = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Importar backup'),
-        content: TextField(
-          controller: c,
-          maxLines: 8,
-          decoration: const InputDecoration(hintText: 'Cole aqui o texto do backup'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('Importar')),
-        ],
       ),
-    );
-    if (texto == null || texto.trim().isEmpty || !context.mounted) return;
-    String msg;
-    try {
-      msg = '${s.importar(texto)} dias importados.';
-    } catch (_) {
-      msg = 'Texto inválido.';
-    }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-  }
+    ),
+  );
 }

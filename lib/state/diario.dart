@@ -14,11 +14,39 @@ class Diario extends ChangeNotifier {
   List<ChatMsg> chat = [];
   String? codigoCoach;
 
+  /// Perfil e preferências (salvos no celular).
+  String? nome;
+  String tema = 'sistema'; // sistema, claro, escuro
+  bool apresentado = false;
+
   Future<void> carregar() async {
     dias = await repo.carregarDias();
     chat = await repo.carregarChat();
     codigoCoach = await repo.lerConfig('codigo_coach');
+    nome = await repo.lerConfig('nome');
+    tema = await repo.lerConfig('tema') ?? 'sistema';
+    apresentado = await repo.lerConfig('apresentado') == '1';
     notifyListeners();
+  }
+
+  String get primeiroNome => (nome ?? '').trim().split(' ').first;
+
+  void setNome(String n) {
+    nome = n.trim().isEmpty ? null : n.trim();
+    notifyListeners();
+    repo.salvarConfig('nome', nome);
+  }
+
+  void setTema(String t) {
+    tema = t;
+    notifyListeners();
+    repo.salvarConfig('tema', t);
+  }
+
+  void concluirApresentacao() {
+    apresentado = true;
+    notifyListeners();
+    repo.salvarConfig('apresentado', '1');
   }
 
   Dia dia(String k) => dias[k] ?? Dia(k);

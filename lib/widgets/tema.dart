@@ -1,54 +1,63 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Cores do Realfy (mesma paleta do protótipo), com tema claro e escuro.
+/// Identidade visual do Realfy: verde sobre branco, com modo escuro.
 @immutable
 class Cores extends ThemeExtension<Cores> {
-  final Color bg, surface, ink, muted, line, accent, accentInk, accentSoft, fig, warn, warnSoft, ok, okSoft;
+  final Color bg, surface, surface2, ink, muted, line, accent, accentInk, accentSoft, accentDeep, fig, warn, warnSoft, ok, okSoft, sombra;
   const Cores({
     required this.bg,
     required this.surface,
+    required this.surface2,
     required this.ink,
     required this.muted,
     required this.line,
     required this.accent,
     required this.accentInk,
     required this.accentSoft,
+    required this.accentDeep,
     required this.fig,
     required this.warn,
     required this.warnSoft,
     required this.ok,
     required this.okSoft,
+    required this.sombra,
   });
 
   static const claro = Cores(
-    bg: Color(0xFFF3F5F4),
+    bg: Color(0xFFF6F8F7),
     surface: Color(0xFFFFFFFF),
-    ink: Color(0xFF18201E),
-    muted: Color(0xFF5B6865),
-    line: Color(0xFFD6DEDB),
-    accent: Color(0xFF0D7A6B),
+    surface2: Color(0xFFF0F4F2),
+    ink: Color(0xFF0F1A14),
+    muted: Color(0xFF627069),
+    line: Color(0xFFE2E8E5),
+    accent: Color(0xFF14A04B),
     accentInk: Color(0xFFFFFFFF),
-    accentSoft: Color(0xFFE0F1ED),
-    fig: Color(0xFF15302B),
-    warn: Color(0xFFB4471B),
-    warnSoft: Color(0xFFFBE9E1),
-    ok: Color(0xFF1F7A3A),
-    okSoft: Color(0xFFE2F3E6),
+    accentSoft: Color(0xFFE5F6EC),
+    accentDeep: Color(0xFF0B6B32),
+    fig: Color(0xFF15301F),
+    warn: Color(0xFFC2410C),
+    warnSoft: Color(0xFFFFEDE3),
+    ok: Color(0xFF14A04B),
+    okSoft: Color(0xFFE5F6EC),
+    sombra: Color(0x140F1A14),
   );
   static const escuro = Cores(
-    bg: Color(0xFF111816),
-    surface: Color(0xFF19221F),
-    ink: Color(0xFFE7EEEC),
-    muted: Color(0xFF9AAAA6),
-    line: Color(0xFF2C3935),
-    accent: Color(0xFF4CC4AE),
-    accentInk: Color(0xFF0B1A17),
-    accentSoft: Color(0xFF1D332E),
-    fig: Color(0xFFD9EBE6),
-    warn: Color(0xFFF08A5D),
-    warnSoft: Color(0xFF3A2219),
-    ok: Color(0xFF5FCF7F),
-    okSoft: Color(0xFF18301F),
+    bg: Color(0xFF0B110E),
+    surface: Color(0xFF151D18),
+    surface2: Color(0xFF1C2620),
+    ink: Color(0xFFEAF2ED),
+    muted: Color(0xFF94A39B),
+    line: Color(0xFF26322B),
+    accent: Color(0xFF34D17A),
+    accentInk: Color(0xFF06150C),
+    accentSoft: Color(0xFF173324),
+    accentDeep: Color(0xFF7BE5A8),
+    fig: Color(0xFFD7EBDF),
+    warn: Color(0xFFFF8A4C),
+    warnSoft: Color(0xFF3A2216),
+    ok: Color(0xFF34D17A),
+    okSoft: Color(0xFF173324),
+    sombra: Color(0x00000000),
   );
 
   @override
@@ -65,45 +74,85 @@ ThemeData temaRealfy(Cores c, Brightness b) {
   final base = ThemeData(
     useMaterial3: true,
     brightness: b,
-    colorScheme: ColorScheme.fromSeed(seedColor: c.accent, brightness: b, primary: c.accent, onPrimary: c.accentInk, surface: c.surface),
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: c.accent,
+      brightness: b,
+      primary: c.accent,
+      onPrimary: c.accentInk,
+      surface: c.surface,
+      onSurface: c.ink,
+    ),
     scaffoldBackgroundColor: c.bg,
     extensions: [c],
   );
+  final r12 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
   return base.copyWith(
     textTheme: base.textTheme.apply(bodyColor: c.ink, displayColor: c.ink),
+    appBarTheme: AppBarTheme(backgroundColor: c.bg, foregroundColor: c.ink, elevation: 0, scrolledUnderElevation: 0, centerTitle: false),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: c.bg,
+      fillColor: c.surface2,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: c.line),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: c.line),
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: c.accent, width: 2),
       ),
+      labelStyle: TextStyle(color: c.muted),
+      hintStyle: TextStyle(color: c.muted.withValues(alpha: .7)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(44, 46),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        minimumSize: const Size(48, 52),
+        shape: r12,
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(44, 46),
+        minimumSize: const Size(48, 52),
         foregroundColor: c.ink,
-        side: BorderSide(color: c.line),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        side: BorderSide(color: c.line, width: 1.5),
+        shape: r12,
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
     ),
-    navigationBarTheme: NavigationBarThemeData(backgroundColor: c.surface, indicatorColor: c.accentSoft, height: 66),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: c.accent,
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: c.surface,
+      indicatorColor: c.accentSoft,
+      height: 68,
+      surfaceTintColor: Colors.transparent,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => TextStyle(
+          fontSize: 12,
+          fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          color: s.contains(WidgetState.selected) ? c.ink : c.muted,
+        ),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? c.accentDeep : c.muted)),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: c.surface2,
+      selectedColor: c.accentSoft,
+      side: BorderSide.none,
+      shape: StadiumBorder(),
+      labelStyle: TextStyle(color: c.ink),
+    ),
     dividerColor: c.line,
+    dividerTheme: DividerThemeData(color: c.line, space: 1),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: c.ink,
+      contentTextStyle: TextStyle(color: c.surface),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: c.surface, showDragHandle: true),
   );
 }

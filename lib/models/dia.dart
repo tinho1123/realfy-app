@@ -42,6 +42,10 @@ class Dia {
   double? cardioMin;
   String? cardioAp;
   bool along = false;
+  List<String> alongFeitos = [];
+
+  /// Exercícios pulados (máquina ocupada) e não feitos no fim do treino.
+  List<String> pulados = [];
   List<Refeicao> refeicoes = [];
   String? deitou, acordou;
   double? pesoKg;
@@ -61,6 +65,8 @@ class Dia {
       ..obsHist = j['obsHist']
       ..along = j['along'] == true
       ..fotos = j['fotos'] == true
+      ..pulados = ((j['pulados'] as List?) ?? []).map((e) => '$e').toList()
+      ..alongFeitos = ((j['alongFeitos'] as List?) ?? []).map((e) => '$e').toList()
       ..atualizado = j['atualizado'];
     (j['ex'] as Map?)?.forEach((k, v) {
       d.ex['$k'] = (v as List).map((s) => s == null ? null : Serie.fromJson(Map<String, dynamic>.from(s))).toList();
@@ -89,6 +95,8 @@ class Dia {
 
   Map<String, dynamic> toJson() => {
     'date': date,
+    if (pulados.isNotEmpty) 'pulados': pulados,
+    if (alongFeitos.isNotEmpty) 'alongFeitos': alongFeitos,
     if (tipo != null) 'tipo': tipo,
     if (status != null) 'status': status,
     if (inicio != null) 'inicio': inicio,

@@ -50,10 +50,15 @@ void main() {
     final d = Dia('2026-11-30')
       ..tipo = 'A'
       ..pesoKg = 79.4
-      ..refeicoes.add(Refeicao(id: '1', hora: '09:00', desc: '3 ovos', prot: 18));
+      ..refeicoes.add(Refeicao(id: '1', hora: '09:00', desc: '3 ovos', prot: 18))
+      ..pulados.add('supino-barra')
+      ..alongFeitos.add('peito');
     final back = Dia.fromJson(d.date, d.toJson());
     expect(back.pesoKg, 79.4);
     expect(back.proteina, 18);
     expect(back.tipo, 'A');
+    expect(back.pulados, ['supino-barra']);
+    expect(back.alongFeitos, ['peito']);
+    expect(Dia.fromJson(d.date, back.copia().toJson()).pulados, ['supino-barra']);
   });
 }

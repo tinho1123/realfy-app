@@ -30,7 +30,7 @@ class _TelaHistoricoState extends State<TelaHistorico> {
     final ks = <String>[];
     for (var i = 0; i < 28; i++) {
       final x = addDays(k, -i);
-      if (x.compareTo(plano.cicloInicio) < 0) break;
+      if (x.compareTo(cicloInicio) < 0) break;
       ks.add(x);
     }
     return Scaffold(

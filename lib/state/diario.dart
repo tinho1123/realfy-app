@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../data/repositorio.dart';
+import '../logic/prescricao.dart';
 import '../models/dia.dart';
+import '../models/perfil.dart';
 
 /// Estado do app: todos os dias registrados + chat. As telas escutam este objeto.
 class Diario extends ChangeNotifier {
@@ -19,6 +21,9 @@ class Diario extends ChangeNotifier {
   String tema = 'sistema'; // sistema, claro, escuro
   bool apresentado = false;
 
+  /// Avaliação inicial (triagem). Nula até a pessoa responder.
+  Perfil? perfil;
+
   Future<void> carregar() async {
     dias = await repo.carregarDias();
     chat = await repo.carregarChat();
@@ -26,6 +31,13 @@ class Diario extends ChangeNotifier {
     nome = await repo.lerConfig('nome');
     tema = await repo.lerConfig('tema') ?? 'sistema';
     apresentado = await repo.lerConfig('apresentado') == '1';
+    final pj = await repo.lerConfig('perfil');
+    if (pj != null) {
+      try {
+        perfil = Perfil.fromJson(Map<String, dynamic>.from(jsonDecode(pj)));
+      } catch (_) {}
+    }
+    perfilAtual = perfil;
     notifyListeners();
   }
 
@@ -47,6 +59,13 @@ class Diario extends ChangeNotifier {
     apresentado = true;
     notifyListeners();
     repo.salvarConfig('apresentado', '1');
+  }
+
+  void setPerfil(Perfil p) {
+    perfil = p;
+    perfilAtual = p;
+    notifyListeners();
+    repo.salvarConfig('perfil', jsonEncode(p.toJson()));
   }
 
   Dia dia(String k) => dias[k] ?? Dia(k);

@@ -10,6 +10,7 @@ import 'screens/corpo.dart';
 import 'screens/inicio.dart';
 import 'screens/nutricao.dart';
 import 'screens/treino.dart';
+import 'screens/triagem.dart';
 import 'state/diario.dart';
 import 'util/datas.dart';
 import 'widgets/desenhos.dart';
@@ -67,6 +68,8 @@ class _RaizState extends State<Raiz> {
         ? Splash(key: const ValueKey('splash'), fim: () => setState(() => _splash = false))
         : !s.apresentado
         ? Apresentacao(key: const ValueKey('apresentacao'), s: s)
+        : s.perfil == null
+        ? Triagem(key: const ValueKey('triagem'), s: s)
         : Inicio(key: const ValueKey('inicio'), diario: s);
     return AnimatedSwitcher(duration: const Duration(milliseconds: 400), child: tela);
   }

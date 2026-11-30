@@ -1,12 +1,45 @@
 import '../data/plano.dart';
 import '../models/dia.dart';
+import '../models/perfil.dart';
+import 'prescricao.dart';
 import '../util/datas.dart';
 
 /// Regras do plano (progressão, séries por semana, resumos). Mesma lógica do protótipo.
 Plano get plano => Plano.atual;
 
-int semanaCiclo(String k) => (diffDays(plano.cicloInicio, k) / 7).floor() + 1;
-int nSeries(String s, String k) => s == '2-3' ? (semanaCiclo(k) <= 2 ? 2 : 3) : int.parse(s);
+String get cicloInicio => perfilAtual?.inicio ?? plano.cicloInicio;
+int semanaCiclo(String k) => (diffDays(cicloInicio, k) / 7).floor() + 1;
+
+/// Séries do exercício. Com avaliação feita, vem do objetivo/experiência
+/// (iniciante faz uma série a menos nas 2 primeiras semanas).
+int nSeries(String s, String k) {
+  final p = rx;
+  if (p != null) return p.iniciante && semanaCiclo(k) <= 2 ? (p.series - 1).clamp(2, 9) : p.series;
+  return s == '2-3' ? (semanaCiclo(k) <= 2 ? 2 : 3) : int.parse(s);
+}
+
+/// Faixa de repetições (ou segundos, nos exercícios de tempo).
+List<int> faixa(Exercicio ex, Variante v) {
+  final p = rx;
+  if (v.tempo || p == null) return v.r ?? ex.r;
+  return [p.repMin, p.repMax];
+}
+
+/// Descanso entre séries.
+String descansoDe(Exercicio ex) {
+  final p = rx;
+  return p != null && p.objetivo != 'massa' ? p.descansoTxt : ex.d;
+}
+
+Map<int, String> get semanaPadrao => rx?.semana ?? plano.semanaPadrao;
+int get protMin => rx?.protMin ?? plano.protMin;
+int get protMax => rx?.protMax ?? plano.protMax;
+
+/// Repetições que devem sobrar na série (reserva), pela semana do ciclo.
+int sobraReps(String k) {
+  final w = semanaCiclo(k);
+  return w <= 2 ? 3 : (w <= 4 ? 2 : 1);
+}
 
 String rirTexto(String k) {
   final w = semanaCiclo(k);
@@ -28,7 +61,7 @@ List<String> fotoDatas([String? ate]) {
   return out;
 }
 
-String tipoDo(Map<String, Dia> dias, String k) => dias[k]?.tipo ?? plano.semanaPadrao[diaSemana(k)]!;
+String tipoDo(Map<String, Dia> dias, String k) => dias[k]?.tipo ?? semanaPadrao[diaSemana(k)]!;
 bool isMusc(String t) => t == 'A' || t == 'B' || t == 'C';
 int protDia(Map<String, Dia> dias, String k) => dias[k]?.proteina ?? 0;
 
@@ -53,9 +86,10 @@ Variante variante(Map<String, Dia> dias, Exercicio ex, String k) {
 }
 
 String sugestao(Exercicio ex, Variante v, UltimaVez? uv, String k) {
-  final r = v.r ?? ex.r;
+  final r = faixa(ex, v);
   if (uv == null) {
     if (v.tempo) return '';
+    if (rx != null || v.ref == null) return 'Primeira vez neste exercício: faça o teste de carga abaixo e o app calcula o seu peso.';
     return (v.ref != null && v.ref! > 0) ? 'Carga de referência: ${v.refTxt}.' : 'Ponto de partida: ${v.refTxt}. Faça uma série de teste e ajuste.';
   }
   final sets = uv.sets.whereType<Serie>().where((s) => s.reps != null).toList();
@@ -135,14 +169,15 @@ ResumoSemana semanaResumo(Map<String, Dia> dias, String domingo) {
 String contexto(Map<String, Dia> dias, String k) {
   final d = dias[k] ?? Dia(k), tipo = tipoDo(dias, k);
   final l = <String>[
-    'Agora: $k ${agoraHM()} (semana ${semanaCiclo(k)} do ciclo 1; ${rirTexto(k)}).',
+    if (perfilAtual != null) perfilTexto(perfilAtual!),
+    'Agora: $k ${agoraHM()} (semana ${semanaCiclo(k)} do ciclo; ${rirTexto(k)}).',
     'Hoje: ${plano.tipoNome[tipo]}; status ${d.status ?? 'pendente'}. ${resumoTreino(dias, k)}.',
     'Proteína hoje: ${d.proteina} g (${d.refeicoes.isEmpty ? 'nada registrado' : d.refeicoes.map((m) => '${m.hora} ${m.desc} ${m.prot}g').join('; ')}).',
   ];
   if (isMusc(tipo)) {
     l.add(
       'Exercícios de hoje: ${plano.treinos[tipo]!.ex.map((ex) {
-        final v = variante(dias, ex, k), uv = ultimaVez(dias, v.id, k), r = v.r ?? ex.r;
+        final v = variante(dias, ex, k), uv = ultimaVez(dias, v.id, k), r = faixa(ex, v);
         return '${v.nome}, ${nSeries(ex.s, k)}×${r[0]}–${r[1]}${uv != null ? ', última vez ${fmtData(uv.k)} ${fmtSets(uv.sets, tempo: v.tempo)}' : ', referência ${v.refTxt}'}';
       }).join(' | ')}',
     );
@@ -156,4 +191,11 @@ String contexto(Map<String, Dia> dias, String k) {
   }
   l.add('Últimos 7 dias: ${ult.join(' | ')}');
   return l.join('\n');
+}
+
+String perfilTexto(Perfil p) {
+  final r = prescrever(p);
+  return 'Perfil: ${p.sexo == 'f' ? 'mulher' : 'homem'}, ${p.idade} anos, ${fmtKg(p.pesoKg)} kg, ${p.alturaCm} cm; objetivo ${nomesObjetivo[p.objetivo]}; '
+      'experiência ${p.experiencia}; ${p.dias} dias/semana. Plano: ${r.series} séries de ${r.repMin}–${r.repMax}, descanso ${r.descansoTxt}, '
+      '~${r.kcal} kcal/dia, proteína ${r.protMin}–${r.protMax} g.${p.precisaLiberacao ? ' Respondeu SIM em perguntas de saúde: orientar liberação médica.' : ''}';
 }

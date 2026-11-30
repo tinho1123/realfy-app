@@ -51,7 +51,7 @@ class _TriagemState extends State<Triagem> {
     1 => _corpoOk,
     2 => _exp != null,
     3 => [for (var i = 0; i < _nPerguntas; i++) _saude[i]].every((x) => x != null),
-    _ => true,
+    _ => _corpoOk && _objetivo != null && _exp != null && [for (var i = 0; i < _nPerguntas; i++) _saude[i]].every((x) => x != null),
   };
 
   Perfil get _perfil => Perfil(

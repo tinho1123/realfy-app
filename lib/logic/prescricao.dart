@@ -25,6 +25,9 @@ class Prescricao {
   final int kcal, tmb, protMin, protMax;
   final double aguaL, imc;
   final bool liberacao, iniciante;
+
+  /// Menor de 18: as faixas de IMC de adulto não valem.
+  final bool menor;
   const Prescricao({
     required this.objetivo,
     required this.repMin,
@@ -42,6 +45,7 @@ class Prescricao {
     required this.imc,
     required this.liberacao,
     required this.iniciante,
+    this.menor = false,
   });
 
   String get descansoTxt => descansoSeg >= 120 ? '${descansoSeg ~/ 60} min' : '$descansoSeg s';
@@ -49,6 +53,7 @@ class Prescricao {
   int get diasCardio => semana.values.where((t) => t == 'cardio').length;
 
   String get imcTxt {
+    if (menor) return 'para menores de 18, avalie com um profissional pela curva de crescimento';
     if (imc < 18.5) return 'abaixo do peso';
     if (imc < 25) return 'peso adequado';
     if (imc < 30) return 'sobrepeso';
@@ -124,6 +129,7 @@ Prescricao prescrever(Perfil p) {
     imc: p.pesoKg / (altM * altM),
     liberacao: liberacao,
     iniciante: iniciante,
+    menor: p.idade < 18,
   );
 }
 

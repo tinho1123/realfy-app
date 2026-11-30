@@ -53,4 +53,10 @@ void main() {
     expect(cargaDeTrabalho(10, 15, 12, 2), 10);
     expect(cargaDeTrabalho(10, 25, 12, 2), isNull);
   });
+
+  test('menor de 18 não recebe faixa de IMC de adulto', () {
+    final p = _p()..idade = 16;
+    expect(prescrever(p).imcTxt, contains('menores de 18'));
+    expect(prescrever(_p()).imcTxt, 'peso adequado');
+  });
 }

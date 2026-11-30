@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/prescricao.dart';
+
 import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
@@ -79,7 +81,8 @@ class _SessaoCardioState extends State<SessaoCardio> {
   @override
   Widget build(BuildContext context) {
     final c = context.cores, min = segundos ~/ 60, sg = segundos % 60;
-    final meta = (segundos / (25 * 60)).clamp(0.0, 1.0);
+    final cMin = rx?.cardioMin ?? 20, cMax = rx?.cardioMax ?? 30;
+    final meta = (segundos / (((cMin + cMax) / 2) * 60)).clamp(0.0, 1.0);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Cardio leve', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -87,7 +90,7 @@ class _SessaoCardioState extends State<SessaoCardio> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: espacar([
-          const Pequeno('20 a 30 minutos num ritmo em que dá para conversar. Depois vem o alongamento de 10 minutos.', muted: true),
+          Pequeno('$cMin a $cMax minutos num ritmo em que dá para conversar. Depois vem o alongamento de 10 minutos.', muted: true),
           const Secao('Aparelho'),
           Row(
             children: [
@@ -138,7 +141,7 @@ class _SessaoCardioState extends State<SessaoCardio> {
                         style: const TextStyle(fontSize: 52, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()]),
                       ),
                       Text(
-                        segundos >= 20 * 60 ? 'Meta atingida!' : 'meta: 20–30 min',
+                        segundos >= cMin * 60 ? 'Meta atingida!' : 'meta: $cMin–$cMax min',
                         style: TextStyle(color: c.muted, fontWeight: FontWeight.w600),
                       ),
                     ],

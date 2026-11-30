@@ -65,7 +65,7 @@ export default {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {
       const res = await client.messages.create({
-        model: env.MODEL || "claude-opus-5-5",
+        model: env.MODEL || "claude-haiku-5-5",
         max_tokens: 2000,
         output_config: { effort: "low" },
         system: [

@@ -1,10 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/prescricao.dart';
 import '../state/diario.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import 'abertura.dart';
+import 'triagem.dart';
 
 /// Perfil e configurações: nome, tema (claro/escuro) e backup dos dados.
 class TelaPerfil extends StatelessWidget {
@@ -39,12 +41,41 @@ class TelaPerfil extends StatelessWidget {
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [Titulo(s.nome ?? 'Sem nome', size: 20), Pequeno('Plano: hipertrofia · ciclo 1', muted: true)],
+                        children: [
+                          Titulo(s.nome ?? 'Sem nome', size: 20),
+                          Pequeno(s.perfil == null ? 'Avaliação não feita' : 'Objetivo: ${nomesObjetivo[s.perfil!.objetivo]}', muted: true),
+                        ],
                       ),
                     ),
                   ],
                 ),
                 CampoSalva(rotulo: 'Seu nome', valor: s.nome ?? '', onSalvar: s.setNome),
+              ],
+            ),
+            const Secao('Avaliação e plano'),
+            Cartao(
+              children: [
+                if (rx != null) ...[
+                  Pequeno(
+                    '${rx!.diasMusc} dias de musculação${rx!.diasCardio > 0 ? ' + ${rx!.diasCardio} de cardio' : ''} · ${rx!.series} séries de ${rx!.repMin}–${rx!.repMax} · '
+                    '${rx!.kcal} kcal e ${rx!.protMin}–${rx!.protMax} g de proteína por dia',
+                  ),
+                  if (rx!.liberacao) const Nota('Lembre de passar pelo médico antes de aumentar a intensidade.', aviso: true),
+                ] else
+                  const Pequeno('Responda a avaliação para o app montar o treino e a alimentação para o seu objetivo.', muted: true),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (ctx) => Triagem(s: s, aoConcluir: () => Navigator.pop(ctx)),
+                      ),
+                    ),
+                    icon: const Icon(Icons.assignment_outlined),
+                    label: Text(s.perfil == null ? 'Fazer avaliação' : 'Refazer avaliação'),
+                  ),
+                ),
               ],
             ),
             const Secao('Aparência'),

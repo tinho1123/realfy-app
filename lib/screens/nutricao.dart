@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/prescricao.dart';
 import '../logic/regras.dart';
 import '../models/dia.dart';
 import '../state/diario.dart';
@@ -21,7 +22,7 @@ class TelaNutricao extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.cores, d = s.dia(k);
     final ms = [...d.refeicoes]..sort((a, b) => a.hora.compareTo(b.hora));
-    final p = d.proteina, falta = (plano.protMin - p).clamp(0, 999);
+    final p = d.proteina, falta = (protMin - p).clamp(0, 999);
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
@@ -45,7 +46,7 @@ class TelaNutricao extends StatelessWidget {
                       children: [
                         SizedBox.expand(
                           child: CircularProgressIndicator(
-                            value: (p / plano.protMin).clamp(0, 1),
+                            value: (p / protMin).clamp(0, 1),
                             strokeWidth: 10,
                             backgroundColor: c.surface2,
                             color: c.accent,
@@ -71,7 +72,7 @@ class TelaNutricao extends StatelessWidget {
                         const SizedBox(height: 4),
                         Titulo(falta > 0 ? 'Faltam $falta g' : 'Meta batida!', size: 22),
                         const SizedBox(height: 4),
-                        Pequeno('Meta diária: ${plano.protMin}–${plano.protMax} g', muted: true),
+                        Pequeno('Meta diária: $protMin–$protMax g${rx != null ? ' · ${rx!.kcal} kcal' : ''}', muted: true),
                       ],
                     ),
                   ),
@@ -157,7 +158,7 @@ class TelaNutricao extends StatelessWidget {
           if (ms.isNotEmpty) Pequeno('Arraste uma refeição para a esquerda para apagar.', muted: true),
           const Secao('Últimos 7 dias'),
           Cartao(
-            children: [Barras7(k: k, valor: (dk) => protDia(s.dias, dk).toDouble(), meta: plano.protMin.toDouble())],
+            children: [Barras7(k: k, valor: (dk) => protDia(s.dias, dk).toDouble(), meta: protMin.toDouble())],
           ),
           const Secao('Cardápio do plano'),
           Cartao(

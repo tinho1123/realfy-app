@@ -60,7 +60,7 @@ class TelaTreino extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores, d = s.dia(k);
-    final sugerido = plano.semanaPadrao[diaSemana(k)]!;
+    final sugerido = semanaPadrao[diaSemana(k)]!;
     final atual = d.tipo ?? sugerido;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),

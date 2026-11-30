@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/prescricao.dart';
 import '../logic/regras.dart';
 import '../state/diario.dart';
 import '../util/datas.dart';
@@ -59,13 +60,7 @@ class TelaInicio extends StatelessWidget {
         ),
         _cartaoTreino(context, c, d.status, tipo),
         Linha3([
-          Metrica(
-            icone: Icons.egg_alt_outlined,
-            valor: '$p g',
-            rotulo: 'proteína de ${plano.protMin} g',
-            progresso: p / plano.protMin,
-            onTap: () => irPara(2),
-          ),
+          Metrica(icone: Icons.egg_alt_outlined, valor: '$p g', rotulo: 'proteína de $protMin g', progresso: p / protMin, onTap: () => irPara(2)),
           Metrica(icone: Icons.bedtime_outlined, valor: fmtH(d.sonoHoras), rotulo: 'sono esta noite', onTap: () => irPara(3)),
           Metrica(
             icone: Icons.monitor_weight_outlined,
@@ -87,6 +82,12 @@ class TelaInicio extends StatelessWidget {
             Pequeno('${rirTexto(k)[0].toUpperCase()}${rirTexto(k).substring(1)} nas séries desta semana.', muted: true),
           ],
         ),
+        if (rx?.liberacao == true)
+          const Nota(
+            'Pela sua avaliação de saúde, passe por um médico antes de treinar pesado. Até lá, o treino fica no nível mais leve.',
+            aviso: true,
+            icone: Icons.medical_services_outlined,
+          ),
         if (diaSemana(k) == 1 && d.pesoKg == null)
           Cartao(
             onTap: () => irPara(3),

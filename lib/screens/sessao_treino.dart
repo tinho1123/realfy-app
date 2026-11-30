@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/plano.dart';
+import '../logic/prescricao.dart';
 import '../logic/regras.dart';
 import '../models/dia.dart';
 import '../state/diario.dart';
@@ -221,9 +222,9 @@ class _SessaoTreinoState extends State<SessaoTreino> {
 
   Widget _corpo(BuildContext context) {
     final c = context.cores, chave = fila[atual], e = ex(chave), v = variante(s.dias, e, k), d = s.dia(k);
-    final n = nSeries(e.s, k), r = v.r ?? e.r, poses = v.poses ?? e.poses, sets = d.ex[v.id] ?? [];
+    final n = nSeries(e.s, k), r = faixa(e, v), poses = v.poses ?? e.poses, sets = d.ex[v.id] ?? [];
     final uv = ultimaVez(s.dias, v.id, k), sg = sugestao(e, v, uv, k);
-    final double? defKg = uv != null ? uv.sets.whereType<Serie>().where((x) => x.kg != null).lastOrNull?.kg : v.ref;
+    final double? defKg = uv != null ? uv.sets.whereType<Serie>().where((x) => x.kg != null).lastOrNull?.kg : (rx == null ? v.ref : null);
     final feitos = fila.where(concluido).length;
     final total = n > sets.length ? n : sets.length;
     final ultimoPendente = fila.where((x) => !concluido(x) && x != chave).isEmpty;
@@ -260,7 +261,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
             children: [
               Pill('$n séries', tom: TomPill.ok, icone: Icons.repeat_rounded),
               Pill('${r[0]}–${r[1]} ${v.tempo ? 'segundos' : 'repetições'}', tom: TomPill.ok, icone: Icons.tag_rounded),
-              Pill('descanso ${e.d}', icone: Icons.timer_outlined),
+              Pill('descanso ${descansoDe(e)}', icone: Icons.timer_outlined),
             ],
           ),
           if (e.v.length > 1)
@@ -276,6 +277,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
           _comoFazer(c, v.tec ?? e.tec, e),
           if (sg.isNotEmpty) Nota(sg, icone: Icons.trending_up_rounded),
           if (uv != null) Pequeno('Última vez (${fmtData(uv.k)}): ${fmtSets(uv.sets, tempo: v.tempo)}', muted: true),
+          if (uv == null && !v.tempo && !sets.any((x) => x != null && x.temDado)) _TesteCarga(s: s, k: k, v: v, r: r, n: n),
           _tabelaSeries(c, v, r, total, sets, defKg, e),
         ], 16),
       ),
@@ -462,7 +464,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
                 });
                 HapticFeedback.mediumImpact();
                 // Descansa se ainda faltam séries deste exercício
-                _iniciarDescanso(segundosDe(e.d));
+                _iniciarDescanso(segundosDe(descansoDe(e)));
                 if (nSeries(e.s, k) - seriesFeitas(e.k) <= 0) {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Exercício concluído! Descanse e toque em Próximo.')));
                 }
@@ -601,6 +603,96 @@ class _Resumo extends StatelessWidget {
           ], 18),
         ),
       ),
+    );
+  }
+}
+
+/// Teste de carga: a pessoa faz uma série com um peso leve, anota quantas repetições
+/// conseguiu e o app calcula a carga das séries de trabalho.
+class _TesteCarga extends StatefulWidget {
+  final Diario s;
+  final String k;
+  final Variante v;
+  final List<int> r;
+  final int n;
+  const _TesteCarga({required this.s, required this.k, required this.v, required this.r, required this.n});
+  @override
+  State<_TesteCarga> createState() => _TesteCargaState();
+}
+
+class _TesteCargaState extends State<_TesteCarga> {
+  final _kg = TextEditingController(), _reps = TextEditingController();
+  String? _erro;
+
+  double get _passo => switch (widget.v.inc) {
+    'halter' => 1,
+    'leg' => 5,
+    _ => 2.5,
+  };
+
+  void _calcular() {
+    final kg = double.tryParse(_kg.text.trim().replaceAll(',', '.')), reps = int.tryParse(_reps.text.trim());
+    if (kg == null || reps == null || kg <= 0 || reps < 1) {
+      setState(() => _erro = 'Preencha o peso e quantas repetições você fez.');
+      return;
+    }
+    if (reps > 20) {
+      setState(() => _erro = 'Passou de 20 repetições: o peso está leve demais para calcular. Suba um pouco e teste de novo.');
+      return;
+    }
+    final sobra = sobraReps(widget.k) + (rx?.liberacao == true ? 1 : 0);
+    final carga = cargaDeTrabalho(kg, reps, widget.r[1], sobra, passo: _passo)!;
+    widget.s.alterar(widget.k, (d) => d.ex[widget.v.id] = [for (var i = 0; i < widget.n; i++) Serie(kg: carga)]);
+    FocusScope.of(context).unfocus();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Sua carga: ${fmtKg(carga)} kg${widget.v.inc == 'halter' ? ' em cada halter' : ''}. Já preenchi as séries.')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    return Cartao(
+      cor: c.accentSoft,
+      children: [
+        Row(
+          children: [
+            IconeQuadro(Icons.calculate_outlined, fundo: c.surface),
+            const SizedBox(width: 12),
+            const Expanded(child: Titulo('Teste de carga', size: 17)),
+          ],
+        ),
+        Text(
+          '1. Escolha um peso que pareça leve${widget.v.inc == 'halter' ? ' (em cada halter)' : ''}.\n'
+          '2. Faça as repetições com boa forma e pare quando sentir que só aguentaria mais 2 ou 3.\n'
+          '3. Anote o peso e quantas fez. O app calcula o peso para ${widget.r[0]}–${widget.r[1]} repetições.',
+          style: TextStyle(height: 1.5, color: c.ink),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _kg,
+                keyboardType: tecladoDecimal,
+                decoration: const InputDecoration(labelText: 'Peso do teste', suffixText: 'kg'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: _reps,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Repetições'),
+              ),
+            ),
+          ],
+        ),
+        if (_erro != null) Pequeno(_erro!, cor: c.warn),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(onPressed: _calcular, icon: const Icon(Icons.auto_fix_high_rounded), label: const Text('Calcular minha carga')),
+        ),
+      ],
     );
   }
 }

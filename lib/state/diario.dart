@@ -4,8 +4,11 @@ import 'package:flutter/foundation.dart';
 
 import '../data/repositorio.dart';
 import '../logic/prescricao.dart';
+import '../logic/regras.dart';
 import '../models/dia.dart';
 import '../models/perfil.dart';
+import '../servicos/notificacoes.dart';
+import '../util/datas.dart';
 
 /// Estado do app: todos os dias registrados + chat. As telas escutam este objeto.
 class Diario extends ChangeNotifier {
@@ -24,6 +27,9 @@ class Diario extends ChangeNotifier {
   /// Avaliação inicial (triagem). Nula até a pessoa responder.
   Perfil? perfil;
 
+  /// Preferências de lembretes no celular.
+  Lembretes lembretes = Lembretes();
+
   Future<void> carregar() async {
     dias = await repo.carregarDias();
     chat = await repo.carregarChat();
@@ -38,6 +44,7 @@ class Diario extends ChangeNotifier {
       } catch (_) {}
     }
     perfilAtual = perfil;
+    lembretes = Lembretes.ler(await repo.lerConfig('lembretes'));
     notifyListeners();
   }
 
@@ -66,7 +73,28 @@ class Diario extends ChangeNotifier {
     perfilAtual = p;
     notifyListeners();
     repo.salvarConfig('perfil', jsonEncode(p.toJson()));
+    reagendarLembretes();
   }
+
+  void setLembretes(Lembretes l) {
+    lembretes = l;
+    notifyListeners();
+    repo.salvarConfig('lembretes', jsonEncode(l.toJson()));
+    reagendarLembretes();
+  }
+
+  /// Na primeira vez que o app abre depois da avaliação, pede a permissão de notificação.
+  Future<void> prepararNotificacoes() async {
+    if (await repo.lerConfig('notif_pedida') == null) {
+      await Notificacoes.pedirPermissao();
+      await repo.salvarConfig('notif_pedida', '1');
+    }
+    await reagendarLembretes();
+  }
+
+  /// Reagenda as notificações conforme a semana do plano e as datas das fotos.
+  Future<void> reagendarLembretes() =>
+      Notificacoes.agendar(lembretes, semanaPadrao, fotoDatas(hoje()).where((x) => x.compareTo(hoje()) >= 0).toList());
 
   Dia dia(String k) => dias[k] ?? Dia(k);
 

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/plano.dart';
 import '../logic/prescricao.dart';
+import '../servicos/notificacoes.dart';
 import '../logic/regras.dart';
 import '../models/dia.dart';
 import '../state/diario.dart';
@@ -74,6 +75,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
   @override
   void dispose() {
     _timer?.cancel();
+    Notificacoes.descansoCancelar();
     _scroll.dispose();
     super.dispose();
   }
@@ -86,25 +88,53 @@ class _SessaoTreinoState extends State<SessaoTreino> {
   bool concluido(String chave) => seriesFeitas(chave) >= nSeries(ex(chave).s, k);
   bool deixadoPraDepois(String chave) => s.dia(k).pulados.contains(chave);
 
+  DateTime? _fimDescanso;
+
   void _iniciarDescanso(int seg) {
     _timer?.cancel();
+    _fimDescanso = DateTime.now().add(Duration(seconds: seg));
     setState(() {
       descansoTotal = seg;
       descansoRestante = seg;
     });
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+    _avisarDescanso();
+    // A contagem é calculada pelo horário de término, então continua certa
+    // mesmo se o app ficar em segundo plano.
+    _timer = Timer.periodic(const Duration(milliseconds: 500), (t) {
       if (!mounted) return t.cancel();
-      setState(() => descansoRestante--);
-      if (descansoRestante <= 0) {
+      final r = (_fimDescanso!.difference(DateTime.now()).inMilliseconds / 1000).ceil();
+      if (r != descansoRestante) setState(() => descansoRestante = r < 0 ? 0 : r);
+      if (r <= 0) {
         t.cancel();
-        HapticFeedback.heavyImpact();
-        SystemSound.play(SystemSoundType.alert);
+        if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+          Notificacoes.descansoCancelar();
+          HapticFeedback.heavyImpact();
+          SystemSound.play(SystemSoundType.alert);
+        }
       }
     });
   }
 
+  void _avisarDescanso() {
+    if (!s.lembretes.descanso || _fimDescanso == null) return;
+    final chave = fila[atual], e = ex(chave);
+    Notificacoes.descansoIniciar(_fimDescanso!, variante(s.dias, e, k).nome);
+  }
+
+  void _somarDescanso(int seg) {
+    if (_fimDescanso == null) return;
+    _fimDescanso = _fimDescanso!.add(Duration(seconds: seg));
+    setState(() {
+      descansoRestante += seg;
+      descansoTotal += seg;
+    });
+    _avisarDescanso();
+  }
+
   void _pararDescanso() {
     _timer?.cancel();
+    _fimDescanso = null;
+    Notificacoes.descansoCancelar();
     setState(() => descansoRestante = 0);
   }
 
@@ -513,10 +543,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
           ),
           if (!acabou)
             TextButton(
-              onPressed: () => setState(() {
-                descansoRestante += 15;
-                descansoTotal += 15;
-              }),
+              onPressed: () => _somarDescanso(15),
               child: const Text('+15 s', style: TextStyle(color: Colors.white)),
             ),
           TextButton(

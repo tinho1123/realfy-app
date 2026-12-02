@@ -7,6 +7,7 @@ import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
 import '../widgets/tema.dart';
 import 'checkin.dart';
+import 'fotos.dart';
 
 /// Aba Corpo: peso (com a pesagem de segunda), sono, fotos e check-in.
 class TelaCorpo extends StatelessWidget {
@@ -29,8 +30,6 @@ class TelaCorpo extends StatelessWidget {
     final pts = (dias.keys.toList()..sort()).where((x) => dias[x]!.pesoKg != null).map((x) => (x, dias[x]!.pesoKg!, !dias[x]!.pesoJejum)).toList();
     final jejum = pts.where((p) => !p.$3).toList();
     final variacao = jejum.length >= 2 ? jejum.last.$2 - jejum.first.$2 : null;
-    final prox = fotoDatas(k).firstWhere((x) => x.compareTo(k) >= 0);
-    final feitas = dias.keys.where((x) => dias[x]!.fotos).toList()..sort();
     final segunda = diaSemana(k) == 1;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -144,38 +143,7 @@ class TelaCorpo extends StatelessWidget {
             Barras7(k: k, valor: (dk) => s.dia(dk).sonoHoras, meta: 8, horas: true),
           ],
         ),
-        // Fotos
-        Cartao(
-          children: [
-            Row(
-              children: [
-                const IconeQuadro(Icons.photo_camera_outlined),
-                const SizedBox(width: 12),
-                const Expanded(child: Titulo('Fotos de evolução', size: 18)),
-                const Pill('a cada 4 semanas'),
-              ],
-            ),
-            Text.rich(
-              TextSpan(
-                children: [
-                  const TextSpan(text: 'Próximas fotos: '),
-                  TextSpan(
-                    text: fmtDiaLongo(prox),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ],
-              ),
-            ),
-            const Pequeno('Frente, lado e costas. Mesma luz, mesmo lugar, de manhã em jejum. As fotos ficam no seu celular.', muted: true),
-            if (prox.compareTo(addDays(k, 6)) <= 0 && !s.dia(prox).fotos)
-              FilledButton.icon(
-                onPressed: () => s.alterar(prox, (x) => x.fotos = true),
-                icon: const Icon(Icons.check_rounded),
-                label: const Text('Já tirei as fotos'),
-              ),
-            if (feitas.isNotEmpty) Pequeno('Já tirou em: ${feitas.map(fmtData).join(', ')}.', muted: true),
-          ],
-        ),
+        CartaoFotos(s: s, k: k),
         CartaoCheckin(s: s, dom: diaSemana(k) == 0 ? k : lastSunday(k)),
       ], 16),
     );

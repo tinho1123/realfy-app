@@ -5,6 +5,7 @@ import '../logic/prescricao.dart';
 import '../state/diario.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
+import '../util/versao.dart';
 import 'abertura.dart';
 import 'triagem.dart';
 
@@ -124,7 +125,7 @@ class TelaPerfil extends StatelessWidget {
                   ],
                 ),
                 const Pequeno(
-                  'Versão 1.1 · Treino, nutrição, sono e evolução. As orientações não substituem médico, nutricionista ou fisioterapeuta presencial.',
+                  '$appVersaoTexto · Treino, nutrição, sono e evolução. As orientações não substituem médico, nutricionista ou fisioterapeuta presencial.',
                   muted: true,
                 ),
                 TextButton(onPressed: () => _reverApresentacao(context), child: const Text('Ver a apresentação de novo')),

@@ -3,7 +3,8 @@
 # é o número da execução do GitHub Actions, que sempre aumenta (o Android exige isso
 # para instalar uma atualização por cima).
 # O APK sai como "realfy-v<versão>-build<n>.apk" nos Artifacts da execução.
-# Em push na main também vira uma Release com a tag v<versão>-build<n>.
+# Em push na main (ou ao rodar o workflow manualmente na main) também vira uma Release
+# com a tag v<versão>-build<n>.
 name: Android APK
 
 on:
@@ -77,7 +78,7 @@ jobs:
           path: ${{ steps.versao.outputs.arquivo }}.apk
           retention-days: 30
       - name: Publicar Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

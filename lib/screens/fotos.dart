@@ -132,7 +132,7 @@ class CartaoFotos extends StatelessWidget {
           'Mesma luz, mesmo lugar, de manhã e em jejum. Celular na altura do peito, a uns 2 metros. As fotos ficam só no seu celular.',
           muted: true,
         ),
-        if (datas.length >= 2 || (datas.length == 1 && datas.first != k))
+        if (datas.length >= 2)
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(

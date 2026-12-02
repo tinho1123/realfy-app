@@ -92,9 +92,10 @@ class Diario extends ChangeNotifier {
     await reagendarLembretes();
   }
 
-  /// Reagenda as notificações conforme a semana do plano e as datas das fotos.
+  /// Reagenda as notificações conforme a semana do plano e as datas das fotos
+  /// (as próximas 6, cerca de 6 meses; o app reagenda toda vez que abre).
   Future<void> reagendarLembretes() =>
-      Notificacoes.agendar(lembretes, semanaPadrao, fotoDatas(hoje()).where((x) => x.compareTo(hoje()) >= 0).toList());
+      Notificacoes.agendar(lembretes, semanaPadrao, fotoDatas(addDays(hoje(), 28 * 6)).where((x) => x.compareTo(hoje()) >= 0).toList());
 
   Dia dia(String k) => dias[k] ?? Dia(k);
 

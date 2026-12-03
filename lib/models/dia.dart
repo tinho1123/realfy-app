@@ -52,6 +52,9 @@ class Dia {
   bool pesoJejum = true;
   Checkin? checkin;
   bool fotos = false;
+
+  /// Fotos de progresso tiradas no dia: pose (frente, lado, costas) → nome do arquivo no celular.
+  Map<String, String> fotosArq = {};
   String? atualizado;
 
   Dia(this.date);
@@ -65,6 +68,7 @@ class Dia {
       ..obsHist = j['obsHist']
       ..along = j['along'] == true
       ..fotos = j['fotos'] == true
+      ..fotosArq = ((j['fotosArq'] as Map?) ?? {}).map((k, v) => MapEntry('$k', '$v'))
       ..pulados = ((j['pulados'] as List?) ?? []).map((e) => '$e').toList()
       ..alongFeitos = ((j['alongFeitos'] as List?) ?? []).map((e) => '$e').toList()
       ..atualizado = j['atualizado'];
@@ -112,6 +116,7 @@ class Dia {
     if (pesoKg != null) 'peso': {'kg': pesoKg, 'jejum': pesoJejum},
     if (checkin != null) 'checkin': checkin!.toJson(),
     if (fotos) 'fotos': true,
+    if (fotosArq.isNotEmpty) 'fotosArq': fotosArq,
     if (atualizado != null) 'atualizado': atualizado,
   };
 

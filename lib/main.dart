@@ -11,6 +11,7 @@ import 'screens/inicio.dart';
 import 'screens/nutricao.dart';
 import 'screens/treino.dart';
 import 'screens/triagem.dart';
+import 'servicos/notificacoes.dart';
 import 'state/diario.dart';
 import 'util/datas.dart';
 import 'widgets/desenhos.dart';
@@ -18,7 +19,7 @@ import 'widgets/tema.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Future.wait([Plano.carregar(), Poses.carregar()]);
+  await Future.wait([Plano.carregar(), Poses.carregar(), Notificacoes.iniciar()]);
   // Troque RepositorioLocal por um repositório na nuvem quando houver login.
   final diario = Diario(RepositorioLocal());
   await diario.carregar();
@@ -90,6 +91,7 @@ class _InicioState extends State<Inicio> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.diario.prepararNotificacoes());
     // Vira o dia sozinho se o app ficar aberto depois da meia-noite.
     _t = Timer.periodic(const Duration(minutes: 1), (_) {
       if (hoje() != _k) setState(() => _k = hoje());

@@ -7,6 +7,7 @@ import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import '../util/versao.dart';
 import 'abertura.dart';
+import 'lembretes.dart';
 import 'triagem.dart';
 
 /// Perfil e configurações: nome, tema (claro/escuro) e backup dos dados.
@@ -79,6 +80,8 @@ class TelaPerfil extends StatelessWidget {
                 ),
               ],
             ),
+            const Secao('Lembretes'),
+            CartaoLembretes(s: s),
             const Secao('Aparência'),
             Cartao(
               children: [
@@ -94,7 +97,7 @@ class TelaPerfil extends StatelessWidget {
             Cartao(
               children: [
                 const Pequeno(
-                  'Por enquanto tudo fica salvo só neste celular. Quando tiver login, os dados vão para a nuvem. Até lá, faça um backup antes de trocar de aparelho.',
+                  'Por enquanto tudo fica salvo só neste celular. Quando tiver login, os dados vão para a nuvem. Até lá, faça um backup antes de trocar de aparelho. O backup leva os registros, mas não as fotos: elas ficam no celular.',
                 ),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.copy_rounded),

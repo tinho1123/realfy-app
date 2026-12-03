@@ -3,6 +3,13 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 /// Plano de treino e alimentação (assets/plano.json). Para mudar a ficha, edite o JSON.
+/// Músculos trabalhados: principais (p) e os que ajudam (s). Chaves em widgets/musculos.dart.
+class Musculos {
+  final List<String> p, s;
+  const Musculos(this.p, this.s);
+  static Musculos? de(dynamic j) => j is Map ? Musculos(((j['p'] as List?) ?? []).cast<String>(), ((j['s'] as List?) ?? []).cast<String>()) : null;
+}
+
 class Variante {
   final String id, nome, refTxt;
   final double? ref;
@@ -10,8 +17,10 @@ class Variante {
   final List<int>? r;
   final List<String>? poses;
   final bool tempo;
+  final Musculos? musculos;
   Variante.fromJson(Map<String, dynamic> j)
     : id = j['id'],
+      musculos = Musculos.de(j['m']),
       nome = j['nome'],
       refTxt = j['refTxt'],
       ref = (j['ref'] as num?)?.toDouble(),
@@ -28,8 +37,10 @@ class Exercicio {
   final List<int> r;
   final List<String> poses;
   final List<Variante> v;
+  final Musculos? musculos;
   Exercicio.fromJson(Map<String, dynamic> j)
     : k = j['k'],
+      musculos = Musculos.de(j['m']),
       s = j['s'],
       d = j['d'],
       tec = j['tec'],

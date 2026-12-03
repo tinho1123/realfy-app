@@ -3,6 +3,8 @@ import 'package:realfy/data/plano.dart';
 import 'package:realfy/logic/regras.dart';
 import 'package:realfy/models/dia.dart';
 import 'package:realfy/util/datas.dart';
+import 'package:realfy/widgets/musculos.dart';
+import 'package:realfy/widgets/video_exercicio.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -78,8 +80,21 @@ void main() {
         for (final v in e.v) {
           expect(ids.add(v.id), isTrue, reason: 'id repetido: ${v.id}');
           if (v.inc != null) expect(plano.incrementos[v.inc], isNotNull, reason: v.id);
+          final m = v.musculos ?? e.musculos;
+          expect(m?.p, isNotEmpty, reason: 'sem músculos: ${v.id}');
+          for (final k in [...m!.p, ...m.s]) {
+            expect(nomesMusculos.containsKey(k), isTrue, reason: 'músculo desconhecido $k em ${v.id}');
+          }
         }
       }
     }
+  });
+
+  test('link do YouTube vira id do vídeo', () {
+    expect(CartaoVideo.deLink('https://youtube.com/shorts/DLTiRnBWbR0?is=zdsDLpnL1xklOeYG'), 'DLTiRnBWbR0|s');
+    expect(CartaoVideo.deLink('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3'), 'dQw4w9WgXcQ');
+    expect(CartaoVideo.deLink('https://youtu.be/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+    expect(CartaoVideo.deLink('qualquer coisa'), isNull);
+    expect(CartaoVideo.ler('DLTiRnBWbR0|s'), ('DLTiRnBWbR0', true));
   });
 }

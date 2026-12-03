@@ -30,6 +30,9 @@ class Diario extends ChangeNotifier {
   /// Preferências de lembretes no celular.
   Lembretes lembretes = Lembretes();
 
+  /// Vídeos do YouTube escolhidos pela pessoa: id da variante → id do vídeo.
+  Map<String, String> videos = {};
+
   Future<void> carregar() async {
     dias = await repo.carregarDias();
     chat = await repo.carregarChat();
@@ -45,6 +48,9 @@ class Diario extends ChangeNotifier {
     }
     perfilAtual = perfil;
     lembretes = Lembretes.ler(await repo.lerConfig('lembretes'));
+    try {
+      videos = Map<String, String>.from(jsonDecode(await repo.lerConfig('videos') ?? '{}'));
+    } catch (_) {}
     notifyListeners();
   }
 
@@ -119,6 +125,12 @@ class Diario extends ChangeNotifier {
     codigoCoach = (c == null || c.isEmpty) ? null : c;
     notifyListeners();
     repo.salvarConfig('codigo_coach', codigoCoach);
+  }
+
+  void setVideo(String variante, String? id) {
+    id == null ? videos.remove(variante) : videos[variante] = id;
+    repo.salvarConfig('videos', jsonEncode(videos));
+    notifyListeners();
   }
 
   String exportar() => const JsonEncoder.withIndent(' ')

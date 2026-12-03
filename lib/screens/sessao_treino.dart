@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/plano.dart';
 import '../logic/prescricao.dart';
 import '../servicos/notificacoes.dart';
+import '../logic/recordes.dart';
 import '../logic/regras.dart';
 import '../models/dia.dart';
 import '../state/diario.dart';
@@ -622,6 +623,31 @@ class _Resumo extends StatelessWidget {
                   ),
               ],
             ),
+            if (recordesBatidos(s.dias, k) case final novos when novos.isNotEmpty)
+              Cartao(
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.emoji_events_rounded, color: c.accentDeep),
+                      const SizedBox(width: 8),
+                      Titulo(novos.length == 1 ? 'Novo recorde!' : '${novos.length} recordes novos!', size: 17),
+                    ],
+                  ),
+                  for (final r in novos)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(_nomeVariante(r.id), style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Pequeno(
+                          r.carga
+                              ? '${fmtKg(r.hoje.maxKg)} kg × ${r.hoje.repsNoMax}, antes ${fmtKg(r.antes.maxKg)} kg × ${r.antes.repsNoMax}'
+                              : 'Mais repetições: força estimada ${fmtKg(r.hoje.forca.round())} kg, antes ${fmtKg(r.antes.forca.round())} kg',
+                          muted: true,
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             const Nota(
               'Agora: refeição com proteína nas próximas 2 horas (ex.: 150 g de frango ou 3 ovos) e boa noite de sono.',
               icone: Icons.restaurant_rounded,
@@ -723,3 +749,6 @@ class _TesteCargaState extends State<_TesteCarga> {
     );
   }
 }
+
+String _nomeVariante(String id) =>
+    plano.variantesComCarga.firstWhere((x) => x.$2.id == id, orElse: () => ('', Variante.fromJson({'id': id, 'nome': id, 'refTxt': ''}))).$2.nome;

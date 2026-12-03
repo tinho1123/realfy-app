@@ -117,7 +117,7 @@ class TelaTreino extends StatelessWidget {
                 const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [Titulo('Histórico e evolução', size: 16), Pequeno('Cargas por exercício e últimos 28 dias', muted: true)],
+                    children: [Titulo('Histórico e evolução', size: 16), Pequeno('Recordes, cargas por exercício e últimos 28 dias', muted: true)],
                   ),
                 ),
                 Icon(Icons.chevron_right, color: c.muted),

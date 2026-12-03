@@ -79,7 +79,16 @@
        "inc": "smith",
        "tec": "Banco centralizado para a barra descer na linha do peito. Destrave girando o punho e trave de novo ao terminar."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "peito"
+      ],
+      "s": [
+       "ombro_frente",
+       "triceps"
+      ]
+     }
     },
     {
      "k": "puxada",
@@ -109,7 +118,16 @@
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
        "inc": "polia",
-       "tec": "Palmas viradas para você, mãos na largura dos ombros. Puxe a barra até o queixo levando os cotovelos para baixo."
+       "tec": "Palmas viradas para você, mãos na largura dos ombros. Puxe a barra até o queixo levando os cotovelos para baixo.",
+       "m": {
+        "p": [
+         "dorsal",
+         "biceps"
+        ],
+        "s": [
+         "romboides"
+        ]
+       }
       },
       {
        "id": "puxada-articulada",
@@ -119,7 +137,17 @@
        "inc": "maquina",
        "tec": "Coxas presas no apoio. Puxe as pegadas para baixo levando os cotovelos para junto do corpo, sem jogar o tronco."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "dorsal"
+      ],
+      "s": [
+       "biceps",
+       "romboides",
+       "ombro_tras"
+      ]
+     }
     },
     {
      "k": "desenv",
@@ -158,7 +186,17 @@
        "inc": "smith",
        "tec": "Banco a 80–90°, barra passando na frente do rosto. Empurre até quase esticar e desça até a altura do queixo."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "ombro_frente",
+       "ombro_lado"
+      ],
+      "s": [
+       "triceps",
+       "trapezio"
+      ]
+     }
     },
     {
      "k": "remadaA",
@@ -202,7 +240,18 @@
        "inc": "barra",
        "tec": "Tronco inclinado a uns 45°, costas retas e joelhos dobrados. Puxe a barra até o umbigo e desça controlando."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "romboides",
+       "dorsal"
+      ],
+      "s": [
+       "biceps",
+       "ombro_tras",
+       "trapezio"
+      ]
+     }
     },
     {
      "k": "lateral",
@@ -242,7 +291,15 @@
        "inc": "maquina",
        "tec": "Ombros alinhados com o eixo da máquina. Suba os braços de lado até a altura dos ombros e desça devagar."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "ombro_lado"
+      ],
+      "s": [
+       "trapezio"
+      ]
+     }
     },
     {
      "k": "rosca",
@@ -290,7 +347,15 @@
        "inc": "maquina",
        "tec": "Axilas encostadas no apoio. Suba sem tirar os braços do apoio e desça até quase esticar."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "biceps"
+      ],
+      "s": [
+       "antebraco"
+      ]
+     }
     },
     {
      "k": "triceps",
@@ -329,7 +394,13 @@
        "inc": "polia",
        "tec": "Cotovelos colados ao corpo e parados. Empurre a barra até esticar os braços e volte até a altura do peito."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "triceps"
+      ],
+      "s": []
+     }
     }
    ]
   },
@@ -383,7 +454,17 @@
        "inc": "maquina",
        "tec": "Costas e quadril colados no banco. Empurre sem travar os joelhos e volte até dobrar uns 90°."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "quadriceps",
+       "gluteos"
+      ],
+      "s": [
+       "adutores",
+       "posteriores"
+      ]
+     }
     },
     {
      "k": "goblet",
@@ -413,7 +494,17 @@
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
        "inc": "halter",
-       "tec": "Um halter em cada mão, passo largo para trás. Desça até o joelho de trás quase tocar o chão. Faça as repetições de uma perna e depois da outra."
+       "tec": "Um halter em cada mão, passo largo para trás. Desça até o joelho de trás quase tocar o chão. Faça as repetições de uma perna e depois da outra.",
+       "m": {
+        "p": [
+         "quadriceps",
+         "gluteos"
+        ],
+        "s": [
+         "posteriores",
+         "adutores"
+        ]
+       }
       },
       {
        "id": "agachamento-sumo",
@@ -421,9 +512,27 @@
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
        "inc": "halter",
-       "tec": "Pés bem afastados e virados para fora, halter seguro entre as pernas. Desça com o peito alto e os joelhos abrindo."
+       "tec": "Pés bem afastados e virados para fora, halter seguro entre as pernas. Desça com o peito alto e os joelhos abrindo.",
+       "m": {
+        "p": [
+         "quadriceps",
+         "adutores",
+         "gluteos"
+        ],
+        "s": []
+       }
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "quadriceps",
+       "gluteos"
+      ],
+      "s": [
+       "adutores",
+       "abdomen"
+      ]
+     }
     },
     {
      "k": "posterior",
@@ -454,7 +563,15 @@
         "aducA",
         "aducB"
        ],
-       "tec": "Costas no encosto, feche as pernas apertando a parte interna da coxa e volte devagar, sem soltar o peso."
+       "tec": "Costas no encosto, feche as pernas apertando a parte interna da coxa e volte devagar, sem soltar o peso.",
+       "m": {
+        "p": [
+         "adutores"
+        ],
+        "s": [
+         "gluteos"
+        ]
+       }
       },
       {
        "id": "stiff",
@@ -471,7 +588,16 @@
        "inc": "barra",
        "tec": "Joelhos levemente dobrados e parados, costas retas. Leve o quadril para trás descendo a barra rente às pernas até sentir a parte de trás da coxa."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "posteriores",
+       "gluteos"
+      ],
+      "s": [
+       "lombar"
+      ]
+     }
     },
     {
      "k": "flexora",
@@ -511,7 +637,15 @@
        "inc": "maquina",
        "tec": "Apoie o peito e segure firme. Dobre o joelho levando o calcanhar ao glúteo; faça uma perna e depois a outra."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "posteriores"
+      ],
+      "s": [
+       "panturrilha"
+      ]
+     }
     },
     {
      "k": "extensora",
@@ -549,9 +683,23 @@
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
        "inc": "leg",
-       "tec": "Pés juntos na parte de baixo da plataforma, para trabalhar mais a frente da coxa. Desça só até onde os calcanhares não descolam."
+       "tec": "Pés juntos na parte de baixo da plataforma, para trabalhar mais a frente da coxa. Desça só até onde os calcanhares não descolam.",
+       "m": {
+        "p": [
+         "quadriceps"
+        ],
+        "s": [
+         "gluteos"
+        ]
+       }
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "quadriceps"
+      ],
+      "s": []
+     }
     },
     {
      "k": "panturrilha",
@@ -599,7 +747,13 @@
        "inc": "halter",
        "tec": "Halter na mão do mesmo lado, segure em algo com a outra. Suba na ponta do pé e desça devagar; troque de perna."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "panturrilha"
+      ],
+      "s": []
+     }
     },
     {
      "k": "prancha",
@@ -625,7 +779,16 @@
        "inc": null,
        "tempo": true
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "abdomen"
+      ],
+      "s": [
+       "obliquos",
+       "ombro_frente"
+      ]
+     }
     }
    ]
   },
@@ -678,7 +841,16 @@
        "inc": "smith",
        "tec": "Banco a uns 30°, barra descendo na parte de cima do peito. Trave a barra ao terminar."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "peito",
+       "ombro_frente"
+      ],
+      "s": [
+       "triceps"
+      ]
+     }
     },
     {
      "k": "remadaC",
@@ -723,7 +895,17 @@
        "poses": [
         "rowA",
         "rowB"
-       ]
+       ],
+       "m": {
+        "p": [
+         "romboides",
+         "ombro_tras"
+        ],
+        "s": [
+         "dorsal",
+         "biceps"
+        ]
+       }
       },
       {
        "id": "remada-curvada-halter",
@@ -737,7 +919,17 @@
         "tbarB"
        ]
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "romboides",
+       "dorsal"
+      ],
+      "s": [
+       "biceps",
+       "ombro_tras"
+      ]
+     }
     },
     {
      "k": "neutra",
@@ -775,9 +967,27 @@
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
        "inc": "polia",
-       "tec": "Em pé, braços quase esticados. Leve a barra até as coxas usando as costas, sem dobrar os cotovelos."
+       "tec": "Em pé, braços quase esticados. Leve a barra até as coxas usando as costas, sem dobrar os cotovelos.",
+       "m": {
+        "p": [
+         "dorsal"
+        ],
+        "s": [
+         "triceps",
+         "ombro_tras"
+        ]
+       }
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "dorsal"
+      ],
+      "s": [
+       "biceps",
+       "romboides"
+      ]
+     }
     },
     {
      "k": "peck",
@@ -817,7 +1027,15 @@
        "inc": "halter",
        "tec": "Deitado no banco, cotovelos levemente dobrados. Abra os braços até sentir o peito alongar e feche em arco."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "peito"
+      ],
+      "s": [
+       "ombro_frente"
+      ]
+     }
     },
     {
      "k": "inverso",
@@ -847,7 +1065,16 @@
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
        "inc": "polia",
-       "tec": "Polia na altura do rosto. Puxe a corda em direção à testa abrindo os cotovelos para os lados."
+       "tec": "Polia na altura do rosto. Puxe a corda em direção à testa abrindo os cotovelos para os lados.",
+       "m": {
+        "p": [
+         "ombro_tras"
+        ],
+        "s": [
+         "romboides",
+         "trapezio"
+        ]
+       }
       },
       {
        "id": "inverso-halter",
@@ -857,7 +1084,16 @@
        "inc": "halter",
        "tec": "Sentado inclinado à frente ou deitado de bruços num banco inclinado. Abra os braços de lado até a altura dos ombros."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "ombro_tras"
+      ],
+      "s": [
+       "romboides",
+       "trapezio"
+      ]
+     }
     },
     {
      "k": "martelo",
@@ -895,9 +1131,23 @@
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
        "inc": "barra",
-       "tec": "Pegada por cima (palmas para baixo), cotovelos colados. Suba até o peito e desça devagar."
+       "tec": "Pegada por cima (palmas para baixo), cotovelos colados. Suba até o peito e desça devagar.",
+       "m": {
+        "p": [
+         "antebraco",
+         "biceps"
+        ],
+        "s": []
+       }
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "biceps",
+       "antebraco"
+      ],
+      "s": []
+     }
     },
     {
      "k": "frances",
@@ -937,7 +1187,13 @@
        "inc": "barra",
        "tec": "Deitado, braços apontando para cima. Dobre só os cotovelos levando a barra até a testa e estique de novo."
       }
-     ]
+     ],
+     "m": {
+      "p": [
+       "triceps"
+      ],
+      "s": []
+     }
     }
    ]
   }

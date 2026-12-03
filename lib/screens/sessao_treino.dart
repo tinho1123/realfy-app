@@ -13,6 +13,8 @@ import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
+import '../widgets/musculos.dart';
+import '../widgets/video_exercicio.dart';
 import '../widgets/tema.dart';
 import 'treino.dart';
 
@@ -356,10 +358,12 @@ class _SessaoTreinoState extends State<SessaoTreino> {
             ],
           ),
           if (e.v.length > 1)
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
               children: [
                 Pill(equipamento(v), icone: _iconeEquip(v)),
-                const Spacer(),
                 TextButton.icon(
                   onPressed: () => _trocarVariante(e, v),
                   icon: const Icon(Icons.swap_horiz_rounded, size: 20),
@@ -368,7 +372,22 @@ class _SessaoTreinoState extends State<SessaoTreino> {
               ],
             ),
           ParPoses(poses[0], 'Início', poses[1], poses[1] == 'plankBad' ? 'Errado: quadril caído' : 'Fim'),
+          CartaoVideo(s: s, varianteId: v.id, nome: v.nome),
           _comoFazer(c, v.tec ?? e.tec, e),
+          if (v.musculos ?? e.musculos case final m?)
+            Cartao(
+              gap: 10,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.accessibility_new_rounded, size: 20, color: c.accentDeep),
+                    const SizedBox(width: 8),
+                    const Titulo('Músculos trabalhados', size: 16),
+                  ],
+                ),
+                MapaMusculos(principais: m.p, secundarios: m.s),
+              ],
+            ),
           if (sg.isNotEmpty) Nota(sg, icone: Icons.trending_up_rounded),
           if (uv != null) Pequeno('Última vez (${fmtData(uv.k)}): ${fmtSets(uv.sets, tempo: v.tempo)}', muted: true),
           if (uv == null && !v.tempo && !sets.any((x) => x != null && x.temDado)) _TesteCarga(s: s, k: k, v: v, r: r, n: n),

@@ -358,10 +358,12 @@ class _SessaoTreinoState extends State<SessaoTreino> {
             ],
           ),
           if (e.v.length > 1)
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
               children: [
                 Pill(equipamento(v), icone: _iconeEquip(v)),
-                const Spacer(),
                 TextButton.icon(
                   onPressed: () => _trocarVariante(e, v),
                   icon: const Icon(Icons.swap_horiz_rounded, size: 20),

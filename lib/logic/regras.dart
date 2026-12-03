@@ -80,10 +80,33 @@ UltimaVez? ultimaVez(Map<String, Dia> dias, String vid, String antesDe) {
   return null;
 }
 
+/// Variante do exercício no dia [k]: a escolhida no dia ou, se não houver, a última
+/// escolhida antes (quem não tem a máquina na academia não precisa trocar toda vez).
 Variante variante(Map<String, Dia> dias, Exercicio ex, String k) {
-  final sel = dias[k]?.variante[ex.k];
+  var sel = dias[k]?.variante[ex.k];
+  if (sel == null) {
+    String? quando;
+    dias.forEach((x, d) {
+      final v = d.variante[ex.k];
+      if (v != null && x.compareTo(k) < 0 && (quando == null || x.compareTo(quando!) > 0)) {
+        quando = x;
+        sel = v;
+      }
+    });
+  }
   return ex.v.firstWhere((x) => x.id == sel, orElse: () => ex.v.first);
 }
+
+/// Nome do equipamento de uma variante, pelo tipo de incremento de carga.
+String equipamento(Variante v) => switch (v.inc) {
+  'maquina' => 'Máquina',
+  'leg' => 'Máquina',
+  'polia' => 'Polia',
+  'smith' => 'Smith',
+  'barra' => 'Barra',
+  'halter' => 'Halteres',
+  _ => 'Peso do corpo',
+};
 
 String sugestao(Exercicio ex, Variante v, UltimaVez? uv, String k) {
   final r = faixa(ex, v);

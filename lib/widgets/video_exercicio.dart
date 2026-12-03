@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -133,11 +135,25 @@ class _Player extends StatefulWidget {
 class _PlayerState extends State<_Player> {
   late final YoutubePlayerController _ctrl = YoutubePlayerController.fromVideoId(
     videoId: widget.id,
-    params: const YoutubePlayerParams(showFullscreenButton: true, loop: true, mute: true, strictRelatedVideos: true),
+    params: const YoutubePlayerParams(showFullscreenButton: true, mute: true, strictRelatedVideos: true),
   );
+  StreamSubscription<YoutubePlayerValue>? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    // O "loop" do YouTube não repete um vídeo sozinho (só playlists): volta ao início quando acaba.
+    _sub = _ctrl.listen((v) {
+      if (v.playerState == PlayerState.ended) {
+        _ctrl.seekTo(seconds: 0, allowSeekAhead: true);
+        _ctrl.playVideo();
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _sub?.cancel();
     _ctrl.close();
     super.dispose();
   }

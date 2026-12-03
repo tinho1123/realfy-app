@@ -61,4 +61,25 @@ void main() {
     expect(back.alongFeitos, ['peito']);
     expect(Dia.fromJson(d.date, back.copia().toJson()).pulados, ['supino-barra']);
   });
+
+  test('troca de equipamento: lembra a última escolha e todo exercício tem alternativa', () {
+    final ex = plano.treinos['B']!.ex.firstWhere((e) => e.k == 'legpress');
+    expect(variante({}, ex, '2026-12-07').id, 'leg-press');
+    final dias = {'2026-12-02': Dia('2026-12-02')..variante['legpress'] = 'hack'};
+    expect(variante(dias, ex, '2026-12-07').id, 'hack');
+    expect(variante(dias, ex, '2026-12-01').id, 'leg-press'); // escolha futura não vale para trás
+    dias['2026-12-07'] = Dia('2026-12-07')..variante['legpress'] = 'leg-horizontal';
+    expect(variante(dias, ex, '2026-12-07').id, 'leg-horizontal');
+
+    final ids = <String>{};
+    for (final t in ['A', 'B', 'C']) {
+      for (final e in plano.treinos[t]!.ex) {
+        if (e.k != 'prancha') expect(e.v.length, greaterThan(1), reason: e.k);
+        for (final v in e.v) {
+          expect(ids.add(v.id), isTrue, reason: 'id repetido: ${v.id}');
+          if (v.inc != null) expect(plano.incrementos[v.inc], isNotNull, reason: v.id);
+        }
+      }
+    }
+  });
 }

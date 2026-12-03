@@ -9,7 +9,9 @@
   "halter": "+1 a 2 kg em cada halter",
   "maquina": "+1 placa (2,5 a 5 kg)",
   "leg": "+10 kg (5 kg de cada lado)",
-  "barra": "+2,5 a 5 kg no total"
+  "barra": "+2,5 a 5 kg no total",
+  "polia": "+1 placa na polia (2,5 a 5 kg)",
+  "smith": "+2,5 a 5 kg no total"
  },
  "semana_padrao": {
   "0": "descanso",
@@ -60,6 +62,22 @@
        "ref": null,
        "refTxt": "8–10 kg cada halter",
        "inc": "halter"
+      },
+      {
+       "id": "supino-maquina",
+       "nome": "Supino na máquina (sentado)",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "maquina",
+       "tec": "Ajuste o banco para as pegadas ficarem na linha do peito. Empurre sem travar os cotovelos e volte devagar."
+      },
+      {
+       "id": "supino-smith",
+       "nome": "Supino reto no Smith",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "smith",
+       "tec": "Banco centralizado para a barra descer na linha do peito. Destrave girando o punho e trave de novo ao terminar."
       }
      ]
     },
@@ -84,6 +102,22 @@
        "ref": 47,
        "refTxt": "47 kg (16/11)",
        "inc": "maquina"
+      },
+      {
+       "id": "puxada-supinada",
+       "nome": "Puxada frontal, pegada supinada",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "polia",
+       "tec": "Palmas viradas para você, mãos na largura dos ombros. Puxe a barra até o queixo levando os cotovelos para baixo."
+      },
+      {
+       "id": "puxada-articulada",
+       "nome": "Puxada na máquina articulada",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "maquina",
+       "tec": "Coxas presas no apoio. Puxe as pegadas para baixo levando os cotovelos para junto do corpo, sem jogar o tronco."
       }
      ]
     },
@@ -115,6 +149,14 @@
        "ref": null,
        "refTxt": "6–8 kg cada halter",
        "inc": "halter"
+      },
+      {
+       "id": "desenv-smith",
+       "nome": "Desenvolvimento no Smith (sentado)",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "smith",
+       "tec": "Banco a 80–90°, barra passando na frente do rosto. Empurre até quase esticar e desça até a altura do queixo."
       }
      ]
     },
@@ -139,6 +181,26 @@
        "ref": 20,
        "refTxt": "20 kg (16/11)",
        "inc": "barra"
+      },
+      {
+       "id": "remada-baixa",
+       "nome": "Remada baixa na polia (triângulo)",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "polia",
+       "tec": "Peito alto, joelhos levemente dobrados. Puxe o triângulo até a barriga juntando as escápulas, sem balançar o tronco.",
+       "poses": [
+        "rowA",
+        "rowB"
+       ]
+      },
+      {
+       "id": "remada-curvada",
+       "nome": "Remada curvada com barra",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "barra",
+       "tec": "Tronco inclinado a uns 45°, costas retas e joelhos dobrados. Puxe a barra até o umbigo e desça controlando."
       }
      ]
     },
@@ -163,6 +225,22 @@
        "ref": 6,
        "refTxt": "6 kg cada (10 kg foi pesado demais)",
        "inc": "halter"
+      },
+      {
+       "id": "lateral-polia",
+       "nome": "Elevação lateral na polia (um braço)",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "polia",
+       "tec": "Polia na altura mais baixa, cabo passando na frente do corpo. Suba o braço de lado até a altura do ombro."
+      },
+      {
+       "id": "lateral-maquina",
+       "nome": "Elevação lateral na máquina",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "maquina",
+       "tec": "Ombros alinhados com o eixo da máquina. Suba os braços de lado até a altura dos ombros e desça devagar."
       }
      ]
     },
@@ -187,6 +265,30 @@
        "ref": 8,
        "refTxt": "8 kg cada (16/11)",
        "inc": "halter"
+      },
+      {
+       "id": "rosca-barra",
+       "nome": "Rosca direta com barra (W ou reta)",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "barra",
+       "tec": "Cotovelos colados ao corpo, sem balançar o tronco. Suba a barra até o peito e desça até quase esticar."
+      },
+      {
+       "id": "rosca-polia",
+       "nome": "Rosca na polia baixa",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "polia",
+       "tec": "De frente para a polia, barra reta. Cotovelos parados ao lado do corpo; suba e desça devagar."
+      },
+      {
+       "id": "rosca-scott-maquina",
+       "nome": "Rosca na máquina Scott",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "maquina",
+       "tec": "Axilas encostadas no apoio. Suba sem tirar os braços do apoio e desça até quase esticar."
       }
      ]
     },
@@ -218,6 +320,14 @@
        "ref": null,
        "refTxt": "10–15 kg",
        "inc": "maquina"
+      },
+      {
+       "id": "triceps-barra-polia",
+       "nome": "Tríceps na polia com barra reta",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "polia",
+       "tec": "Cotovelos colados ao corpo e parados. Empurre a barra até esticar os braços e volte até a altura do peito."
       }
      ]
     }
@@ -248,6 +358,30 @@
        "ref": 110,
        "refTxt": "110 kg (24/11 fez 100 e 120 × 12)",
        "inc": "leg"
+      },
+      {
+       "id": "hack",
+       "nome": "Agachamento no hack",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "leg",
+       "tec": "Costas apoiadas, pés na largura dos ombros. Desça até as coxas ficarem paralelas à plataforma, joelhos na direção dos pés."
+      },
+      {
+       "id": "agachamento-smith",
+       "nome": "Agachamento no Smith",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "smith",
+       "tec": "Barra apoiada no alto das costas, pés um pouco à frente. Desça com o peito alto até as coxas ficarem paralelas ao chão."
+      },
+      {
+       "id": "leg-horizontal",
+       "nome": "Leg press horizontal",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "maquina",
+       "tec": "Costas e quadril colados no banco. Empurre sem travar os joelhos e volte até dobrar uns 90°."
       }
      ]
     },
@@ -272,6 +406,22 @@
        "ref": null,
        "refTxt": "halter de 10–12 kg",
        "inc": "halter"
+      },
+      {
+       "id": "afundo-halteres",
+       "nome": "Afundo com halteres",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "halter",
+       "tec": "Um halter em cada mão, passo largo para trás. Desça até o joelho de trás quase tocar o chão. Faça as repetições de uma perna e depois da outra."
+      },
+      {
+       "id": "agachamento-sumo",
+       "nome": "Agachamento sumô com halter",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "halter",
+       "tec": "Pés bem afastados e virados para fora, halter seguro entre as pernas. Desça com o peito alto e os joelhos abrindo."
       }
      ]
     },
@@ -312,6 +462,14 @@
        "ref": null,
        "refTxt": "10–12 kg cada halter",
        "inc": "halter"
+      },
+      {
+       "id": "stiff-barra",
+       "nome": "Stiff com barra",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "barra",
+       "tec": "Joelhos levemente dobrados e parados, costas retas. Leve o quadril para trás descendo a barra rente às pernas até sentir a parte de trás da coxa."
       }
      ]
     },
@@ -336,6 +494,22 @@
        "ref": 40,
        "refTxt": "40 kg (24/11)",
        "inc": "maquina"
+      },
+      {
+       "id": "cadeira-flexora",
+       "nome": "Cadeira flexora (sentado)",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "maquina",
+       "tec": "Joelhos alinhados com o eixo da máquina e coxas presas. Puxe o rolo para baixo e volte devagar."
+      },
+      {
+       "id": "flexora-em-pe",
+       "nome": "Flexora em pé (uma perna)",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "maquina",
+       "tec": "Apoie o peito e segure firme. Dobre o joelho levando o calcanhar ao glúteo; faça uma perna e depois a outra."
       }
      ]
     },
@@ -360,6 +534,22 @@
        "ref": 42.5,
        "refTxt": "42,5 kg (21/11)",
        "inc": "maquina"
+      },
+      {
+       "id": "extensora-unilateral",
+       "nome": "Cadeira extensora (uma perna)",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "maquina",
+       "tec": "Mesma máquina, uma perna por vez com metade da carga. Estique até o fim e desça devagar."
+      },
+      {
+       "id": "leg-pes-baixos",
+       "nome": "Leg press com pés baixos",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "leg",
+       "tec": "Pés juntos na parte de baixo da plataforma, para trabalhar mais a frente da coxa. Desça só até onde os calcanhares não descolam."
       }
      ]
     },
@@ -384,6 +574,30 @@
        "ref": 100,
        "refTxt": "100 kg (24/11)",
        "inc": "leg"
+      },
+      {
+       "id": "panturrilha-em-pe",
+       "nome": "Panturrilha em pé na máquina",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "maquina",
+       "tec": "Ponta dos pés na borda, joelhos quase esticados. Suba o máximo, segure 1 segundo e desça alongando."
+      },
+      {
+       "id": "panturrilha-smith",
+       "nome": "Panturrilha em pé no Smith",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "smith",
+       "tec": "Ponta dos pés numa anilha ou step, barra nas costas. Suba o máximo e desça alongando."
+      },
+      {
+       "id": "panturrilha-halter",
+       "nome": "Panturrilha em pé com halter (uma perna)",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "halter",
+       "tec": "Halter na mão do mesmo lado, segure em algo com a outra. Suba na ponta do pé e desça devagar; troque de perna."
       }
      ]
     },
@@ -447,6 +661,22 @@
        "ref": null,
        "refTxt": "8 kg cada halter",
        "inc": "halter"
+      },
+      {
+       "id": "inclinado-maquina",
+       "nome": "Supino inclinado na máquina",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "maquina",
+       "tec": "Pegadas na linha da parte de cima do peito. Empurre sem travar os cotovelos e volte devagar."
+      },
+      {
+       "id": "inclinado-smith",
+       "nome": "Supino inclinado no Smith",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "smith",
+       "tec": "Banco a uns 30°, barra descendo na parte de cima do peito. Trave a barra ao terminar."
       }
      ]
     },
@@ -482,6 +712,30 @@
         "oneA",
         "oneB"
        ]
+      },
+      {
+       "id": "remada-baixa-aberta",
+       "nome": "Remada baixa na polia, pegada aberta",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "polia",
+       "tec": "Barra larga, peito alto. Puxe até o meio do peito abrindo os cotovelos e juntando as escápulas.",
+       "poses": [
+        "rowA",
+        "rowB"
+       ]
+      },
+      {
+       "id": "remada-curvada-halter",
+       "nome": "Remada curvada com halteres",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "halter",
+       "tec": "Tronco inclinado, costas retas. Puxe os dois halteres até a cintura e desça controlando.",
+       "poses": [
+        "tbarA",
+        "tbarB"
+       ]
       }
      ]
     },
@@ -506,6 +760,22 @@
        "ref": 35,
        "refTxt": "35–40 kg (25/11: 40 × 8)",
        "inc": "maquina"
+      },
+      {
+       "id": "puxada-neutra-articulada",
+       "nome": "Puxada articulada, pegada neutra",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "maquina",
+       "tec": "Palmas viradas uma para a outra. Puxe levando os cotovelos para baixo e junto do corpo."
+      },
+      {
+       "id": "pulldown",
+       "nome": "Pulldown na polia, braços estendidos",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "polia",
+       "tec": "Em pé, braços quase esticados. Leve a barra até as coxas usando as costas, sem dobrar os cotovelos."
       }
      ]
     },
@@ -530,6 +800,22 @@
        "ref": 40,
        "refTxt": "40 kg (25/11)",
        "inc": "maquina"
+      },
+      {
+       "id": "crossover",
+       "nome": "Crucifixo na polia (crossover)",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "polia",
+       "tec": "Polias na altura dos ombros, um passo à frente. Feche os braços em arco na frente do peito com os cotovelos levemente dobrados."
+      },
+      {
+       "id": "crucifixo-halter",
+       "nome": "Crucifixo reto com halteres",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "halter",
+       "tec": "Deitado no banco, cotovelos levemente dobrados. Abra os braços até sentir o peito alongar e feche em arco."
       }
      ]
     },
@@ -554,6 +840,22 @@
        "ref": 20,
        "refTxt": "20 kg (25/11)",
        "inc": "maquina"
+      },
+      {
+       "id": "face-pull",
+       "nome": "Face pull na polia com corda",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "polia",
+       "tec": "Polia na altura do rosto. Puxe a corda em direção à testa abrindo os cotovelos para os lados."
+      },
+      {
+       "id": "inverso-halter",
+       "nome": "Crucifixo inverso com halteres",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "halter",
+       "tec": "Sentado inclinado à frente ou deitado de bruços num banco inclinado. Abra os braços de lado até a altura dos ombros."
       }
      ]
     },
@@ -578,6 +880,22 @@
        "ref": null,
        "refTxt": "6–8 kg cada halter",
        "inc": "halter"
+      },
+      {
+       "id": "martelo-polia",
+       "nome": "Rosca martelo na polia com corda",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "polia",
+       "tec": "Polia baixa, palmas viradas uma para a outra. Cotovelos parados ao lado do corpo."
+      },
+      {
+       "id": "rosca-martelo-barra",
+       "nome": "Rosca inversa com barra",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "barra",
+       "tec": "Pegada por cima (palmas para baixo), cotovelos colados. Suba até o peito e desça devagar."
       }
      ]
     },
@@ -602,6 +920,22 @@
        "ref": null,
        "refTxt": "8–10 kg (1 halter, duas mãos)",
        "inc": "halter"
+      },
+      {
+       "id": "frances-polia",
+       "nome": "Tríceps francês na polia com corda",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "polia",
+       "tec": "De costas para a polia, corda atrás da cabeça. Estique os braços para a frente e para cima, cotovelos parados."
+      },
+      {
+       "id": "triceps-testa",
+       "nome": "Tríceps testa com barra W",
+       "ref": null,
+       "refTxt": "comece leve e faça o teste de carga",
+       "inc": "barra",
+       "tec": "Deitado, braços apontando para cima. Dobre só os cotovelos levando a barra até a testa e estique de novo."
       }
      ]
     }

@@ -212,6 +212,66 @@ class _SessaoTreinoState extends State<SessaoTreino> {
     );
   }
 
+  /// Outras formas de fazer o mesmo exercício (máquina, polia, barra, halteres).
+  void _trocarVariante(Exercicio e, Variante atualV) => showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (ctx) {
+      final c = ctx.cores;
+      return SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          children: [
+            const Titulo('Fazer de outro jeito', size: 20),
+            const SizedBox(height: 4),
+            const Pequeno(
+              'Mesmo músculo, outro equipamento. O app lembra a escolha nos próximos treinos e guarda as cargas de cada opção separadas.',
+              muted: true,
+            ),
+            const SizedBox(height: 12),
+            for (final x in e.v)
+              Builder(
+                builder: (_) {
+                  final uv = ultimaVez(s.dias, x.id, k), sel = x.id == atualV.id;
+                  return Card(
+                    elevation: 0,
+                    color: sel ? c.accent.withValues(alpha: .12) : c.surface2,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(color: sel ? c.accent : Colors.transparent, width: 1.5),
+                    ),
+                    child: ListTile(
+                      leading: Icon(_iconeEquip(x), color: c.accentDeep),
+                      title: Text(x.nome, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(
+                        '${equipamento(x)} · ${uv != null ? 'última vez ${fmtData(uv.k)}: ${fmtSets(uv.sets, tempo: x.tempo)}' : (x.tempo ? 'peso do corpo' : 'primeira vez: o app pede um teste de carga')}',
+                      ),
+                      trailing: sel ? Icon(Icons.check_circle_rounded, color: c.accent) : null,
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        if (!sel) s.alterar(k, (dd) => dd.variante[e.k] = x.id);
+                      },
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
+      );
+    },
+  );
+
+  IconData _iconeEquip(Variante v) => switch (v.inc) {
+    'halter' => Icons.fitness_center_rounded,
+    'barra' || 'smith' => Icons.horizontal_rule_rounded,
+    'polia' => Icons.cable_rounded,
+    null => Icons.accessibility_new_rounded,
+    _ => Icons.precision_manufacturing_outlined,
+  };
+
   void _visaoGeral() => showModalBottomSheet(
     context: context,
     builder: (ctx) => ListView(
@@ -296,12 +356,15 @@ class _SessaoTreinoState extends State<SessaoTreino> {
             ],
           ),
           if (e.v.length > 1)
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            Row(
               children: [
-                for (final x in e.v)
-                  ChoiceChip(label: Text(x.nome), selected: x.id == v.id, onSelected: (_) => s.alterar(k, (dd) => dd.variante[e.k] = x.id)),
+                Pill(equipamento(v), icone: _iconeEquip(v)),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: () => _trocarVariante(e, v),
+                  icon: const Icon(Icons.swap_horiz_rounded, size: 20),
+                  label: Text('Fazer de outro jeito (${e.v.length - 1})'),
+                ),
               ],
             ),
           ParPoses(poses[0], 'Início', poses[1], poses[1] == 'plankBad' ? 'Errado: quadril caído' : 'Fim'),

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:realfy/data/plano.dart';
 import 'package:realfy/logic/regras.dart';
 import 'package:realfy/models/dia.dart';
+import 'package:realfy/screens/catalogo.dart';
 import 'package:realfy/util/datas.dart';
 import 'package:realfy/widgets/musculos.dart';
 import 'package:realfy/widgets/video_exercicio.dart';
@@ -96,5 +97,14 @@ void main() {
     expect(CartaoVideo.deLink('https://youtu.be/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
     expect(CartaoVideo.deLink('qualquer coisa'), isNull);
     expect(CartaoVideo.ler('DLTiRnBWbR0|s'), ('DLTiRnBWbR0', true));
+  });
+
+  test('catálogo: todos os exercícios com pelo menos um grupo muscular principal', () {
+    final itens = itensCatalogo();
+    expect(itens.length, greaterThan(60));
+    for (final x in itens) {
+      expect(x.grupos(), isNotEmpty, reason: x.v.id);
+    }
+    expect(itens.where((x) => x.grupos().contains('Peito')).map((x) => x.v.id), contains('supino-barra'));
   });
 }

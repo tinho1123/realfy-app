@@ -6,6 +6,7 @@ import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
+import 'catalogo.dart';
 import 'historico.dart';
 import 'sessao_alongamento.dart';
 import 'sessao_cardio.dart';
@@ -101,6 +102,33 @@ class TelaTreino extends StatelessWidget {
         ),
         if (sugerido == 'descanso')
           const Nota('Hoje é dia de descanso no plano. Se quiser se mexer, prefira cardio leve ou alongamento.', icone: Icons.spa_outlined),
+        const Secao('Exercícios'),
+        Cartao(
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => TelaCatalogo(s: s, k: k),
+            ),
+          ),
+          children: [
+            Row(
+              children: [
+                const IconeQuadro(Icons.menu_book_rounded),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Titulo('Catálogo de exercícios', size: 16),
+                      Pequeno('Todos os exercícios e os músculos que cada um trabalha', muted: true),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: c.muted),
+              ],
+            ),
+          ],
+        ),
         const Secao('Progresso'),
         Cartao(
           onTap: () => Navigator.push(

@@ -139,25 +139,50 @@ class _PlayerState extends State<_Player> {
   late final YoutubePlayerController _ctrl = YoutubePlayerController.fromVideoId(
     videoId: widget.id,
     autoPlay: true,
-    params: const YoutubePlayerParams(showFullscreenButton: true, mute: true, strictRelatedVideos: true),
+    // Sem controles, legendas nem anotações, e sem toque no vídeo: só a animação rodando.
+    params: const YoutubePlayerParams(
+      mute: true,
+      showControls: false,
+      showVideoAnnotations: false,
+      enableCaption: false,
+      pointerEvents: PointerEvents.none,
+      strictRelatedVideos: true,
+    ),
   );
   StreamSubscription<YoutubePlayerValue>? _sub;
+  StreamSubscription<YoutubeVideoState>? _pos;
+  Duration? _duracao;
 
   @override
   void initState() {
     super.initState();
     // O "loop" do YouTube não repete um vídeo sozinho (só playlists): volta ao início quando acaba.
     _sub = _ctrl.listen((v) {
-      if (v.playerState == PlayerState.ended) {
-        _ctrl.seekTo(seconds: 0, allowSeekAhead: true);
-        _ctrl.playVideo();
+      if (v.playerState == PlayerState.playing && _duracao == null) {
+        _ctrl.duration.then((d) => _duracao = Duration(milliseconds: (d * 1000).round()));
+      }
+      if (v.playerState == PlayerState.ended || v.playerState == PlayerState.paused) {
+        _voltarAoInicio();
       }
     });
+    // Volta ao início um pouco antes do fim, para o YouTube não mostrar a tela final com outros vídeos.
+    _pos = _ctrl.videoStateStream.listen((e) {
+      final d = _duracao;
+      if (d != null && d > const Duration(seconds: 1) && e.position >= d - const Duration(milliseconds: 400)) {
+        _voltarAoInicio();
+      }
+    });
+  }
+
+  void _voltarAoInicio() {
+    _ctrl.seekTo(seconds: 0, allowSeekAhead: true);
+    _ctrl.playVideo();
   }
 
   @override
   void dispose() {
     _sub?.cancel();
+    _pos?.cancel();
     _ctrl.close();
     super.dispose();
   }

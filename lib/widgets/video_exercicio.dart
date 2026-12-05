@@ -15,7 +15,10 @@ import 'tema.dart';
 class CartaoVideo extends StatelessWidget {
   final Diario s;
   final String varianteId, nome;
-  const CartaoVideo({super.key, required this.s, required this.varianteId, required this.nome});
+
+  /// Vídeo escolhido pelo app para este exercício, usado quando a pessoa não escolheu outro.
+  final String? padrao;
+  const CartaoVideo({super.key, required this.s, required this.varianteId, required this.nome, this.padrao});
 
   /// Guardado como "id" ou "id|s" (Short, vídeo vertical).
   static (String, bool)? ler(String? v) {
@@ -76,7 +79,7 @@ class CartaoVideo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.cores, atual = ler(s.videos[varianteId]);
+    final c = context.cores, escolhido = s.videos[varianteId], atual = ler(escolhido ?? padrao);
     return Cartao(
       gap: 10,
       children: [
@@ -89,9 +92,9 @@ class CartaoVideo extends StatelessWidget {
               PopupMenuButton<int>(
                 icon: Icon(Icons.more_vert_rounded, color: c.muted),
                 onSelected: (i) => i == 0 ? _colar(context) : s.setVideo(varianteId, null),
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 0, child: Text('Trocar vídeo')),
-                  PopupMenuItem(value: 1, child: Text('Remover vídeo')),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(value: 0, child: Text('Trocar vídeo')),
+                  if (escolhido != null) PopupMenuItem(value: 1, child: Text(padrao != null ? 'Voltar ao vídeo do app' : 'Remover vídeo')),
                 ],
               ),
           ],
@@ -135,6 +138,7 @@ class _Player extends StatefulWidget {
 class _PlayerState extends State<_Player> {
   late final YoutubePlayerController _ctrl = YoutubePlayerController.fromVideoId(
     videoId: widget.id,
+    autoPlay: true,
     params: const YoutubePlayerParams(showFullscreenButton: true, mute: true, strictRelatedVideos: true),
   );
   StreamSubscription<YoutubePlayerValue>? _sub;

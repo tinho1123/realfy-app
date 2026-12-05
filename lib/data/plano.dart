@@ -18,8 +18,12 @@ class Variante {
   final List<String>? poses;
   final bool tempo;
   final Musculos? musculos;
+
+  /// Vídeo padrão do YouTube ("id" ou "id|s" para Shorts). A pessoa pode trocar no app.
+  final String? yt;
   Variante.fromJson(Map<String, dynamic> j)
     : id = j['id'],
+      yt = j['yt'],
       musculos = Musculos.de(j['m']),
       nome = j['nome'],
       refTxt = j['refTxt'],

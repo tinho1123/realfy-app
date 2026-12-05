@@ -372,7 +372,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
               ],
             ),
           ParPoses(poses[0], 'Início', poses[1], poses[1] == 'plankBad' ? 'Errado: quadril caído' : 'Fim'),
-          CartaoVideo(s: s, varianteId: v.id, nome: v.nome),
+          CartaoVideo(s: s, varianteId: v.id, nome: v.nome, padrao: v.yt),
           _comoFazer(c, v.tec ?? e.tec, e),
           if (v.musculos ?? e.musculos case final m?)
             Cartao(

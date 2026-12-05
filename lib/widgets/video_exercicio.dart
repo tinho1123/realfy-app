@@ -100,7 +100,7 @@ class CartaoVideo extends StatelessWidget {
           ],
         ),
         if (atual != null)
-          _Player(key: ValueKey(atual.$1), id: atual.$1, vertical: atual.$2)
+          _Miniatura(key: ValueKey(atual.$1), id: atual.$1, vertical: atual.$2, nome: nome)
         else ...[
           const Pequeno(
             'Escolha um vídeo no YouTube, de preferência animado, que mostre bem o movimento. Copie o link e cole aqui: ele fica salvo e passa a tocar nesta tela.',
@@ -127,10 +127,76 @@ class CartaoVideo extends StatelessWidget {
   }
 }
 
+/// Miniatura do vídeo na tela; ao tocar, o vídeo abre numa janela por cima de tudo.
+/// O player do YouTube (WebView) não respeita o recorte da rolagem no Android e
+/// "vazava" por cima dos botões, por isso ele não fica mais solto na lista.
+class _Miniatura extends StatelessWidget {
+  final String id, nome;
+  final bool vertical;
+  const _Miniatura({super.key, required this.id, required this.vertical, required this.nome});
+
+  void _abrir(BuildContext context) => showDialog<void>(
+    context: context,
+    barrierColor: Colors.black87,
+    builder: (ctx) => Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Player(id: id, vertical: vertical),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: () => Navigator.of(ctx).pop(),
+            icon: const Icon(Icons.close_rounded, color: Colors.white),
+            label: const Text('Fechar', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    return Semantics(
+      button: true,
+      label: 'Ver vídeo de $nome',
+      child: GestureDetector(
+        onTap: () => _abrir(context),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: c.surface2),
+                Image.network(
+                  'https://i.ytimg.com/vi/$id/hqdefault.jpg',
+                  fit: vertical ? BoxFit.contain : BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                    child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Player extends StatefulWidget {
   final String id;
   final bool vertical;
-  const _Player({super.key, required this.id, required this.vertical});
+  const _Player({required this.id, required this.vertical});
   @override
   State<_Player> createState() => _PlayerState();
 }

@@ -51,6 +51,7 @@
      "v": [
       {
        "id": "supino-barra",
+       "yt": "G1rZOwychOU",
        "nome": "Supino reto com barra",
        "ref": 40,
        "refTxt": "40 kg na barra (16/11)",
@@ -58,6 +59,7 @@
       },
       {
        "id": "supino-halter",
+       "yt": "dP0Q4f0oaxs",
        "nome": "Supino reto com halteres",
        "ref": null,
        "refTxt": "8–10 kg cada halter",
@@ -65,6 +67,7 @@
       },
       {
        "id": "supino-maquina",
+       "yt": "p2GYefHfRZ4",
        "nome": "Supino na máquina (sentado)",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -73,6 +76,7 @@
       },
       {
        "id": "supino-smith",
+       "yt": "adema3KOErM|s",
        "nome": "Supino reto no Smith",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -107,6 +111,7 @@
      "v": [
       {
        "id": "puxada-aberta",
+       "yt": "BSwRLyYi7CE",
        "nome": "Puxada frontal, pegada aberta",
        "ref": 47,
        "refTxt": "47 kg (16/11)",
@@ -114,6 +119,7 @@
       },
       {
        "id": "puxada-supinada",
+       "yt": "p_NwpifBSDA|s",
        "nome": "Puxada frontal, pegada supinada",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -131,6 +137,7 @@
       },
       {
        "id": "puxada-articulada",
+       "yt": "yZG0kcGjxkM|s",
        "nome": "Puxada na máquina articulada",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -166,6 +173,7 @@
      "v": [
       {
        "id": "desenv-maquina",
+       "yt": "qeHtqtNtngo",
        "nome": "Desenvolvimento na máquina",
        "ref": 20,
        "refTxt": "20 kg (16/11)",
@@ -173,6 +181,7 @@
       },
       {
        "id": "desenvolvimento",
+       "yt": "M8qjHYfCh04",
        "nome": "Desenvolvimento com halteres sentado",
        "ref": null,
        "refTxt": "6–8 kg cada halter",
@@ -180,6 +189,7 @@
       },
       {
        "id": "desenv-smith",
+       "yt": "gxYR98gt0Bk|s",
        "nome": "Desenvolvimento no Smith (sentado)",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -215,6 +225,7 @@
      "v": [
       {
        "id": "remada-cavalinho",
+       "yt": "YNwjmKdr07Y|s",
        "nome": "Remada cavalinho (barra T)",
        "ref": 20,
        "refTxt": "20 kg (16/11)",
@@ -222,6 +233,7 @@
       },
       {
        "id": "remada-baixa",
+       "yt": "Y-ARq9GXnlw",
        "nome": "Remada baixa na polia (triângulo)",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -234,6 +246,7 @@
       },
       {
        "id": "remada-curvada",
+       "yt": "7k2SwTbrmGQ",
        "nome": "Remada curvada com barra",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -270,6 +283,7 @@
      "v": [
       {
        "id": "elevacao-lateral",
+       "yt": "4ChsYRt965g",
        "nome": "Elevação lateral com halteres",
        "ref": 6,
        "refTxt": "6 kg cada (10 kg foi pesado demais)",
@@ -277,6 +291,7 @@
       },
       {
        "id": "lateral-polia",
+       "yt": "UXB34Dte28s|s",
        "nome": "Elevação lateral na polia (um braço)",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -285,6 +300,7 @@
       },
       {
        "id": "lateral-maquina",
+       "yt": "1h_OTi0LSX8|s",
        "nome": "Elevação lateral na máquina",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -318,6 +334,7 @@
      "v": [
       {
        "id": "rosca-direta",
+       "yt": "Xq8CL11MHyk",
        "nome": "Rosca direta com halteres",
        "ref": 8,
        "refTxt": "8 kg cada (16/11)",
@@ -325,6 +342,7 @@
       },
       {
        "id": "rosca-barra",
+       "yt": "dPD9vTOI3Ek",
        "nome": "Rosca direta com barra (W ou reta)",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -333,6 +351,7 @@
       },
       {
        "id": "rosca-polia",
+       "yt": "uTrwynoonAw",
        "nome": "Rosca na polia baixa",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -341,6 +360,7 @@
       },
       {
        "id": "rosca-scott-maquina",
+       "yt": "gOhkD6nfgzk|s",
        "nome": "Rosca na máquina Scott",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -374,6 +394,7 @@
      "v": [
       {
        "id": "triceps-maquina",
+       "yt": "7DnYn1_AWNQ|s",
        "nome": "Tríceps na máquina de extensão",
        "ref": 50,
        "refTxt": "50 kg (16/11)",
@@ -381,6 +402,7 @@
       },
       {
        "id": "triceps-corda",
+       "yt": "S1YAXbW6__w",
        "nome": "Tríceps na polia com corda",
        "ref": null,
        "refTxt": "10–15 kg",
@@ -388,6 +410,7 @@
       },
       {
        "id": "triceps-barra-polia",
+       "yt": "4Aejstcsxds|s",
        "nome": "Tríceps na polia com barra reta",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -425,6 +448,7 @@
      "v": [
       {
        "id": "leg-press",
+       "yt": "r2l-6_ZTdqE",
        "nome": "Leg press 45°",
        "ref": 110,
        "refTxt": "110 kg (24/11 fez 100 e 120 × 12)",
@@ -432,6 +456,7 @@
       },
       {
        "id": "hack",
+       "yt": "62DFutAc8A4|s",
        "nome": "Agachamento no hack",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -440,6 +465,7 @@
       },
       {
        "id": "agachamento-smith",
+       "yt": "Php9ExhzdRQ|s",
        "nome": "Agachamento no Smith",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -448,6 +474,7 @@
       },
       {
        "id": "leg-horizontal",
+       "yt": "e0ksRqwdG9Y|s",
        "nome": "Leg press horizontal",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -483,6 +510,7 @@
      "v": [
       {
        "id": "goblet",
+       "yt": "F_2TGr_yuq8|s",
        "nome": "Agachamento goblet com halter",
        "ref": null,
        "refTxt": "halter de 10–12 kg",
@@ -490,6 +518,7 @@
       },
       {
        "id": "afundo-halteres",
+       "yt": "lIfDYdQyZmQ",
        "nome": "Afundo com halteres",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -508,6 +537,7 @@
       },
       {
        "id": "agachamento-sumo",
+       "yt": "fLkju_qp44o|s",
        "nome": "Agachamento sumô com halter",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -551,6 +581,7 @@
      "v": [
       {
        "id": "aducao",
+       "yt": "JwzgcvhuyTc|s",
        "nome": "Adução de quadril (máquina)",
        "ref": 80,
        "refTxt": "80 kg × 15 (21/11)",
@@ -575,6 +606,7 @@
       },
       {
        "id": "stiff",
+       "yt": "QwpLNPBVNyQ|s",
        "nome": "Stiff com halteres",
        "ref": null,
        "refTxt": "10–12 kg cada halter",
@@ -582,6 +614,7 @@
       },
       {
        "id": "stiff-barra",
+       "yt": "1Fsi9u3AF90",
        "nome": "Stiff com barra",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -616,6 +649,7 @@
      "v": [
       {
        "id": "mesa-flexora",
+       "yt": "UPZxICeNs3Q",
        "nome": "Mesa flexora",
        "ref": 40,
        "refTxt": "40 kg (24/11)",
@@ -623,6 +657,7 @@
       },
       {
        "id": "cadeira-flexora",
+       "yt": "LNU4m7LI7rM",
        "nome": "Cadeira flexora (sentado)",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -631,6 +666,7 @@
       },
       {
        "id": "flexora-em-pe",
+       "yt": "9sRWPeBMixQ|s",
        "nome": "Flexora em pé (uma perna)",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -664,6 +700,7 @@
      "v": [
       {
        "id": "extensora",
+       "yt": "TQtL62QAgF4",
        "nome": "Cadeira extensora",
        "ref": 42.5,
        "refTxt": "42,5 kg (21/11)",
@@ -671,6 +708,7 @@
       },
       {
        "id": "extensora-unilateral",
+       "yt": "YggJ4Bfewr8|s",
        "nome": "Cadeira extensora (uma perna)",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -679,6 +717,7 @@
       },
       {
        "id": "leg-pes-baixos",
+       "yt": "w4ndWlMYKMI|s",
        "nome": "Leg press com pés baixos",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -718,6 +757,7 @@
      "v": [
       {
        "id": "panturrilha",
+       "yt": "LB1C1Lhpz3c",
        "nome": "Panturrilha no leg press sentado",
        "ref": 100,
        "refTxt": "100 kg (24/11)",
@@ -725,6 +765,7 @@
       },
       {
        "id": "panturrilha-em-pe",
+       "yt": "uByDR-cjUQw",
        "nome": "Panturrilha em pé na máquina",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -733,6 +774,7 @@
       },
       {
        "id": "panturrilha-smith",
+       "yt": "3Jh7VruXEhE|s",
        "nome": "Panturrilha em pé no Smith",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -741,6 +783,7 @@
       },
       {
        "id": "panturrilha-halter",
+       "yt": "erI-FAG9Mi8",
        "nome": "Panturrilha em pé com halter (uma perna)",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -773,6 +816,7 @@
      "v": [
       {
        "id": "prancha",
+       "yt": "lFp-_PCEf9A",
        "nome": "Prancha",
        "ref": 0,
        "refTxt": "peso do corpo",
@@ -813,6 +857,7 @@
      "v": [
       {
        "id": "inclinado-barra",
+       "yt": "Gp8nP9nW82A",
        "nome": "Supino inclinado com barra",
        "ref": 40,
        "refTxt": "40 kg (25/11); próxima 50 se 12 saírem fáceis",
@@ -820,6 +865,7 @@
       },
       {
        "id": "supino-inclinado",
+       "yt": "rggNw6R5KQ0",
        "nome": "Supino inclinado com halteres",
        "ref": null,
        "refTxt": "8 kg cada halter",
@@ -827,6 +873,7 @@
       },
       {
        "id": "inclinado-maquina",
+       "yt": "o5ZkpyJIUD8",
        "nome": "Supino inclinado na máquina",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -835,6 +882,7 @@
       },
       {
        "id": "inclinado-smith",
+       "yt": "aUcV_b_HjJ0",
        "nome": "Supino inclinado no Smith",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -869,6 +917,7 @@
      "v": [
       {
        "id": "remada-maquina",
+       "yt": "JyXERdkgY-k",
        "nome": "Máquina de remada",
        "ref": 42.5,
        "refTxt": "42,5 kg (25/11)",
@@ -876,6 +925,7 @@
       },
       {
        "id": "remada-unilateral",
+       "yt": "kxayYbYmM-A|s",
        "nome": "Remada unilateral com halter",
        "ref": null,
        "refTxt": "halter de 12–14 kg",
@@ -887,6 +937,7 @@
       },
       {
        "id": "remada-baixa-aberta",
+       "yt": "IOzUJ-u8HGI",
        "nome": "Remada baixa na polia, pegada aberta",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -909,6 +960,7 @@
       },
       {
        "id": "remada-curvada-halter",
+       "yt": "BkUvmsG7Pzc",
        "nome": "Remada curvada com halteres",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -948,6 +1000,7 @@
      "v": [
       {
        "id": "puxada-neutra",
+       "yt": "k0Nafe00EYk|s",
        "nome": "Puxada, pegada neutra",
        "ref": 35,
        "refTxt": "35–40 kg (25/11: 40 × 8)",
@@ -955,6 +1008,7 @@
       },
       {
        "id": "puxada-neutra-articulada",
+       "yt": "syn8-71uNKI|s",
        "nome": "Puxada articulada, pegada neutra",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -963,6 +1017,7 @@
       },
       {
        "id": "pulldown",
+       "yt": "MPwGaPpB_2Q",
        "nome": "Pulldown na polia, braços estendidos",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -1006,6 +1061,7 @@
      "v": [
       {
        "id": "peck-deck",
+       "yt": "JZDIOB7tEKY",
        "nome": "Crucifixo na máquina (peck deck)",
        "ref": 40,
        "refTxt": "40 kg (25/11)",
@@ -1013,6 +1069,7 @@
       },
       {
        "id": "crossover",
+       "yt": "mC5xjJbkqSk|s",
        "nome": "Crucifixo na polia (crossover)",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -1021,6 +1078,7 @@
       },
       {
        "id": "crucifixo-halter",
+       "yt": "-JhmZZ0k4Uk",
        "nome": "Crucifixo reto com halteres",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -1054,6 +1112,7 @@
      "v": [
       {
        "id": "crucifixo-inverso",
+       "yt": "BHWgWl7ukJQ|s",
        "nome": "Crucifixo inverso na máquina",
        "ref": 20,
        "refTxt": "20 kg (25/11)",
@@ -1061,6 +1120,7 @@
       },
       {
        "id": "face-pull",
+       "yt": "7ySDlvxbPBY|s",
        "nome": "Face pull na polia com corda",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -1078,6 +1138,7 @@
       },
       {
        "id": "inverso-halter",
+       "yt": "XfepQ3wGy2U",
        "nome": "Crucifixo inverso com halteres",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -1112,6 +1173,7 @@
      "v": [
       {
        "id": "rosca-martelo",
+       "yt": "Ptgalj2kdsk",
        "nome": "Rosca martelo",
        "ref": null,
        "refTxt": "6–8 kg cada halter",
@@ -1119,6 +1181,7 @@
       },
       {
        "id": "martelo-polia",
+       "yt": "qrSrmKw_7M8|s",
        "nome": "Rosca martelo na polia com corda",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -1127,6 +1190,7 @@
       },
       {
        "id": "rosca-martelo-barra",
+       "yt": "qgYpyAUcUfI|s",
        "nome": "Rosca inversa com barra",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -1166,6 +1230,7 @@
      "v": [
       {
        "id": "triceps-frances",
+       "yt": "YVQDe-U7LFw|s",
        "nome": "Tríceps francês com halter (sentado)",
        "ref": null,
        "refTxt": "8–10 kg (1 halter, duas mãos)",
@@ -1173,6 +1238,7 @@
       },
       {
        "id": "frances-polia",
+       "yt": "NkWj7EwOcSk",
        "nome": "Tríceps francês na polia com corda",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",
@@ -1181,6 +1247,7 @@
       },
       {
        "id": "triceps-testa",
+       "yt": "ELKbfmtvswk",
        "nome": "Tríceps testa com barra W",
        "ref": null,
        "refTxt": "comece leve e faça o teste de carga",

@@ -213,7 +213,7 @@ class TelaExercicioCatalogo extends StatelessWidget {
                 if (uv != null) Pequeno('Sua última vez: ${fmtSets(uv.sets, tempo: x.v.tempo)}', muted: true),
               ],
             ),
-            CartaoVideo(s: s, varianteId: x.v.id, nome: x.v.nome),
+            CartaoVideo(s: s, varianteId: x.v.id, nome: x.v.nome, padrao: x.v.yt),
             if (outras.isNotEmpty)
               Cartao(
                 gap: 8,

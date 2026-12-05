@@ -5,11 +5,12 @@ import '../logic/regras.dart';
 import '../models/dia.dart';
 import '../state/diario.dart';
 import '../util/datas.dart';
+import '../widgets/agua.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
 import '../widgets/tema.dart';
 
-/// Aba Nutrição: proteína do dia, refeições, atalhos e cardápio.
+/// Aba Nutrição: proteína do dia, água, refeições, atalhos e cardápio.
 class TelaNutricao extends StatelessWidget {
   final Diario s;
   final String k;
@@ -81,6 +82,7 @@ class TelaNutricao extends StatelessWidget {
               if (falta > 0) Nota('Ideias rápidas: 3 ovos = 18 g · 150 g de frango = 42 g · 1 copo de leite = 6 g.', icone: Icons.egg_alt_outlined),
             ],
           ),
+          CartaoAgua(s: s, k: k),
           const Secao('Atalhos rápidos'),
           SizedBox(
             height: 44,

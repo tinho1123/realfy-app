@@ -4,6 +4,7 @@ import '../logic/prescricao.dart';
 import '../logic/regras.dart';
 import '../state/diario.dart';
 import '../util/datas.dart';
+import '../widgets/agua.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import 'perfil.dart';
@@ -69,6 +70,7 @@ class TelaInicio extends StatelessWidget {
             onTap: () => irPara(3),
           ),
         ]),
+        CartaoAgua(s: s, k: k),
         Secao('Sua semana'),
         Cartao(
           children: [

@@ -49,6 +49,9 @@ class Dia {
   List<Refeicao> refeicoes = [];
   String? deitou, acordou;
   double? pesoKg;
+
+  /// Água bebida no dia, em ml.
+  int aguaMl = 0;
   bool pesoJejum = true;
   Checkin? checkin;
   bool fotos = false;
@@ -71,6 +74,7 @@ class Dia {
       ..fotosArq = ((j['fotosArq'] as Map?) ?? {}).map((k, v) => MapEntry('$k', '$v'))
       ..pulados = ((j['pulados'] as List?) ?? []).map((e) => '$e').toList()
       ..alongFeitos = ((j['alongFeitos'] as List?) ?? []).map((e) => '$e').toList()
+      ..aguaMl = (j['agua'] as num?)?.round() ?? 0
       ..atualizado = j['atualizado'];
     (j['ex'] as Map?)?.forEach((k, v) {
       d.ex['$k'] = (v as List).map((s) => s == null ? null : Serie.fromJson(Map<String, dynamic>.from(s))).toList();
@@ -114,6 +118,7 @@ class Dia {
     if (refeicoes.isNotEmpty) 'refeicoes': refeicoes.map((m) => m.toJson()).toList(),
     if (deitou != null || acordou != null) 'sono': {'deitou': deitou, 'acordou': acordou},
     if (pesoKg != null) 'peso': {'kg': pesoKg, 'jejum': pesoJejum},
+    if (aguaMl > 0) 'agua': aguaMl,
     if (checkin != null) 'checkin': checkin!.toJson(),
     if (fotos) 'fotos': true,
     if (fotosArq.isNotEmpty) 'fotosArq': fotosArq,

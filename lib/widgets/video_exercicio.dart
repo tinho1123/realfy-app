@@ -138,6 +138,7 @@ class _Player extends StatefulWidget {
 class _PlayerState extends State<_Player> {
   late final YoutubePlayerController _ctrl = YoutubePlayerController.fromVideoId(
     videoId: widget.id,
+    autoPlay: true,
     params: const YoutubePlayerParams(showFullscreenButton: true, mute: true, strictRelatedVideos: true),
   );
   StreamSubscription<YoutubePlayerValue>? _sub;

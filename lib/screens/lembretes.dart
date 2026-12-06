@@ -95,6 +95,7 @@ class CartaoLembretes extends StatelessWidget {
           horario: l.horaPesagem,
           onHora: () => hora(l.horaPesagem, (x, h) => x.horaPesagem = h),
         ),
+        linha(Icons.water_drop_outlined, 'Beber água', 'De 2 em 2 horas, das 10h às 18h', l.agua, (v) => mudar((x) => x.agua = v)),
         linha(Icons.photo_camera_outlined, 'Fotos de progresso', 'A cada 4 semanas, às 9h', l.fotos, (v) => mudar((x) => x.fotos = v)),
         linha(Icons.timer_outlined, 'Fim do descanso', 'Avisa mesmo com a tela bloqueada', l.descanso, (v) => mudar((x) => x.descanso = v)),
         const Pequeno('Se os avisos não aparecerem, libere as notificações do Realfy nas configurações do Android.', muted: true),

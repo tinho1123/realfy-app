@@ -8,7 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 /// Preferências de lembretes (salvas no celular).
 class Lembretes {
-  bool ativo, academia, dormir, pesagem, fotos, descanso;
+  bool ativo, academia, dormir, pesagem, fotos, descanso, agua;
   String horaAcademia, horaDormir, horaPesagem;
   Lembretes({
     this.ativo = true,
@@ -17,6 +17,7 @@ class Lembretes {
     this.pesagem = true,
     this.fotos = true,
     this.descanso = true,
+    this.agua = true,
     this.horaAcademia = '19:15',
     this.horaDormir = '22:20',
     this.horaPesagem = '06:45',
@@ -29,6 +30,7 @@ class Lembretes {
     'pesagem': pesagem,
     'fotos': fotos,
     'descanso': descanso,
+    'agua': agua,
     'horaAcademia': horaAcademia,
     'horaDormir': horaDormir,
     'horaPesagem': horaPesagem,
@@ -41,6 +43,7 @@ class Lembretes {
     pesagem: j['pesagem'] != false,
     fotos: j['fotos'] != false,
     descanso: j['descanso'] != false,
+    agua: j['agua'] != false,
     horaAcademia: j['horaAcademia'] ?? '19:15',
     horaDormir: j['horaDormir'] ?? '22:20',
     horaPesagem: j['horaPesagem'] ?? '06:45',
@@ -67,7 +70,7 @@ class Notificacoes {
   static const _canalLembretes = AndroidNotificationDetails(
     'lembretes',
     'Lembretes',
-    channelDescription: 'Academia, sono, pesagem e fotos',
+    channelDescription: 'Academia, sono, pesagem, água e fotos',
     importance: Importance.high,
     priority: Priority.high,
   );
@@ -166,6 +169,31 @@ class Notificacoes {
     }
     if (l.pesagem) {
       await semanal(30, 1, l.horaPesagem, 'Pesagem de segunda ⚖️', 'Em jejum, depois do banheiro. Anote na aba Corpo.');
+    }
+    if (l.agua) {
+      const avisos = [
+        ('10:00', 'Hora da água 💧', 'Um copo agora. Registre no Realfy com +1 copo.'),
+        ('12:00', 'Água com o almoço 💧', 'Beba um copo junto com a refeição.'),
+        ('14:00', 'Pausa para a água 💧', 'Sentado o dia todo? Levante e beba um copo.'),
+        ('16:00', 'Hora da água 💧', 'Mais um copo para chegar bem hidratado no treino.'),
+        ('18:00', 'Água antes do treino 💧', 'Um copo agora e leve a garrafa para a academia.'),
+      ];
+      for (var i = 0; i < avisos.length; i++) {
+        final (hora, titulo, texto) = avisos[i];
+        final (h, m) = _hm(hora);
+        final agora = tz.TZDateTime.now(tz.local);
+        var quando = tz.TZDateTime(tz.local, agora.year, agora.month, agora.day, h, m);
+        if (!quando.isAfter(agora)) quando = quando.add(const Duration(days: 1));
+        await _p.zonedSchedule(
+          id: 50 + i,
+          scheduledDate: quando,
+          notificationDetails: det,
+          androidScheduleMode: modo,
+          title: titulo,
+          body: texto,
+          matchDateTimeComponents: DateTimeComponents.time,
+        );
+      }
     }
     if (l.fotos) {
       final agora = tz.TZDateTime.now(tz.local);

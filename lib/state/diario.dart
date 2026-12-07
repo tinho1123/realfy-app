@@ -7,13 +7,16 @@ import '../logic/prescricao.dart';
 import '../logic/regras.dart';
 import '../models/dia.dart';
 import '../models/perfil.dart';
+import '../models/treino_personalizado.dart';
+import '../servicos/compras.dart';
 import '../servicos/notificacoes.dart';
 import '../util/datas.dart';
 
 /// Estado do app: todos os dias registrados + chat. As telas escutam este objeto.
 class Diario extends ChangeNotifier {
   final Repositorio repo;
-  Diario(this.repo);
+  final Loja loja;
+  Diario(this.repo, {Loja? loja}) : loja = loja ?? LojaTeste();
 
   Map<String, Dia> dias = {};
   List<ChatMsg> chat = [];
@@ -36,6 +39,17 @@ class Diario extends ChangeNotifier {
   /// Último jeito escolhido para registrar refeição por foto: lista (sem IA) ou ia.
   String modoRefeicao = 'lista';
 
+  /// Treinos montados pela pessoa (id → treino), na ordem em que foram criados.
+  Map<String, TreinoPersonalizado> treinos = {};
+
+  /// Semana configurada pela pessoa (0 = domingo … 6 = sábado → tipo). Nula = semana do plano.
+  Map<int, String>? semana;
+
+  /// Produtos comprados (pagamento único), guardados no celular.
+  Set<String> compras = {};
+
+  bool liberado(String produto) => compras.contains(produto);
+
   Future<void> carregar() async {
     dias = await repo.carregarDias();
     chat = await repo.carregarChat();
@@ -55,7 +69,66 @@ class Diario extends ChangeNotifier {
     try {
       videos = Map<String, String>.from(jsonDecode(await repo.lerConfig('videos') ?? '{}'));
     } catch (_) {}
+    try {
+      compras = ((jsonDecode(await repo.lerConfig('compras') ?? '[]') as List).cast<String>()).toSet();
+    } catch (_) {}
+    _lerTreinos(await repo.lerConfig('treinos'), await repo.lerConfig('semana'));
     notifyListeners();
+  }
+
+  void _lerTreinos(String? tj, String? sj) {
+    try {
+      final l = (jsonDecode(tj ?? '[]') as List).map((x) => TreinoPersonalizado.fromJson(Map<String, dynamic>.from(x)));
+      treinos = {for (final t in l) t.id: t};
+    } catch (_) {}
+    try {
+      final m = sj == null ? null : Map<String, dynamic>.from(jsonDecode(sj));
+      semana = m?.map((k, v) => MapEntry(int.parse(k), '$v'));
+    } catch (_) {}
+    treinosPersonalizados = treinos;
+    semanaPersonalizada = semana;
+  }
+
+  String get _treinosJson => jsonEncode(treinos.values.map((t) => t.toJson()).toList());
+  String? get _semanaJson => semana == null ? null : jsonEncode(semana!.map((k, v) => MapEntry('$k', v)));
+
+  /// Marca o produto como comprado (depois do pagamento ou da restauração).
+  void registrarCompra(String produto) {
+    compras = {...compras, produto};
+    notifyListeners();
+    repo.salvarConfig('compras', jsonEncode(compras.toList()));
+  }
+
+  /// Cria ou atualiza um treino montado.
+  void salvarTreino(TreinoPersonalizado t) {
+    treinos = {...treinos, t.id: t.copia()};
+    treinosPersonalizados = treinos;
+    notifyListeners();
+    repo.salvarConfig('treinos', _treinosJson);
+  }
+
+  /// Apaga um treino montado. Os dias da semana que usavam esse treino viram descanso.
+  /// O histórico (séries e cargas) continua salvo.
+  void apagarTreino(String id) {
+    treinos = {...treinos}..remove(id);
+    treinosPersonalizados = treinos;
+    repo.salvarConfig('treinos', _treinosJson);
+    if (semana != null && semana!.values.contains('p:$id')) {
+      setSemana(semana!.map((k, v) => MapEntry(k, v == 'p:$id' ? 'descanso' : v)));
+    } else {
+      notifyListeners();
+    }
+  }
+
+  String novoIdTreino() => DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+
+  /// Salva a semana configurada (ou volta para a do plano com null) e reagenda os lembretes.
+  void setSemana(Map<int, String>? s) {
+    semana = s == null ? null : Map.of(s);
+    semanaPersonalizada = semana;
+    notifyListeners();
+    repo.salvarConfig('semana', _semanaJson);
+    reagendarLembretes();
   }
 
   String get primeiroNome => (nome ?? '').trim().split(' ').first;
@@ -143,8 +216,14 @@ class Diario extends ChangeNotifier {
     notifyListeners();
   }
 
-  String exportar() => const JsonEncoder.withIndent(' ')
-      .convert({'app': 'realfy', 'versao': 1, 'exportado': DateTime.now().toIso8601String(), 'days': dias.map((k, v) => MapEntry(k, v.toJson()))});
+  String exportar() => const JsonEncoder.withIndent(' ').convert({
+    'app': 'realfy',
+    'versao': 1,
+    'exportado': DateTime.now().toIso8601String(),
+    'days': dias.map((k, v) => MapEntry(k, v.toJson())),
+    if (treinos.isNotEmpty) 'treinos': treinos.values.map((t) => t.toJson()).toList(),
+    if (semana != null) 'semana': semana!.map((k, v) => MapEntry('$k', v)),
+  });
 
   /// Aceita o backup do Realfy ou o export do protótipo (mapa de dias). Retorna quantos dias entraram.
   int importar(String texto) {
@@ -157,6 +236,19 @@ class Diario extends ChangeNotifier {
       }
     });
     dias = {...dias, ...novos};
+    if (j['app'] == 'realfy' && (j['treinos'] is List || j['semana'] is Map)) {
+      // Os treinos do backup se somam aos do celular (mesmo id: vale o do backup),
+      // assim a semana atual nunca aponta para um treino que sumiu.
+      final locais = treinos;
+      _lerTreinos(j['treinos'] is List ? jsonEncode(j['treinos']) : '[]', j['semana'] is Map ? jsonEncode(j['semana']) : _semanaJson);
+      treinos = {...locais, ...treinos};
+      semana = semana?.map((k, v) => MapEntry(k, v.startsWith('p:') && !treinos.containsKey(v.substring(2)) ? 'descanso' : v));
+      treinosPersonalizados = treinos;
+      semanaPersonalizada = semana;
+      repo.salvarConfig('treinos', _treinosJson);
+      repo.salvarConfig('semana', _semanaJson);
+      reagendarLembretes();
+    }
     notifyListeners();
     repo.salvarDias(novos.values);
     return novos.length;

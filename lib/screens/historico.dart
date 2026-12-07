@@ -90,8 +90,7 @@ class _TelaHistoricoState extends State<TelaHistorico> {
                   const Pequeno('O gráfico aparece a partir do segundo treino deste exercício.', muted: true),
                 Pequeno(switch (_m) {
                   _Metrica.carga => 'Maior carga usada em cada treino.',
-                  _Metrica.forca =>
-                    'Quanto você levantaria em 1 repetição, estimado pelas suas séries. Sobe quando você faz mais repetições com o mesmo peso.',
+                  _Metrica.forca => 'Quanto você levantaria em 1 repetição, estimado pelas suas séries. Sobe quando você faz mais repetições com o mesmo peso.',
                   _Metrica.volume => 'Carga × repetições somadas no treino, em kg.',
                 }, muted: true),
                 for (final x in ss.reversed.take(8)) LinhaEntre(Text(fmtData(x.data)), Pequeno(fmtSets(x.series))),
@@ -166,7 +165,7 @@ class _TelaHistoricoState extends State<TelaHistorico> {
                   text: '${dias_(x)} ${fmtData(x)}',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                TextSpan(text: ' · ${plano.tipoNome[t]}'),
+                TextSpan(text: ' · ${nomeTipo(t)}'),
               ],
             ),
           ),

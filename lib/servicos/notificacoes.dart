@@ -11,6 +11,9 @@ import '../logic/treinos.dart';
 /// Preferências de lembretes (salvas no celular).
 class Lembretes {
   bool ativo, academia, dormir, pesagem, fotos, descanso, agua;
+
+  /// Medidas com fita métrica a cada 4 semanas (opcional, começa desligado).
+  bool medidas;
   String horaAcademia, horaDormir, horaPesagem;
   Lembretes({
     this.ativo = true,
@@ -20,6 +23,7 @@ class Lembretes {
     this.fotos = true,
     this.descanso = true,
     this.agua = true,
+    this.medidas = false,
     this.horaAcademia = '19:15',
     this.horaDormir = '22:20',
     this.horaPesagem = '06:45',
@@ -33,6 +37,7 @@ class Lembretes {
     'fotos': fotos,
     'descanso': descanso,
     'agua': agua,
+    'medidas': medidas,
     'horaAcademia': horaAcademia,
     'horaDormir': horaDormir,
     'horaPesagem': horaPesagem,
@@ -46,6 +51,7 @@ class Lembretes {
     fotos: j['fotos'] != false,
     descanso: j['descanso'] != false,
     agua: j['agua'] != false,
+    medidas: j['medidas'] == true,
     horaAcademia: j['horaAcademia'] ?? '19:15',
     horaDormir: j['horaDormir'] ?? '22:20',
     horaPesagem: j['horaPesagem'] ?? '06:45',
@@ -72,7 +78,7 @@ class Notificacoes {
   static const _canalLembretes = AndroidNotificationDetails(
     'lembretes',
     'Lembretes',
-    channelDescription: 'Academia, sono, pesagem, água e fotos',
+    channelDescription: 'Academia, sono, pesagem, água, fotos e medidas',
     importance: Importance.high,
     priority: Priority.high,
   );
@@ -170,7 +176,7 @@ class Notificacoes {
       }
     }
     if (l.pesagem) {
-      await semanal(30, 1, l.horaPesagem, 'Pesagem de segunda ⚖️', 'Em jejum, depois do banheiro. Anote na aba Corpo.');
+      await semanal(30, 1, l.horaPesagem, 'Pesagem de segunda ⚖️', 'Em jejum, depois do banheiro. Anote na aba Progresso.');
     }
     if (l.agua) {
       const avisos = [
@@ -210,9 +216,27 @@ class Notificacoes {
           notificationDetails: det,
           androidScheduleMode: modo,
           title: 'Dia das fotos de progresso 📸',
-          body: 'Frente, lado e costas, mesma luz e mesmo lugar. Tire pelo app na aba Corpo.',
+          body: 'Frente, lado e costas, mesma luz e mesmo lugar. Tire pelo app na aba Progresso.',
         );
         if (id >= 46) break;
+      }
+    }
+    if (l.medidas) {
+      final agora = tz.TZDateTime.now(tz.local);
+      var id = 60;
+      for (final f in fotos) {
+        final p = f.split('-').map(int.parse).toList();
+        final quando = tz.TZDateTime(tz.local, p[0], p[1], p[2], 9, 5);
+        if (!quando.isAfter(agora)) continue;
+        await _p.zonedSchedule(
+          id: id++,
+          scheduledDate: quando,
+          notificationDetails: det,
+          androidScheduleMode: modo,
+          title: 'Dia de medir 📏',
+          body: 'Cintura, peito, braço, coxa e quadril com a fita métrica. Anote na aba Progresso.',
+        );
+        if (id >= 66) break;
       }
     }
   }

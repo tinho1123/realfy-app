@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../logic/regras.dart';
+import '../logic/resumo_semanal.dart';
 import '../models/dia.dart';
 import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
+import 'resumo_semanal.dart';
 
 class CartaoCheckin extends StatelessWidget {
   final Diario s;
@@ -13,7 +14,7 @@ class CartaoCheckin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = s.dia(dom).checkin ?? Checkin(), r = semanaResumo(s.dias, dom);
+    final c = s.dia(dom).checkin ?? Checkin(), r = resumoSemanal(s.dias, dom);
     void set(void Function(Checkin c) fn) => s.alterar(dom, (x) => fn(x.checkin ??= Checkin()));
     return Cartao(
       children: [
@@ -25,12 +26,23 @@ class CartaoCheckin extends StatelessWidget {
           c.salvo != null ? const Pill('salvo', tom: TomPill.ok) : const SizedBox(),
         ),
         Linha3([
-          Metrica(icone: Icons.fitness_center_rounded, valor: '${r.mus}/3', rotulo: 'musculação'),
-          Metrica(icone: Icons.favorite_border_rounded, valor: '${r.car}/3', rotulo: 'cardio'),
-          Metrica(icone: Icons.bedtime_outlined, valor: r.sono != null ? fmtH(r.sono) : '—', rotulo: 'sono médio'),
+          Metrica(icone: Icons.fitness_center_rounded, valor: '${r.musFeitos}/${r.musMeta}', rotulo: 'musculação'),
+          Metrica(icone: Icons.favorite_border_rounded, valor: '${r.carFeitos}/${r.carMeta}', rotulo: 'cardio'),
+          Metrica(icone: Icons.bedtime_outlined, valor: fmtH(r.sonoMedia), rotulo: 'sono médio'),
         ]),
         Pequeno(
-          'Proteína média: ${r.prot != null ? '${r.prot!.round()} g' : '—'} em ${r.protDias} dias registrados. Peso: ${r.pesos.isNotEmpty ? r.pesos.join(', ') : 'não registrado'}.',
+          'Proteína média: ${r.protMedia != null ? '${r.protMedia!.round()} g' : '—'} em ${r.protDias} dias registrados. '
+          'Peso: ${r.pesoAtual != null ? '${fmtKg(r.pesoAtual!.$2)} kg${r.variacaoPeso != null ? ' (${fmtVariacao(r.variacaoPeso!)})' : ''}' : 'não registrado'}.',
+        ),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => TelaResumoSemanal(s: s, domingo: dom),
+            ),
+          ),
+          icon: const Icon(Icons.insights_rounded),
+          label: const Text('Ver resumo completo da semana'),
         ),
         Pequeno('Disposição na semana (1 = péssima, 5 = ótima)', muted: true),
         Row(

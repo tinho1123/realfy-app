@@ -126,6 +126,10 @@ String sugestao(Exercicio ex, Variante v, UltimaVez? uv, String k) {
   return 'Mantenha a carga e tente 1 repetição a mais por série.';
 }
 
+/// Nome do exercício (variante) pelo id. Se não achar, devolve o próprio id.
+String nomeVariante(String id) =>
+    plano.variantesComCarga.firstWhere((x) => x.$2.id == id, orElse: () => ('', Variante.fromJson({'id': id, 'nome': id, 'refTxt': ''}))).$2.nome;
+
 String fmtSets(List<Serie?> sets, {bool tempo = false}) =>
     sets.whereType<Serie>().map((s) => tempo ? '${s.reps ?? '?'} s' : '${fmtKg(s.kg)} × ${s.reps ?? '?'}').join(', ');
 
@@ -145,8 +149,9 @@ String resumoTreino(Map<String, Dia> dias, String k) {
   return '${plano.tipoNome[tipo]}${d.inicio != null ? ' · ${d.inicio}–${d.fim ?? '?'}' : ''}${partes.isNotEmpty ? ' · ${partes.join(' · ')}' : ' · sem séries anotadas'}';
 }
 
-(String, double)? ultimoPeso(Map<String, Dia> dias) {
-  final ks = dias.keys.toList()..sort((a, b) => b.compareTo(a));
+/// Último peso registrado (até o dia [ate], se informado).
+(String, double)? ultimoPeso(Map<String, Dia> dias, {String? ate}) {
+  final ks = dias.keys.where((k) => ate == null || k.compareTo(ate) <= 0).toList()..sort((a, b) => b.compareTo(a));
   for (final k in ks) {
     if (dias[k]!.pesoKg != null) return (k, dias[k]!.pesoKg!);
   }
@@ -154,39 +159,6 @@ String resumoTreino(Map<String, Dia> dias, String k) {
 }
 
 String lastSunday(String k) => addDays(k, -diaSemana(k));
-
-class ResumoSemana {
-  int mus = 0, car = 0, protDias = 0, sonoDias = 0;
-  double? prot, sono;
-  List<String> pesos = [];
-  late String de, ate;
-}
-
-ResumoSemana semanaResumo(Map<String, Dia> dias, String domingo) {
-  final r = ResumoSemana()..ate = domingo;
-  final ks = [for (var i = 6; i >= 0; i--) addDays(domingo, -i)];
-  r.de = ks.first;
-  final prots = <int>[], sonos = <double>[];
-  for (final x in ks) {
-    final t = tipoDo(dias, x), d = dias[x] ?? Dia(x);
-    if (d.status == 'feito') {
-      if (isMusc(t)) {
-        r.mus++;
-      } else if (t == 'cardio') {
-        r.car++;
-      }
-    }
-    if (d.proteina > 0) prots.add(d.proteina);
-    final h = d.sonoHoras;
-    if (h != null) sonos.add(h);
-    if (d.pesoKg != null) r.pesos.add('${fmtKg(d.pesoKg)} kg (${fmtData(x)}${d.pesoJejum ? '' : ', sem jejum'})');
-  }
-  r.protDias = prots.length;
-  r.sonoDias = sonos.length;
-  if (prots.isNotEmpty) r.prot = prots.reduce((a, b) => a + b) / prots.length;
-  if (sonos.isNotEmpty) r.sono = sonos.reduce((a, b) => a + b) / sonos.length;
-  return r;
-}
 
 /// Texto com os dados reais registrados, enviado ao coach de IA.
 String contexto(Map<String, Dia> dias, String k) {

@@ -12,9 +12,10 @@ int metaAguaMl(double? pesoKg, {bool treino = false}) {
   return ((base / copoMl).round() * copoMl).clamp(1500, 5000);
 }
 
-/// Meta do dia [k], com o último peso registrado (ou o da avaliação).
+/// Meta do dia [k], com o último peso registrado até aquele dia (ou o da avaliação).
+/// Assim uma pesagem nova não muda a meta de dias que já passaram.
 int metaAguaDia(Map<String, Dia> dias, String k) {
-  final peso = ultimoPeso(dias)?.$2 ?? perfilAtual?.pesoKg;
+  final peso = ultimoPeso(dias, ate: k)?.$2 ?? perfilAtual?.pesoKg;
   return metaAguaMl(peso, treino: tipoDo(dias, k) != 'descanso');
 }
 

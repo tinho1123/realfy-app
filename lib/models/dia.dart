@@ -126,6 +126,9 @@ class Dia {
 
   /// Fotos de progresso tiradas no dia: pose (frente, lado, costas) → nome do arquivo no celular.
   Map<String, String> fotosArq = {};
+
+  /// Medidas com fita métrica tiradas no dia: id (cintura, peito, braco, coxa, quadril) → cm.
+  Map<String, double> medidas = {};
   String? atualizado;
 
   Dia(this.date);
@@ -143,6 +146,10 @@ class Dia {
       ..pulados = ((j['pulados'] as List?) ?? []).map((e) => '$e').toList()
       ..alongFeitos = ((j['alongFeitos'] as List?) ?? []).map((e) => '$e').toList()
       ..aguaMl = (j['agua'] as num?)?.round() ?? 0
+      ..medidas = {
+        for (final e in ((j['medidas'] as Map?) ?? {}).entries)
+          if (e.value is num) '${e.key}': (e.value as num).toDouble(),
+      }
       ..atualizado = j['atualizado'];
     (j['ex'] as Map?)?.forEach((k, v) {
       d.ex['$k'] = (v as List).map((s) => s == null ? null : Serie.fromJson(Map<String, dynamic>.from(s))).toList();
@@ -190,6 +197,7 @@ class Dia {
     if (checkin != null) 'checkin': checkin!.toJson(),
     if (fotos) 'fotos': true,
     if (fotosArq.isNotEmpty) 'fotosArq': fotosArq,
+    if (medidas.isNotEmpty) 'medidas': medidas,
     if (atualizado != null) 'atualizado': atualizado,
   };
 

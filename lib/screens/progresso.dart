@@ -10,9 +10,10 @@ import '../widgets/tema.dart';
 import 'checkin.dart';
 import 'fotos.dart';
 import 'historico.dart';
+import 'medidas.dart';
 import 'resumo_semanal.dart';
 
-/// Aba Progresso: resumo da semana, check-in, peso, sono, fotos, recordes e histórico.
+/// Aba Progresso: resumo da semana, check-in, peso, medidas, sono, fotos, recordes e histórico.
 class TelaProgresso extends StatelessWidget {
   final Diario s;
   final String k;
@@ -116,6 +117,7 @@ class TelaProgresso extends StatelessWidget {
             ),
           ],
         ),
+        CartaoMedidas(s: s, k: k),
         // Sono
         Cartao(
           children: [

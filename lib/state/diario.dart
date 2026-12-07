@@ -237,7 +237,14 @@ class Diario extends ChangeNotifier {
     });
     dias = {...dias, ...novos};
     if (j['app'] == 'realfy' && (j['treinos'] is List || j['semana'] is Map)) {
-      _lerTreinos(j['treinos'] is List ? jsonEncode(j['treinos']) : _treinosJson, j['semana'] is Map ? jsonEncode(j['semana']) : _semanaJson);
+      // Os treinos do backup se somam aos do celular (mesmo id: vale o do backup),
+      // assim a semana atual nunca aponta para um treino que sumiu.
+      final locais = treinos;
+      _lerTreinos(j['treinos'] is List ? jsonEncode(j['treinos']) : '[]', j['semana'] is Map ? jsonEncode(j['semana']) : _semanaJson);
+      treinos = {...locais, ...treinos};
+      semana = semana?.map((k, v) => MapEntry(k, v.startsWith('p:') && !treinos.containsKey(v.substring(2)) ? 'descanso' : v));
+      treinosPersonalizados = treinos;
+      semanaPersonalizada = semana;
       repo.salvarConfig('treinos', _treinosJson);
       repo.salvarConfig('semana', _semanaJson);
       reagendarLembretes();

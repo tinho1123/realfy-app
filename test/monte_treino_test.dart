@@ -146,6 +146,35 @@ void main() {
     expect(treinoDe('p:t1')?.nome, 'Peito e tríceps');
     expect(semanaPadrao[1], 'p:t1');
 
+    // backup só com treinos (sem semana): soma aos treinos do celular e a semana continua válida
+    s2.salvarTreino(
+      TreinoPersonalizado(
+        id: 't2',
+        nome: 'Costas',
+        itens: [ItemTreino(variante: 'supino-halter', series: 3, repMin: 8, repMax: 12, descansoSeg: 90)],
+      ),
+    );
+    s2.setSemana({...s2.semana!, 3: 'p:t2'});
+    s2.importar(
+      jsonEncode({
+        'app': 'realfy',
+        'days': {},
+        'treinos': [_peito().toJson()],
+      }),
+    );
+    expect(s2.treinos.keys, containsAll(['t1', 't2']));
+    expect(treinoDe(semanaPadrao[3]!)?.nome, 'Costas');
+    // semana do backup apontando para treino que não existe vira descanso
+    s2.importar(
+      jsonEncode({
+        'app': 'realfy',
+        'days': {},
+        'semana': {'0': 'descanso', '1': 'p:sumiu', '2': 'A', '3': 'cardio', '4': 'B', '5': 'cardio', '6': 'C'},
+      }),
+    );
+    expect(semanaPadrao[1], 'descanso');
+    expect(semanaPadrao[2], 'A');
+
     s2.setSemana(null);
     expect(semanaPadrao, plano.semanaPadrao);
   });

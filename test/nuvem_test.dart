@@ -150,4 +150,18 @@ void main() {
     expect(sync.conectado, isFalse);
     expect(sp.getString('dia:2026-12-01'), '{}');
   });
+
+  test('sair, mudar o perfil sem conta e voltar na mesma conta: a mudança sobe, não se perde', () async {
+    final servidor = NuvemFalsa();
+    final sp = await _celular({'cfg:nome': 'Wellington'});
+    final sync = Sincronizador(sp, criarApi: servidor.api, espera: const Duration(hours: 1));
+    final repo = RepositorioSincronizado(RepositorioLocal(), sync.marcar);
+    await sync.conectar('abc.s1', 'eu@gmail.com');
+    await sync.desconectar();
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await repo.salvarConfig('nome', 'Well');
+    await sync.conectar('abc.s2', 'eu@gmail.com');
+    expect(sp.getString('cfg:nome'), 'Well');
+    expect(servidor.regs['cfg:nome']!.$1, 'Well');
+  });
 }

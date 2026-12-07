@@ -179,7 +179,7 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
     : criarApi = criarApi ?? ((s) => ApiNuvemHttp(s));
 
   static const _kSessao = 'nuvem:sessao', _kEmail = 'nuvem:email', _kRev = 'nuvem:rev', _kFeita = 'nuvem:feita';
-  static const _kPend = 'nuvem:pend', _kTempos = 'nuvem:tempos', _kUltima = 'nuvem:ultima', _kConectadoEm = 'nuvem:conectado_em';
+  static const _kPend = 'nuvem:pend', _kTempos = 'nuvem:tempos', _kUltima = 'nuvem:ultima', _kConectadoEm = 'nuvem:conectado_em', _kConta = 'nuvem:conta';
 
   bool sincronizando = false;
   String? erro;
@@ -218,16 +218,22 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Entrou com a conta: guarda a sessão e faz a primeira troca com a nuvem.
   Future<int> conectar(String sessao, String email) async {
+    // Mesma conta que já usou este celular: continua de onde parou (as mudanças feitas
+    // enquanto estava fora da conta sobem normalmente). Conta nova: primeira sincronização.
+    final conta = sessao.split('.').first;
+    if (sp.getString(_kConta) != conta) {
+      await sp.remove(_kRev);
+      await sp.remove(_kFeita);
+      await sp.setInt(_kConectadoEm, DateTime.now().millisecondsSinceEpoch);
+    }
+    await sp.setString(_kConta, conta);
     await sp.setString(_kSessao, sessao);
     await sp.setString(_kEmail, email);
-    await sp.remove(_kRev);
-    await sp.remove(_kFeita);
-    await sp.setInt(_kConectadoEm, DateTime.now().millisecondsSinceEpoch);
     notifyListeners();
     return sincronizar();
   }
 
-  /// Sai da conta. Os dados continuam no celular.
+  /// Sai da conta. Os dados continuam no celular (e a marca de qual conta foi, para voltar sem perder nada).
   Future<void> desconectar({bool avisarServidor = true}) async {
     final s = sp.getString(_kSessao);
     _timer?.cancel();
@@ -236,7 +242,7 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
         await criarApi(s).sair();
       } catch (_) {}
     }
-    for (final k in [_kSessao, _kEmail, _kRev, _kFeita, _kUltima, _kConectadoEm]) {
+    for (final k in [_kSessao, _kEmail, _kUltima]) {
       await sp.remove(k);
     }
     erro = null;
@@ -249,6 +255,10 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
     if (s == null) return;
     await criarApi(s).apagarConta();
     await desconectar(avisarServidor: false);
+    // A conta sumiu da nuvem: se entrar de novo, tudo sobe como na primeira vez.
+    for (final k in [_kConta, _kRev, _kFeita, _kConectadoEm]) {
+      await sp.remove(k);
+    }
   }
 
   /// Troca com a nuvem. Devolve quantas chaves mudaram no celular. Nunca lança erro: guarda em [erro].

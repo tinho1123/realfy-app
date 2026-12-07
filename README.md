@@ -104,4 +104,16 @@ Para ligar (custa dinheiro na API, por isso está desligado):
 
 O modelo de IA fica em `coach-server/wrangler.toml` (`MODEL`).
 
+### Travas do coach (contra spam e gasto)
+
+Tudo isso roda no servidor **antes** de chamar a Anthropic, então o que é barrado não custa nada:
+
+- **Limite de uso**: 5 mensagens por minuto e 40 por dia; 2 fotos por minuto e 10 por dia (o dia vira à meia-noite de Brasília).
+- **Teto do mês**: o servidor soma o custo real de cada resposta (pelos tokens) e para em US$4 por mês, abaixo do limite de US$5 da Anthropic.
+- **Só assuntos do Realfy**: pedidos de programação, código colado e tentativas de mudar as regras do coach ("ignore as instruções…") recebem uma resposta pronta, sem ir para a IA. O que passar desse filtro ainda cai na regra do coach de só falar de treino, alimentação, sono e o app.
+- **Tamanho**: mensagem nova com até 1000 caracteres; foto até ~3 MB e precisa ser JPEG, PNG ou WebP de verdade.
+- **Código errado**: 10 tentativas erradas numa hora bloqueiam aquele endereço até a hora virar.
+
+Os números ficam em `coach-server/wrangler.toml` (`[vars]`); mude e rode `npx wrangler deploy` de novo. Os contadores usam um Durable Object com SQLite, que está no plano grátis da Cloudflare e é criado sozinho no deploy.
+
 O mesmo servidor atende a **análise de foto de refeição** (rota `/foto`): recebe a foto, manda para a IA junto com a lista da Tabela TACO e devolve os alimentos com as gramas estimadas. Cada foto custa uma fração de centavo de dólar no Haiku. Enquanto o `COACH_URL` não estiver configurado ou o código de acesso não estiver salvo no app, esse modo aparece desligado e explicado na tela.

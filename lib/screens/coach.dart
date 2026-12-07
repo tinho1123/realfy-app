@@ -82,7 +82,7 @@ class _TelaCoachState extends State<TelaCoach> {
         s.setCodigoCoach(null);
         throw 'Código de acesso errado. Digite de novo.';
       }
-      if (r.statusCode == 429) throw 'Limite de mensagens de hoje atingido. Volte amanhã.';
+      if (r.statusCode == 429) throw j['erro'] ?? 'Limite de mensagens atingido. Tente mais tarde.';
       if (r.statusCode != 200) throw j['erro'] ?? 'Não consegui responder agora. Tente de novo.';
       s.setChat([...s.chat, ChatMsg('assistant', '${j['text'] ?? '(sem resposta)'}')]);
     } catch (e) {
@@ -175,6 +175,7 @@ class _TelaCoachState extends State<TelaCoach> {
                   controller: _msg,
                   minLines: 1,
                   maxLines: 5,
+                  maxLength: 1000,
                   decoration: const InputDecoration(hintText: 'Escreva para o coach'),
                 ),
               ),

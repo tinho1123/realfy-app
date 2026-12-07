@@ -7,6 +7,27 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 # Modelo da IA (escolha do Wellington: Haiku 5.5, o mais barato). Para respostas mais caprichadas: "claude-opus-5-5".
 MODEL = "claude-haiku-5-5"
+# Preço do modelo acima, em dólar por milhão de tokens (Haiku 5.5). Se trocar o MODEL, atualize aqui.
+PRECO_ENTRADA_USD_MILHAO = "0.10"
+PRECO_SAIDA_USD_MILHAO = "0.50"
+
+# Travas contra spam e gasto (checadas ANTES de chamar a IA, então não custam nada):
+MSG_POR_MINUTO = "5"
+MSG_POR_DIA = "40"
+FOTO_POR_MINUTO = "2"
+FOTO_POR_DIA = "10"
+# Teto do mês calculado pelo próprio servidor. Deixe abaixo do limite de gasto da Anthropic (US$5),
+# assim o app avisa "limite do mês" antes de a Anthropic cortar.
+ORCAMENTO_MENSAL_USD = "4"
+
+# Contadores das travas (Durable Object com SQLite, incluído no plano grátis).
+[[durable_objects.bindings]]
+name = "GUARDA"
+class_name = "Guarda"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Guarda"]
 
 # Segredos (NUNCA escreva aqui; use `npx wrangler secret put NOME`):
 #   ANTHROPIC_API_KEY  chave da API da Anthropic

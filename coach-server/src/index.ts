@@ -15,8 +15,9 @@ import { custoUSD, filtrarMensagem, Guarda, mesAtual, pareceImagem, type Regra }
 import { cors, erroIA, IDS_TACO, json, LISTA_TACO, num } from "./comum";
 import { conferirCompra, idDoToken, lerConta } from "./play";
 import { gerarNutricao } from "./nutricao";
+import { Nuvem, rotaConta } from "./nuvem";
 
-export { Guarda };
+export { Guarda, Nuvem };
 
 interface Env {
   ANTHROPIC_API_KEY: string;
@@ -40,6 +41,9 @@ interface Env {
   ORCAMENTO_USUARIO_MES_USD?: string;
   NUTRI_GERAR_MES?: string;
   NUTRI_AJUSTE_MES?: string;
+  // Login com Google e dados na nuvem (rotas /conta/*).
+  GOOGLE_CLIENT_ID?: string;
+  NUVEM: DurableObjectNamespace<Nuvem>;
 }
 
 type Recurso = "coach" | "foto" | "nutricao";
@@ -179,7 +183,19 @@ export default {
 
     // 1) Quem erra o código (ou manda compra falsa) 10 vezes numa hora fica bloqueado até a hora virar.
     if ((await geral.contagem("erro:" + ip, 3600)) >= 10) return json({ erro: "Muitas tentativas com código errado. Tente mais tarde." }, 429);
-    const acesso = await autenticar(req, env, () => geral.consumir([{ chave: "erro:" + ip, limite: 10, janela: 3600, aviso: "" }]));
+    const erroDeCodigo = () => geral.consumir([{ chave: "erro:" + ip, limite: 10, janela: 3600, aviso: "" }]);
+
+    // Login e dados na nuvem: não usam a IA, têm limites próprios.
+    const caminho = new URL(req.url).pathname.replace(/\/+$/, "");
+    if (caminho.startsWith("/conta/")) {
+      return rotaConta(caminho, req, env, erroDeCodigo, (usuario) =>
+        env.GUARDA.get(env.GUARDA.idFromName("n:" + usuario)).consumir([
+          { chave: "nuvem:min", limite: 30, janela: 60, aviso: "Muitas sincronizações seguidas. Tente daqui a um minuto." },
+          { chave: "nuvem:dia", limite: 2000, janela: 86400, aviso: "Limite de sincronizações de hoje atingido. Volta amanhã." },
+        ]),
+      );
+    }
+    const acesso = await autenticar(req, env, erroDeCodigo);
     if (acesso instanceof Response) return acesso;
 
     const rota = new URL(req.url).pathname.replace(/\/+$/, "");

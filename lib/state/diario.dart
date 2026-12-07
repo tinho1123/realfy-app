@@ -11,13 +11,17 @@ import '../models/perfil.dart';
 import '../models/treino_personalizado.dart';
 import '../servicos/compras.dart';
 import '../servicos/notificacoes.dart';
+import '../servicos/nuvem.dart';
 import '../util/datas.dart';
 
 /// Estado do app: todos os dias registrados + chat. As telas escutam este objeto.
 class Diario extends ChangeNotifier {
   final Repositorio repo;
   final Loja loja;
-  Diario(this.repo, {Loja? loja}) : loja = loja ?? LojaTeste();
+
+  /// Backup na nuvem (login com Google). Nulo nos testes que não usam.
+  final Sincronizador? nuvem;
+  Diario(this.repo, {Loja? loja, this.nuvem}) : loja = loja ?? LojaTeste();
 
   Map<String, Dia> dias = {};
   List<ChatMsg> chat = [];
@@ -132,6 +136,12 @@ class Diario extends ChangeNotifier {
     } catch (_) {}
     _lerTreinos(await repo.lerConfig('treinos'), await repo.lerConfig('semana'));
     notifyListeners();
+  }
+
+  /// A nuvem trouxe dados (outro celular ou primeiro login): relê tudo e refaz os lembretes.
+  Future<void> recarregarDaNuvem() async {
+    await carregar();
+    await reagendarLembretes();
   }
 
   void _lerTreinos(String? tj, String? sj) {

@@ -7,6 +7,7 @@ import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import '../util/versao.dart';
 import 'abertura.dart';
+import 'conta.dart';
 import 'lembretes.dart';
 import 'premium.dart';
 import 'triagem.dart';
@@ -92,10 +93,11 @@ class TelaPerfil extends StatelessWidget {
               ],
             ),
             const Secao('Seus dados'),
+            CartaoConta(s: s),
             Cartao(
               children: [
                 const Pequeno(
-                  'Por enquanto tudo fica salvo só neste celular. Quando tiver login, os dados vão para a nuvem. Até lá, faça um backup antes de trocar de aparelho. O backup leva os registros, mas não as fotos: elas ficam no celular.',
+                  'Backup manual: copie o texto e guarde num lugar seguro (por exemplo, um e-mail para você). Leva os registros, mas não as fotos: elas ficam no celular.',
                 ),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.copy_rounded),

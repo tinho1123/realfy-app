@@ -67,7 +67,7 @@ lib/
   screens/               uma tela por aba (hoje, comida, corpo, historico, coach) + check-in
   logic/regras.dart      regras do plano (séries por semana, progressão de carga, resumos)
   data/plano.dart        lê assets/plano.json (ficha de treino e cardápio)
-  data/repositorio.dart  onde os dados são salvos (hoje: celular)
+  data/repositorio.dart  onde os dados são salvos (celular + backup na nuvem)
   models/dia.dart        formato de cada dia registrado
   widgets/               cores, cartões, desenhos dos exercícios e gráficos
 assets/
@@ -132,3 +132,31 @@ O mesmo servidor atende a **análise de foto de refeição** (rota `/foto`): rec
 - **Servidor**: o app manda `Authorization: Play <produto> <token da compra>`; o servidor confere na Google Play Developer API (conta de serviço no segredo `GOOGLE_PLAY_CONTA`) e guarda o resultado por até 1 hora. O código de acesso (`Bearer`) continua liberando tudo para o dono.
 - **Limites por assinante** (`wrangler.toml`): os mesmos de mensagens/fotos por dia, agora contados por pessoa, mais um teto de gasto de US$1,50 por mês por assinante e o teto geral do mês.
 - **Não precisa de login** para o premium: a conta Google da Play identifica a compra. Login (issue #20) fica para backup e troca de aparelho.
+
+## Login com Google e backup na nuvem
+
+Com login, os registros (dias, treinos montados, perfil, plano, lembretes, chat) vão para a nuvem sozinhos
+e voltam ao entrar num celular novo. Fotos de progresso, código de acesso e compras não sobem
+(as compras a Google Play devolve sozinha). Tudo grátis:
+
+- **Servidor**: o mesmo `coach-server` (rotas `/conta/*`). Os dados ficam num Durable Object com SQLite,
+  um por pessoa, no plano grátis da Cloudflare. O app nunca vê senha: a Google entrega um "ID token",
+  o servidor confere a assinatura e cria uma sessão.
+- **Como sincroniza**: cada dia/configuração é um registro; ganha a mudança mais nova. Sobe uns 20 s depois de
+  mudar algo, ao sair do app e ao voltar. Na primeira vez num celular novo, o perfil e o plano da nuvem
+  valem mais que o que foi preenchido antes do login.
+- **Apagar conta**: Perfil > Seus dados > "Apagar conta e dados da nuvem" (a Google Play exige essa opção).
+
+### Como ligar (uma vez)
+
+1. Em <https://console.cloud.google.com>, com a sua conta Google, crie um projeto "Realfy" (grátis, não pede cartão).
+2. Em **Google Auth Platform > Branding**, preencha nome do app (Realfy) e e-mail de suporte. Em **Audience**, escolha
+   **External**. Enquanto estiver em "Testing", só os e-mails em **Test users** conseguem entrar (adicione o seu).
+   Para liberar para todo mundo, clique em **Publish app** (o login básico, só e-mail e nome, não precisa de revisão da Google).
+3. Em **Clients > Create client**, crie um do tipo **Web application** (nome "Realfy servidor"). Copie o **Client ID**.
+4. Crie outro do tipo **Android**: pacote `com.realfy.app` e o **SHA-1** que aparece no resumo de qualquer execução do
+   GitHub Actions ("SHA-1 do certificado (login Google)"). Quando o app estiver na Play Store, crie mais um cliente
+   Android com o SHA-1 da "chave de assinatura do app" da Play Console (a Play assina de novo o app).
+5. No GitHub, em Settings > Secrets and variables > Actions > **Variables**, crie `GOOGLE_WEB_CLIENT_ID` com o Client ID do passo 3.
+6. Em `coach-server/wrangler.toml`, ponha o mesmo Client ID em `GOOGLE_CLIENT_ID` e publique: `npx.cmd wrangler deploy`.
+7. Instale o APK novo e entre em Perfil > Seus dados > **Entrar com Google**.

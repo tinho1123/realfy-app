@@ -138,11 +138,14 @@ ResumoSemanal resumoSemanal(Map<String, Dia> dias, String domingo) {
 String fmtVariacao(double v) => v == 0 ? 'mantido' : '${v > 0 ? '+' : '−'}${fmtKg(v.abs())} kg';
 
 /// Pontos de atenção e elogios da semana, só com base no que foi registrado.
-List<String> destaques(ResumoSemanal r) {
-  final out = <String>[];
+/// [hojeK] separa a semana em andamento: treinos ainda por vir não contam como falta.
+List<String> destaques(ResumoSemanal r, {String? hojeK}) {
+  final out = <String>[], k = hojeK ?? hoje(), emAndamento = r.ate.compareTo(k) > 0;
   if (r.musMeta > 0) {
     if (r.musFeitos >= r.musMeta) {
       out.add('Fez todas as ${r.musMeta} sessões de musculação. Consistência é o que mais conta.');
+    } else if (emAndamento) {
+      out.add('Musculação: ${r.musFeitos} de ${r.musMeta} sessões até agora. Faltam ${r.musMeta - r.musFeitos} nesta semana.');
     } else {
       out.add('Musculação: ${r.musFeitos} de ${r.musMeta} sessões. Tente não deixar faltar na próxima semana.');
     }
@@ -156,7 +159,7 @@ List<String> destaques(ResumoSemanal r) {
   if (r.recordes.isNotEmpty) {
     out.add('${r.recordes.length == 1 ? '1 recorde novo' : '${r.recordes.length} recordes novos'} na semana. Está ficando mais forte!');
   }
-  if (r.pesoAtual == null) out.add('Sem pesagem nesta semana. Pese na segunda, em jejum.');
+  if (r.pesoAtual == null) out.add('${emAndamento ? 'Ainda sem' : 'Sem'} pesagem nesta semana. Pese na segunda, em jejum.');
   return out;
 }
 

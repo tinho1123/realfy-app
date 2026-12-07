@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:realfy/data/plano.dart';
+import 'package:realfy/logic/agua.dart';
 import 'package:realfy/data/repositorio.dart';
 import 'package:realfy/logic/regras.dart';
 import 'package:realfy/logic/resumo_semanal.dart';
@@ -90,7 +91,9 @@ void main() {
     expect(fmtVariacao(r.variacaoPeso!), '+0,6 kg');
     expect(fmtVariacao(-0.3), '−0,3 kg');
     expect(r.recordes.single.$1, '2026-12-07');
-    expect(destaques(r), isNotEmpty);
+    // semana fechada: falta é falta; em andamento: só "até agora"
+    expect(destaques(r, hojeK: '2026-12-14').first, contains('Tente não deixar faltar'));
+    expect(destaques(r, hojeK: '2026-12-09').first, contains('até agora'));
     final t = resumoSemanalTexto(r, nomeVariante);
     expect(t, contains('Musculação: 1/3'));
     expect(t, contains('Recordes: '));
@@ -125,5 +128,12 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Sem pesagem'), findsOneWidget);
     expect(t.takeException(), isNull);
+  });
+
+  test('meta de água de dias passados usa o peso da época', () {
+    final dias = {'2026-12-01': Dia('2026-12-01')..pesoKg = 80, '2026-12-07': Dia('2026-12-07')..aguaMl = 3000, '2026-12-20': Dia('2026-12-20')..pesoKg = 100};
+    // 80 kg × 35 ml + 500 (segunda é dia de treino) = 3250 ml
+    expect(metaAguaDia(dias, '2026-12-07'), 3250);
+    expect(resumoSemanal(dias, '2026-12-13').aguaNaMeta, 0);
   });
 }

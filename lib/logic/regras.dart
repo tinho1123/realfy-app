@@ -149,8 +149,9 @@ String resumoTreino(Map<String, Dia> dias, String k) {
   return '${plano.tipoNome[tipo]}${d.inicio != null ? ' · ${d.inicio}–${d.fim ?? '?'}' : ''}${partes.isNotEmpty ? ' · ${partes.join(' · ')}' : ' · sem séries anotadas'}';
 }
 
-(String, double)? ultimoPeso(Map<String, Dia> dias) {
-  final ks = dias.keys.toList()..sort((a, b) => b.compareTo(a));
+/// Último peso registrado (até o dia [ate], se informado).
+(String, double)? ultimoPeso(Map<String, Dia> dias, {String? ate}) {
+  final ks = dias.keys.where((k) => ate == null || k.compareTo(ate) <= 0).toList()..sort((a, b) => b.compareTo(a));
   for (final k in ks) {
     if (dias[k]!.pesoKg != null) return (k, dias[k]!.pesoKg!);
   }

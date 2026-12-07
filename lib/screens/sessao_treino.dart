@@ -42,7 +42,7 @@ class SessaoTreino extends StatefulWidget {
 }
 
 class _SessaoTreinoState extends State<SessaoTreino> {
-  late final Treino treino = plano.treinos[widget.tipo]!;
+  late final Treino treino = treinoDe(widget.tipo)!;
   late List<String> fila; // ordem atual dos exercícios (chaves)
   int atual = 0;
   Timer? _timer;
@@ -653,7 +653,7 @@ class _Resumo extends StatelessWidget {
   const _Resumo({required this.s, required this.k, required this.tipo, required this.fila});
   @override
   Widget build(BuildContext context) {
-    final c = context.cores, d = s.dia(k), tr = plano.treinos[tipo]!;
+    final c = context.cores, d = s.dia(k), tr = treinoDe(tipo)!;
     var series = 0;
     var volume = 0.0;
     for (final e in tr.ex) {

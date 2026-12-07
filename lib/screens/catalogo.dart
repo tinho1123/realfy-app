@@ -53,10 +53,14 @@ List<ItemCatalogo> itensCatalogo() => [
 ];
 
 /// Catálogo de todos os exercícios do app, com busca e filtro por grupo muscular.
+/// Com [escolher] = true vira seletor: tocar no exercício devolve o id da variante
+/// (usado no "Monte seu treino"); [jaEscolhidos] aparecem marcados e não podem repetir.
 class TelaCatalogo extends StatefulWidget {
   final Diario s;
   final String k;
-  const TelaCatalogo({super.key, required this.s, required this.k});
+  final bool escolher;
+  final Set<String> jaEscolhidos;
+  const TelaCatalogo({super.key, required this.s, required this.k, this.escolher = false, this.jaEscolhidos = const {}});
   @override
   State<TelaCatalogo> createState() => _TelaCatalogoState();
 }
@@ -85,7 +89,7 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
     }).toList();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Catálogo de exercícios', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(widget.escolher ? 'Adicionar exercício' : 'Catálogo de exercícios', style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -103,11 +107,7 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
                 for (final g in [null, ...gruposMusculares.keys])
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(g ?? 'Todos (${todos.length})'),
-                      selected: _grupo == g,
-                      onSelected: (_) => setState(() => _grupo = g),
-                    ),
+                    child: ChoiceChip(label: Text(g ?? 'Todos (${todos.length})'), selected: _grupo == g, onSelected: (_) => setState(() => _grupo = g)),
                   ),
               ],
             ),
@@ -125,19 +125,37 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
               padding: const EdgeInsets.only(bottom: 10),
               child: Cartao(
                 gap: 6,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => TelaExercicioCatalogo(s: widget.s, k: widget.k, item: x),
-                  ),
-                ),
+                onTap: widget.escolher
+                    ? (widget.jaEscolhidos.contains(x.v.id) ? null : () => Navigator.pop(context, x.v.id))
+                    : () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => TelaExercicioCatalogo(s: widget.s, k: widget.k, item: x),
+                        ),
+                      ),
                 children: [
                   Row(
                     children: [
                       Expanded(
                         child: Text(x.v.nome, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
                       ),
-                      Icon(Icons.chevron_right, color: c.muted),
+                      if (!widget.escolher)
+                        Icon(Icons.chevron_right, color: c.muted)
+                      else if (widget.jaEscolhidos.contains(x.v.id))
+                        const Pill('já está no treino', tom: TomPill.ok)
+                      else ...[
+                        IconButton(
+                          tooltip: 'Ver como fazer',
+                          icon: Icon(Icons.info_outline_rounded, color: c.muted),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => TelaExercicioCatalogo(s: widget.s, k: widget.k, item: x),
+                            ),
+                          ),
+                        ),
+                        Icon(Icons.add_circle_rounded, color: c.accent),
+                      ],
                     ],
                   ),
                   Wrap(

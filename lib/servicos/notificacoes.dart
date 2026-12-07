@@ -6,6 +6,8 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../logic/treinos.dart';
+
 /// Preferências de lembretes (salvas no celular).
 class Lembretes {
   bool ativo, academia, dormir, pesagem, fotos, descanso, agua;
@@ -155,8 +157,8 @@ class Notificacoes {
     if (l.academia) {
       for (var d = 0; d < 7; d++) {
         final t = semana[d] ?? 'descanso', dia = d == 0 ? 7 : d;
-        if (t == 'A' || t == 'B' || t == 'C') {
-          await semanal(10 + d, dia, l.horaAcademia, 'Hora do Treino $t 💪', 'Abra o Realfy e siga o passo a passo.');
+        if (isMusc(t)) {
+          await semanal(10 + d, dia, l.horaAcademia, 'Hora do ${isPersonalizado(t) ? nomeTipo(t) : 'Treino $t'} 💪', 'Abra o Realfy e siga o passo a passo.');
         } else if (t == 'cardio') {
           await semanal(10 + d, dia, l.horaAcademia, 'Hora do cardio ❤️', 'Cardio leve e depois o alongamento.');
         }

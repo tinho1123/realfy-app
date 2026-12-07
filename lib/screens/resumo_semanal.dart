@@ -175,7 +175,7 @@ class _TelaResumoSemanalState extends State<TelaResumoSemanal> {
                   radius: 15,
                   backgroundColor: r.treinosFeitos.containsKey(x) ? c.accent : c.surface2,
                   child: Text(
-                    r.treinosFeitos[x] == null ? '' : (isMusc(r.treinosFeitos[x]!) ? r.treinosFeitos[x]! : _abrev(r.treinosFeitos[x]!)),
+                    r.treinosFeitos[x] == null ? '' : (isMusc(r.treinosFeitos[x]!) ? siglaTipo(r.treinosFeitos[x]!) : _abrev(r.treinosFeitos[x]!)),
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
                   ),
                 ),

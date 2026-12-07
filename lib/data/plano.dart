@@ -42,6 +42,19 @@ class Exercicio {
   final List<String> poses;
   final List<Variante> v;
   final Musculos? musculos;
+
+  /// Exercício de um treino montado pela pessoa: séries, repetições e descanso
+  /// são os que ela escolheu (não mudam com a avaliação nem com a semana do ciclo).
+  final bool fixo;
+
+  Exercicio.personalizado({required this.k, required Exercicio base, required this.v, required int series, required this.r, required this.d})
+    : s = 'x$series',
+      tec = base.tec,
+      guia = base.guia,
+      poses = base.poses,
+      musculos = base.musculos,
+      fixo = true;
+
   Exercicio.fromJson(Map<String, dynamic> j)
     : k = j['k'],
       musculos = Musculos.de(j['m']),
@@ -51,12 +64,14 @@ class Exercicio {
       guia = j['guia'],
       r = (j['r'] as List).cast<int>(),
       poses = (j['poses'] as List).cast<String>(),
-      v = (j['v'] as List).map((x) => Variante.fromJson(x)).toList();
+      v = (j['v'] as List).map((x) => Variante.fromJson(x)).toList(),
+      fixo = false;
 }
 
 class Treino {
   final String nome, sub;
   final List<Exercicio> ex;
+  const Treino(this.nome, this.sub, this.ex);
   Treino.fromJson(Map<String, dynamic> j) : nome = j['nome'], sub = j['sub'], ex = (j['ex'] as List).map((x) => Exercicio.fromJson(x)).toList();
 }
 

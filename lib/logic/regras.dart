@@ -2,6 +2,8 @@ import '../data/plano.dart';
 import '../models/dia.dart';
 import '../models/perfil.dart';
 import 'prescricao.dart';
+import 'treinos.dart';
+export 'treinos.dart';
 import '../util/datas.dart';
 
 /// Regras do plano (progressão, séries por semana, resumos). Mesma lógica do protótipo.
@@ -13,6 +15,7 @@ int semanaCiclo(String k) => (diffDays(cicloInicio, k) / 7).floor() + 1;
 /// Séries do exercício. Com avaliação feita, vem do objetivo/experiência
 /// (iniciante faz uma série a menos nas 2 primeiras semanas).
 int nSeries(String s, String k) {
+  if (s.startsWith('x')) return int.parse(s.substring(1)); // treino montado pela pessoa
   final p = rx;
   if (p != null) return p.iniciante && semanaCiclo(k) <= 2 ? (p.series - 1).clamp(2, 9) : p.series;
   return s == '2-3' ? (semanaCiclo(k) <= 2 ? 2 : 3) : int.parse(s);
@@ -21,6 +24,7 @@ int nSeries(String s, String k) {
 /// Faixa de repetições (ou segundos, nos exercícios de tempo).
 List<int> faixa(Exercicio ex, Variante v) {
   final p = rx;
+  if (ex.fixo) return ex.r;
   if (v.tempo || p == null) return v.r ?? ex.r;
   return [p.repMin, p.repMax];
 }
@@ -28,10 +32,12 @@ List<int> faixa(Exercicio ex, Variante v) {
 /// Descanso entre séries.
 String descansoDe(Exercicio ex) {
   final p = rx;
+  if (ex.fixo) return ex.d;
   return p != null && p.objetivo != 'massa' ? p.descansoTxt : ex.d;
 }
 
-Map<int, String> get semanaPadrao => rx?.semana ?? plano.semanaPadrao;
+/// Semana em uso: a que a pessoa configurou, senão a da avaliação, senão a do plano.
+Map<int, String> get semanaPadrao => semanaPersonalizada ?? rx?.semana ?? plano.semanaPadrao;
 int get protMin => rx?.protMin ?? plano.protMin;
 int get protMax => rx?.protMax ?? plano.protMax;
 
@@ -61,8 +67,7 @@ List<String> fotoDatas([String? ate]) {
   return out;
 }
 
-String tipoDo(Map<String, Dia> dias, String k) => dias[k]?.tipo ?? semanaPadrao[diaSemana(k)]!;
-bool isMusc(String t) => t == 'A' || t == 'B' || t == 'C';
+String tipoDo(Map<String, Dia> dias, String k) => dias[k]?.tipo ?? semanaPadrao[diaSemana(k)] ?? 'descanso';
 int protDia(Map<String, Dia> dias, String k) => dias[k]?.proteina ?? 0;
 
 class UltimaVez {
@@ -135,8 +140,9 @@ String fmtSets(List<Serie?> sets, {bool tempo = false}) =>
 
 String resumoTreino(Map<String, Dia> dias, String k) {
   final d = dias[k] ?? Dia(k), tipo = tipoDo(dias, k), partes = <String>[];
-  if (isMusc(tipo)) {
-    for (final ex in plano.treinos[tipo]!.ex) {
+  final tr = treinoDe(tipo);
+  if (tr != null) {
+    for (final ex in tr.ex) {
       final v = variante(dias, ex, k);
       final s = (d.ex[v.id] ?? []).where((x) => x != null && x.temDado).toList();
       if (s.isNotEmpty) partes.add('${v.nome}: ${fmtSets(s, tempo: v.tempo)}');
@@ -146,7 +152,7 @@ String resumoTreino(Map<String, Dia> dias, String k) {
     partes.add('Cardio ${fmtKg(d.cardioMin)} min${d.cardioAp?.isNotEmpty == true ? ' (${d.cardioAp})' : ''}');
   }
   if (d.along) partes.add('alongamento feito');
-  return '${plano.tipoNome[tipo]}${d.inicio != null ? ' · ${d.inicio}–${d.fim ?? '?'}' : ''}${partes.isNotEmpty ? ' · ${partes.join(' · ')}' : ' · sem séries anotadas'}';
+  return '${nomeTipo(tipo)}${d.inicio != null ? ' · ${d.inicio}–${d.fim ?? '?'}' : ''}${partes.isNotEmpty ? ' · ${partes.join(' · ')}' : ' · sem séries anotadas'}';
 }
 
 /// Último peso registrado (até o dia [ate], se informado).
@@ -166,12 +172,12 @@ String contexto(Map<String, Dia> dias, String k) {
   final l = <String>[
     if (perfilAtual != null) perfilTexto(perfilAtual!),
     'Agora: $k ${agoraHM()} (semana ${semanaCiclo(k)} do ciclo; ${rirTexto(k)}).',
-    'Hoje: ${plano.tipoNome[tipo]}; status ${d.status ?? 'pendente'}. ${resumoTreino(dias, k)}.',
+    'Hoje: ${nomeTipo(tipo)}; status ${d.status ?? 'pendente'}. ${resumoTreino(dias, k)}.',
     'Proteína hoje: ${d.proteina} g (${d.refeicoes.isEmpty ? 'nada registrado' : d.refeicoes.map((m) => '${m.hora} ${m.desc} ${m.prot}g').join('; ')}).',
   ];
-  if (isMusc(tipo)) {
+  if (treinoDe(tipo) != null) {
     l.add(
-      'Exercícios de hoje: ${plano.treinos[tipo]!.ex.map((ex) {
+      'Exercícios de hoje: ${treinoDe(tipo)!.ex.map((ex) {
         final v = variante(dias, ex, k), uv = ultimaVez(dias, v.id, k), r = faixa(ex, v);
         return '${v.nome}, ${nSeries(ex.s, k)}×${r[0]}–${r[1]}${uv != null ? ', última vez ${fmtData(uv.k)} ${fmtSets(uv.sets, tempo: v.tempo)}' : ', referência ${v.refTxt}'}';
       }).join(' | ')}',
@@ -181,7 +187,7 @@ String contexto(Map<String, Dia> dias, String k) {
   for (var i = 1; i <= 7; i++) {
     final x = addDays(k, -i), dd = dias[x] ?? Dia(x);
     ult.add(
-      '${fmtData(x)} ${plano.tipoNome[tipoDo(dias, x)]} ${dd.status ?? 'sem registro'}, prot ${dd.proteina > 0 ? dd.proteina : '—'}g, sono ${fmtH(dd.sonoHoras)}${dd.pesoKg != null ? ', peso ${fmtKg(dd.pesoKg)}' : ''}',
+      '${fmtData(x)} ${nomeTipo(tipoDo(dias, x))} ${dd.status ?? 'sem registro'}, prot ${dd.proteina > 0 ? dd.proteina : '—'}g, sono ${fmtH(dd.sonoHoras)}${dd.pesoKg != null ? ', peso ${fmtKg(dd.pesoKg)}' : ''}',
     );
   }
   l.add('Últimos 7 dias: ${ult.join(' | ')}');

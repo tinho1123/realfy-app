@@ -19,6 +19,18 @@ FOTO_POR_DIA = "10"
 # Teto do mês calculado pelo próprio servidor. Deixe abaixo do limite de gasto da Anthropic (US$5),
 # assim o app avisa "limite do mês" antes de a Anthropic cortar.
 ORCAMENTO_MENSAL_USD = "4"
+# Teto de gasto de cada assinante por mês (o dono, com o código de acesso, fica só no teto geral).
+# Pior caso de um assinante com os limites acima fica perto disso; o preço do plano precisa cobrir.
+ORCAMENTO_USUARIO_MES_USD = "1.5"
+
+# "Monte sua nutrição": quantos planos e ajustes por mês (contam só quando dão certo).
+NUTRI_GERAR_MES = "1"
+NUTRI_AJUSTE_MES = "3"
+
+# Google Play: id do app e dos produtos (os mesmos cadastrados na Play Console).
+PACOTE_ANDROID = "com.realfy.app"
+PRODUTO_PREMIUM = "realfy_premium"
+PRODUTO_NUTRICAO = "monte_sua_nutricao"
 
 # Contadores das travas (Durable Object com SQLite, incluído no plano grátis).
 [[durable_objects.bindings]]
@@ -32,4 +44,6 @@ new_sqlite_classes = ["Guarda"]
 # Segredos (NUNCA escreva aqui; use `npx wrangler secret put NOME`):
 #   ANTHROPIC_API_KEY  chave da API da Anthropic
 #   ACCESS_CODE        código que você digita no app
-#   PERFIL             seu perfil (idade, objetivo, rotina, restrições), em texto
+#   PERFIL             seu perfil (idade, objetivo, rotina, restrições), em texto (só vale para o código de acesso)
+#   GOOGLE_PLAY_CONTA  JSON da conta de serviço do Google Cloud ligada à Play Console
+#                      (sem ele, compras pela Play são recusadas e só o código de acesso funciona)

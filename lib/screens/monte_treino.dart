@@ -9,6 +9,7 @@ import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import 'catalogo.dart';
+import 'premium.dart';
 import 'sessao_treino.dart' show segundosDe;
 
 /// Máximo de exercícios em um treino montado (treino longo demais perde qualidade).
@@ -24,133 +25,27 @@ void abrirMonteSeuTreino(BuildContext context, Diario s, String k, {TreinoPerson
   );
 }
 
-/// Tela de venda do "Monte seu treino" (pagamento único).
-class TelaVendaMonteTreino extends StatefulWidget {
+/// Tela de venda do "Monte seu treino" (pagamento único, ou dentro do Premium).
+class TelaVendaMonteTreino extends StatelessWidget {
   final Diario s;
   final String k;
   const TelaVendaMonteTreino({super.key, required this.s, required this.k});
-  @override
-  State<TelaVendaMonteTreino> createState() => _TelaVendaMonteTreinoState();
-}
-
-class _TelaVendaMonteTreinoState extends State<TelaVendaMonteTreino> {
-  String? _preco;
-  bool _ocupado = false;
 
   @override
-  void initState() {
-    super.initState();
-    widget.s.loja.preco(produtoMonteSeuTreino).then((p) {
-      if (mounted) setState(() => _preco = p);
-    });
-  }
-
-  Future<void> _comprar() async {
-    final loja = widget.s.loja;
-    if (!loja.cobrancaReal) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Modo de teste'),
-          content: const Text('A cobrança ainda não está ligada nesta versão do app. Liberar o "Monte seu treino" sem cobrar?'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Liberar')),
-          ],
-        ),
-      );
-      if (ok != true) return;
-    }
-    setState(() => _ocupado = true);
-    final comprou = await loja.comprar(produtoMonteSeuTreino);
-    if (!mounted) return;
-    setState(() => _ocupado = false);
-    if (!comprou) return;
-    widget.s.registrarCompra(produtoMonteSeuTreino);
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => TelaEditorTreino(s: widget.s, k: widget.k),
-      ),
-    );
-  }
-
-  Future<void> _restaurar() async {
-    setState(() => _ocupado = true);
-    final ps = await widget.s.loja.restaurar();
-    if (!mounted) return;
-    setState(() => _ocupado = false);
-    for (final p in ps) {
-      widget.s.registrarCompra(p);
-    }
-    final ok = ps.contains(produtoMonteSeuTreino);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'Compra restaurada.' : 'Nenhuma compra encontrada nesta conta.')));
-    if (ok) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => TelaEditorTreino(s: widget.s, k: widget.k),
-        ),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.cores, real = widget.s.loja.cobrancaReal;
-    Widget item(IconData i, String t, String sub) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        IconeQuadro(i, tam: 40),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Titulo(t, size: 15.5), Pequeno(sub, muted: true)]),
-        ),
-      ],
-    );
-    return Scaffold(
-      appBar: AppBar(),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
-        children: espacar([
-          Center(
-            child: IconeQuadro(Icons.edit_note_rounded, tam: 84, fundo: c.accent, cor: c.accentInk),
-          ),
-          const Center(child: Titulo('Monte seu treino', size: 28)),
-          const Center(child: Pequeno('Crie os seus próprios treinos com os exercícios do catálogo e use no passo a passo do Realfy.', muted: true)),
-          Cartao(
-            gap: 16,
-            children: [
-              item(
-                Icons.menu_book_rounded,
-                'Escolha entre os exercícios do catálogo',
-                'Busca por nome, músculo ou equipamento, com o "como fazer" de cada um.',
-              ),
-              item(Icons.tune_rounded, 'Você define séries, repetições e descanso', 'Em cada exercício, e muda a ordem quando quiser.'),
-              item(Icons.calendar_month_rounded, 'Coloque na sua semana', 'Escolha em que dia entra cada treino; os lembretes seguem a sua semana.'),
-              item(Icons.show_chart_rounded, 'Cargas e recordes continuam', 'O histórico de cada exercício é o mesmo dos treinos do plano.'),
-            ],
-          ),
-          Cartao(
-            cor: c.accentSoft,
-            gap: 4,
-            children: [
-              const Sobre('Pagamento único'),
-              Titulo(_preco ?? (real ? 'Carregando o preço…' : 'Preço a definir'), size: 24),
-              const Pequeno('Paga uma vez e fica liberado neste app. Sem mensalidade.', muted: true),
-            ],
-          ),
-          if (!real) const Nota('Versão de teste: a cobrança ainda não está ligada, então liberar não cobra nada.', icone: Icons.science_outlined),
-          FilledButton.icon(
-            onPressed: _ocupado ? null : _comprar,
-            icon: const Icon(Icons.lock_open_rounded),
-            label: Text(real ? 'Comprar' : 'Liberar (teste, sem cobrança)'),
-          ),
-          if (real) TextButton(onPressed: _ocupado ? null : _restaurar, child: const Text('Já comprei: restaurar compra')),
-        ], 16),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TelaVendaAvulsa(
+    s: s,
+    produto: produtoMonteSeuTreino,
+    icone: Icons.edit_note_rounded,
+    subtitulo: 'Crie os seus próprios treinos com os exercícios do catálogo e use no passo a passo do Realfy.',
+    itens: const [
+      (Icons.menu_book_rounded, 'Escolha entre os exercícios do catálogo', 'Busca por nome, músculo ou equipamento, com o "como fazer" de cada um.'),
+      (Icons.tune_rounded, 'Você define séries, repetições e descanso', 'Em cada exercício, e muda a ordem quando quiser.'),
+      (Icons.calendar_month_rounded, 'Coloque na sua semana', 'Escolha em que dia entra cada treino; os lembretes seguem a sua semana.'),
+      (Icons.show_chart_rounded, 'Cargas e recordes continuam', 'O histórico de cada exercício é o mesmo dos treinos do plano.'),
+    ],
+    nota: 'Paga uma vez e fica liberado nesta conta Google. Sem mensalidade.',
+    liberada: (_) => TelaEditorTreino(s: s, k: k),
+  );
 }
 
 /// Editor de um treino montado pela pessoa.

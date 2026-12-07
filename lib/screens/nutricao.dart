@@ -4,6 +4,7 @@ import '../logic/nutricao.dart';
 import '../logic/prescricao.dart';
 import '../logic/regras.dart';
 import '../models/dia.dart';
+import '../servicos/compras.dart';
 import '../servicos/fotos.dart';
 import '../state/diario.dart';
 import '../util/datas.dart';
@@ -11,6 +12,7 @@ import '../widgets/agua.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
 import '../widgets/tema.dart';
+import 'monte_nutricao.dart';
 import 'refeicao_foto.dart';
 
 /// Aba Nutrição: proteína do dia, água, refeições, atalhos e cardápio.
@@ -84,8 +86,7 @@ class TelaNutricao extends StatelessWidget {
               ),
               if (d.macros.kcal > 0) ...[
                 const Divider(height: 4),
-                if (rx != null)
-                  BarraMeta(titulo: faltaKcal(d.macros.kcal, rx!.kcal), valor: d.macros.kcal, meta: rx!.kcal.toDouble(), unidade: 'kcal'),
+                if (rx != null) BarraMeta(titulo: faltaKcal(d.macros.kcal, rx!.kcal), valor: d.macros.kcal, meta: rx!.kcal.toDouble(), unidade: 'kcal'),
                 Linha3Macros(d.macros),
               ],
               if (falta > 0) Nota('Ideias rápidas: 3 ovos = 18 g · 150 g de frango = 42 g · 1 copo de leite = 6 g.', icone: Icons.egg_alt_outlined),
@@ -115,11 +116,7 @@ class TelaNutricao extends StatelessWidget {
           ),
           Secao(
             'Refeições de hoje',
-            acao: TextButton.icon(
-              onPressed: () => _novaRefeicao(context),
-              icon: const Icon(Icons.edit_note_rounded),
-              label: const Text('Só escrever'),
-            ),
+            acao: TextButton.icon(onPressed: () => _novaRefeicao(context), icon: const Icon(Icons.edit_note_rounded), label: const Text('Só escrever')),
           ),
           if (ms.isEmpty)
             Cartao(
@@ -185,11 +182,42 @@ class TelaNutricao extends StatelessWidget {
                   ),
               ],
             ),
-          if (ms.isNotEmpty)
-            Pequeno('Toque numa refeição com foto para somar outra foto ou corrigir. Arraste para a esquerda para apagar.', muted: true),
+          if (ms.isNotEmpty) Pequeno('Toque numa refeição com foto para somar outra foto ou corrigir. Arraste para a esquerda para apagar.', muted: true),
           const Secao('Últimos 7 dias'),
           Cartao(
             children: [Barras7(k: k, valor: (dk) => protDia(s.dias, dk).toDouble(), meta: protMin.toDouble())],
+          ),
+          Cartao(
+            onTap: () => abrirMonteSuaNutricao(context, s, k),
+            children: [
+              Row(
+                children: [
+                  const IconeQuadro(Icons.restaurant_menu_rounded),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Flexible(child: Titulo('Monte sua nutrição', size: 16)),
+                            if (!s.liberado(produtoMonteSuaNutricao)) ...[
+                              const SizedBox(width: 8),
+                              const Pill('pagamento único', icone: Icons.lock_outline_rounded),
+                            ],
+                          ],
+                        ),
+                        Pequeno(
+                          s.planoNutricao != null ? 'Ver o seu plano alimentar do mês' : 'A IA monta o seu plano alimentar do mês, com lista de compras',
+                          muted: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: c.muted),
+                ],
+              ),
+            ],
           ),
           const Secao('Cardápio do plano'),
           Cartao(

@@ -45,10 +45,42 @@ class Diario extends ChangeNotifier {
   /// Semana configurada pela pessoa (0 = domingo … 6 = sábado → tipo). Nula = semana do plano.
   Map<int, String>? semana;
 
-  /// Produtos comprados (pagamento único), guardados no celular.
+  /// Produtos comprados (compras únicas e a assinatura premium), guardados no celular.
   Set<String> compras = {};
 
-  bool liberado(String produto) => compras.contains(produto);
+  /// Token da Google Play de cada produto comprado (vazio nas liberações do modo de teste).
+  /// O servidor do coach confere esse token com a Google antes de usar a IA.
+  Map<String, String> tokens = {};
+
+  /// Plano alimentar gerado pelo "Monte sua nutrição" (JSON do servidor) e quando foi gerado.
+  Map<String, dynamic>? planoNutricao;
+  String? planoNutricaoEm;
+
+  /// Respostas do formulário do "Monte sua nutrição" (para não digitar de novo).
+  Map<String, dynamic> prefsNutricao = {};
+
+  /// Quantos planos e ajustes ainda restam no mês, segundo o servidor (nulo = ainda não perguntou).
+  Map<String, int>? restantesNutricao;
+
+  /// Quem tem o código de acesso do servidor (o dono do app, para testes) usa tudo.
+  bool get acessoDono => codigoCoach != null;
+
+  /// Assinatura premium ativa (ou código de acesso).
+  bool get premium => acessoDono || compras.contains(produtoPremium);
+
+  /// O premium inclui as compras únicas.
+  bool liberado(String produto) => premium || compras.contains(produto);
+
+  /// Como se identificar no servidor para usar a IA ([recurso]: coach, foto ou nutricao).
+  /// Nulo = esta pessoa não tem direito (mostra a tela do Premium).
+  String? credencial(String recurso) {
+    if (codigoCoach != null) return 'Bearer $codigoCoach';
+    final premiumToken = tokens[produtoPremium] ?? '';
+    if (compras.contains(produtoPremium) && premiumToken.isNotEmpty) return 'Play $produtoPremium $premiumToken';
+    final nutri = tokens[produtoMonteSuaNutricao] ?? '';
+    if (recurso == 'nutricao' && compras.contains(produtoMonteSuaNutricao) && nutri.isNotEmpty) return 'Play $produtoMonteSuaNutricao $nutri';
+    return null;
+  }
 
   Future<void> carregar() async {
     dias = await repo.carregarDias();
@@ -72,6 +104,18 @@ class Diario extends ChangeNotifier {
     try {
       compras = ((jsonDecode(await repo.lerConfig('compras') ?? '[]') as List).cast<String>()).toSet();
     } catch (_) {}
+    try {
+      tokens = Map<String, String>.from(jsonDecode(await repo.lerConfig('compras_tokens') ?? '{}'));
+    } catch (_) {}
+    try {
+      final pn = await repo.lerConfig('nutricao_plano');
+      if (pn != null) {
+        final j = Map<String, dynamic>.from(jsonDecode(pn));
+        planoNutricao = j['plano'] is Map ? Map<String, dynamic>.from(j['plano']) : null;
+        planoNutricaoEm = j['em'] as String?;
+      }
+      prefsNutricao = Map<String, dynamic>.from(jsonDecode(await repo.lerConfig('nutricao_prefs') ?? '{}'));
+    } catch (_) {}
     _lerTreinos(await repo.lerConfig('treinos'), await repo.lerConfig('semana'));
     notifyListeners();
   }
@@ -93,10 +137,52 @@ class Diario extends ChangeNotifier {
   String? get _semanaJson => semana == null ? null : jsonEncode(semana!.map((k, v) => MapEntry('$k', v)));
 
   /// Marca o produto como comprado (depois do pagamento ou da restauração).
-  void registrarCompra(String produto) {
-    compras = {...compras, produto};
+  void registrarCompra(Compra c) {
+    compras = {...compras, c.produto};
+    if (c.token.isNotEmpty) tokens = {...tokens, c.produto: c.token};
+    _salvarCompras();
+  }
+
+  /// Acerta as compras com o que a Google Play diz que está ativo agora (ao abrir o app).
+  /// Assinatura vencida ou compra reembolsada sai; liberações do modo de teste (sem token) ficam.
+  void sincronizarCompras(List<Compra> ativas) {
+    final porProduto = {for (final c in ativas) c.produto: c.token};
+    final antes = '$compras$tokens';
+    compras = {
+      for (final p in compras)
+        if (porProduto.containsKey(p) || (tokens[p] ?? '').isEmpty) p,
+      ...porProduto.keys,
+    };
+    tokens = {
+      for (final e in tokens.entries)
+        if (porProduto.containsKey(e.key)) e.key: e.value,
+      ...porProduto,
+    };
+    if (antes != '$compras$tokens') _salvarCompras();
+  }
+
+  void _salvarCompras() {
     notifyListeners();
     repo.salvarConfig('compras', jsonEncode(compras.toList()));
+    repo.salvarConfig('compras_tokens', jsonEncode(tokens));
+  }
+
+  /// Guarda o plano alimentar que o servidor gerou.
+  void setPlanoNutricao(Map<String, dynamic> plano) {
+    planoNutricao = plano;
+    planoNutricaoEm = hoje();
+    notifyListeners();
+    repo.salvarConfig('nutricao_plano', jsonEncode({'plano': plano, 'em': planoNutricaoEm}));
+  }
+
+  void setPrefsNutricao(Map<String, dynamic> p) {
+    prefsNutricao = p;
+    repo.salvarConfig('nutricao_prefs', jsonEncode(p));
+  }
+
+  void setRestantesNutricao(Map<String, int>? r) {
+    restantesNutricao = r;
+    notifyListeners();
   }
 
   /// Cria ou atualiza um treino montado.

@@ -119,7 +119,7 @@ void main() {
     final repo = _RepoMemoria(), s = Diario(repo);
     await s.carregar();
     expect(s.liberado(produtoMonteSeuTreino), isFalse);
-    s.registrarCompra(produtoMonteSeuTreino);
+    s.registrarCompra(const Compra(produtoMonteSeuTreino, ''));
     expect(s.liberado(produtoMonteSeuTreino), isTrue);
 
     s.salvarTreino(_peito());
@@ -231,7 +231,7 @@ void main() {
     addTearDown(t.view.reset);
     final s = Diario(_RepoMemoria());
     await s.carregar();
-    s.registrarCompra(produtoMonteSeuTreino);
+    s.registrarCompra(const Compra(produtoMonteSeuTreino, ''));
     await t.pumpWidget(
       MaterialApp(
         theme: temaRealfy(Cores.claro, Brightness.light),

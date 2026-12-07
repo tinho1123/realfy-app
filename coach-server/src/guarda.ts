@@ -25,13 +25,16 @@ function bucket(agora: number, janela: number) {
 
 /**
  * Contadores guardados num Durable Object (banco SQLite da Cloudflare, grátis).
- * Um único objeto atende tudo: cada pedido passa por ele em fila, então a contagem é exata.
+ * Há um objeto "geral" (teto de gasto do mês e bloqueio de código errado por IP) e um
+ * objeto por usuário (limites de mensagens/fotos/nutrição e compras já conferidas na Google Play).
+ * Cada pedido passa pelo objeto em fila, então a contagem é exata, e um usuário não espera o outro.
  */
 export class Guarda extends DurableObject {
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx, env as never);
     ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS cont (chave TEXT PRIMARY KEY, n INTEGER NOT NULL, expira INTEGER NOT NULL)`);
     ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS gasto (mes TEXT PRIMARY KEY, usd REAL NOT NULL)`);
+    ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS acesso (produto TEXT PRIMARY KEY, ok INTEGER NOT NULL, ate INTEGER NOT NULL, motivo TEXT)`);
   }
 
   private ler(chave: string): number {
@@ -70,6 +73,55 @@ export class Guarda extends DurableObject {
   somarGasto(mes: string, usd: number): number {
     this.ctx.storage.sql.exec(`INSERT INTO gasto (mes, usd) VALUES (?, ?) ON CONFLICT(mes) DO UPDATE SET usd = usd + excluded.usd`, mes, usd);
     return this.gastoDoMes(mes);
+  }
+
+  /** Quantas vezes usou no mês (ex.: "nutri:gerar" em "2026-12"). */
+  usoDoMes(chave: string, mes: string): number {
+    return this.ler(`${chave}:${mes}`);
+  }
+
+  /** Soma 1 no uso do mês (só depois de dar certo, para a pessoa não perder a vez se a IA falhar). */
+  somarUsoDoMes(chave: string, mes: string): number {
+    const expira = Math.floor(Date.now() / 1000) + 40 * 86400;
+    this.ctx.storage.sql.exec(
+      `INSERT INTO cont (chave, n, expira) VALUES (?, 1, ?) ON CONFLICT(chave) DO UPDATE SET n = n + 1`,
+      `${chave}:${mes}`,
+      expira,
+    );
+    return this.usoDoMes(chave, mes);
+  }
+
+  /**
+   * Reserva 1 uso do mês se ainda couber no limite (conferir e somar de uma vez, sem corrida
+   * entre dois celulares). Devolve quantos já foram usados contando este, ou null se não coube.
+   */
+  reservarUsoDoMes(chave: string, mes: string, limite: number): number | null {
+    if (this.usoDoMes(chave, mes) >= limite) return null;
+    return this.somarUsoDoMes(chave, mes);
+  }
+
+  /** Devolve a reserva quando a IA falhou (a pessoa não perde a vez). */
+  devolverUsoDoMes(chave: string, mes: string) {
+    this.ctx.storage.sql.exec(`UPDATE cont SET n = MAX(n - 1, 0) WHERE chave = ?`, `${chave}:${mes}`);
+  }
+
+  /** Resultado guardado da conferência na Google Play, se ainda vale. */
+  acessoGuardado(produto: string): { ok: boolean; motivo: string | null } | null {
+    const r = this.ctx.storage.sql
+      .exec<{ ok: number; ate: number; motivo: string | null }>(`SELECT ok, ate, motivo FROM acesso WHERE produto = ?`, produto)
+      .toArray();
+    if (!r.length || r[0].ate < Date.now()) return null;
+    return { ok: r[0].ok === 1, motivo: r[0].motivo };
+  }
+
+  guardarAcesso(produto: string, ok: boolean, ate: number, motivo?: string) {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO acesso (produto, ok, ate, motivo) VALUES (?, ?, ?, ?) ON CONFLICT(produto) DO UPDATE SET ok = excluded.ok, ate = excluded.ate, motivo = excluded.motivo`,
+      produto,
+      ok ? 1 : 0,
+      ate,
+      motivo ?? null,
+    );
   }
 }
 

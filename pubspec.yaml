@@ -44,6 +44,7 @@ dependencies:
   image_picker: ^1.2.4
   path_provider: ^2.1.6
   youtube_player_iframe: ^6.0.4
+  mobile_scanner: ^7.5.0
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +65,7 @@ flutter:
   assets:
     - assets/plano.json
     - assets/poses.json
+    - assets/taco.json
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

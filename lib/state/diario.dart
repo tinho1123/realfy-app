@@ -33,6 +33,9 @@ class Diario extends ChangeNotifier {
   /// Vídeos do YouTube escolhidos pela pessoa: id da variante → id do vídeo.
   Map<String, String> videos = {};
 
+  /// Último jeito escolhido para registrar refeição por foto: lista (sem IA) ou ia.
+  String modoRefeicao = 'lista';
+
   Future<void> carregar() async {
     dias = await repo.carregarDias();
     chat = await repo.carregarChat();
@@ -47,6 +50,7 @@ class Diario extends ChangeNotifier {
       } catch (_) {}
     }
     perfilAtual = perfil;
+    modoRefeicao = await repo.lerConfig('modo_refeicao') ?? 'lista';
     lembretes = Lembretes.ler(await repo.lerConfig('lembretes'));
     try {
       videos = Map<String, String>.from(jsonDecode(await repo.lerConfig('videos') ?? '{}'));
@@ -125,6 +129,12 @@ class Diario extends ChangeNotifier {
     codigoCoach = (c == null || c.isEmpty) ? null : c;
     notifyListeners();
     repo.salvarConfig('codigo_coach', codigoCoach);
+  }
+
+  void setModoRefeicao(String m) {
+    modoRefeicao = m;
+    notifyListeners();
+    repo.salvarConfig('modo_refeicao', m);
   }
 
   void setVideo(String variante, String? id) {

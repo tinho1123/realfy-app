@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/nutricao.dart';
 import '../logic/prescricao.dart';
 import '../logic/regras.dart';
 import '../models/dia.dart';
+import '../servicos/fotos.dart';
 import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/agua.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
 import '../widgets/tema.dart';
+import 'refeicao_foto.dart';
 
 /// Aba Nutrição: proteína do dia, água, refeições, atalhos e cardápio.
 class TelaNutricao extends StatelessWidget {
@@ -27,8 +30,8 @@ class TelaNutricao extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _novaRefeicao(context),
-        icon: const Icon(Icons.add_rounded),
+        onPressed: () => _abrirFoto(context),
+        icon: const Icon(Icons.add_a_photo_outlined),
         label: const Text('Refeição', style: TextStyle(fontWeight: FontWeight.w700)),
       ),
       body: ListView(
@@ -79,6 +82,12 @@ class TelaNutricao extends StatelessWidget {
                   ),
                 ],
               ),
+              if (d.macros.kcal > 0) ...[
+                const Divider(height: 4),
+                if (rx != null)
+                  BarraMeta(titulo: faltaKcal(d.macros.kcal, rx!.kcal), valor: d.macros.kcal, meta: rx!.kcal.toDouble(), unidade: 'kcal'),
+                Linha3Macros(d.macros),
+              ],
               if (falta > 0) Nota('Ideias rápidas: 3 ovos = 18 g · 150 g de frango = 42 g · 1 copo de leite = 6 g.', icone: Icons.egg_alt_outlined),
             ],
           ),
@@ -106,9 +115,10 @@ class TelaNutricao extends StatelessWidget {
           ),
           Secao(
             'Refeições de hoje',
-            acao: Text(
-              '${ms.length}',
-              style: TextStyle(color: c.muted, fontWeight: FontWeight.w700),
+            acao: TextButton.icon(
+              onPressed: () => _novaRefeicao(context),
+              icon: const Icon(Icons.edit_note_rounded),
+              label: const Text('Só escrever'),
             ),
           ),
           if (ms.isEmpty)
@@ -138,8 +148,14 @@ class TelaNutricao extends StatelessWidget {
                       color: c.warnSoft,
                       child: Icon(Icons.delete_outline, color: c.warn),
                     ),
-                    onDismissed: (_) => s.alterar(k, (x) => x.refeicoes.removeWhere((r) => r.id == m.id)),
+                    onDismissed: (_) {
+                      s.alterar(k, (x) => x.refeicoes.removeWhere((r) => r.id == m.id));
+                      for (final f in m.fotos) {
+                        Fotos.apagar(f);
+                      }
+                    },
                     child: ListTile(
+                      onTap: m.itens.isEmpty ? null : () => _abrirFoto(context, editar: m),
                       leading: CircleAvatar(
                         backgroundColor: c.surface2,
                         child: Text(
@@ -147,8 +163,20 @@ class TelaNutricao extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.w800, color: c.ink),
                         ),
                       ),
-                      title: Text(m.desc, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text(m.hora),
+                      title: Text(
+                        m.desc,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        [
+                          m.hora,
+                          if (m.kcal != null) '${m.kcal!.round()} kcal',
+                          if (m.fotos.isNotEmpty) m.fotos.length == 1 ? '1 foto' : '${m.fotos.length} fotos',
+                          if (m.modo == 'ia') 'com IA',
+                        ].join(' · '),
+                      ),
                       trailing: Text(
                         '${m.prot} g',
                         style: TextStyle(fontWeight: FontWeight.w800, color: c.accentDeep, fontSize: 15),
@@ -157,7 +185,8 @@ class TelaNutricao extends StatelessWidget {
                   ),
               ],
             ),
-          if (ms.isNotEmpty) Pequeno('Arraste uma refeição para a esquerda para apagar.', muted: true),
+          if (ms.isNotEmpty)
+            Pequeno('Toque numa refeição com foto para somar outra foto ou corrigir. Arraste para a esquerda para apagar.', muted: true),
           const Secao('Últimos 7 dias'),
           Cartao(
             children: [Barras7(k: k, valor: (dk) => protDia(s.dias, dk).toDouble(), meta: protMin.toDouble())],
@@ -195,6 +224,13 @@ class TelaNutricao extends StatelessWidget {
       ),
     );
   }
+
+  void _abrirFoto(BuildContext context, {Refeicao? editar}) => Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => TelaRefeicaoFoto(s: s, k: k, editar: editar),
+    ),
+  );
 
   Future<void> _novaRefeicao(BuildContext context) async {
     final desc = TextEditingController(), prot = TextEditingController();

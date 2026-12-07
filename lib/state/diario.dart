@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../data/repositorio.dart';
+import '../logic/cardapio_semana.dart';
 import '../logic/prescricao.dart';
 import '../logic/regras.dart';
 import '../models/dia.dart';
@@ -61,6 +62,9 @@ class Diario extends ChangeNotifier {
 
   /// Respostas do formulário do "Monte sua nutrição" (para não digitar de novo).
   Map<String, dynamic> prefsNutricao = {};
+
+  /// Preferências do cardápio da semana (grátis, por regras): orçamento, itens fora e preços.
+  PrefsCardapio prefsCardapio = PrefsCardapio();
 
   /// Quantos planos e ajustes ainda restam no mês, segundo o servidor (nulo = ainda não perguntou).
   Map<String, int>? restantesNutricao;
@@ -121,6 +125,10 @@ class Diario extends ChangeNotifier {
         planoNutricaoEm = j['em'] as String?;
       }
       prefsNutricao = Map<String, dynamic>.from(jsonDecode(await repo.lerConfig('nutricao_prefs') ?? '{}'));
+    } catch (_) {}
+    try {
+      final pc = await repo.lerConfig('cardapio');
+      if (pc != null) prefsCardapio = PrefsCardapio.fromJson(jsonDecode(pc) as Map);
     } catch (_) {}
     _lerTreinos(await repo.lerConfig('treinos'), await repo.lerConfig('semana'));
     notifyListeners();
@@ -184,6 +192,12 @@ class Diario extends ChangeNotifier {
   void setPrefsNutricao(Map<String, dynamic> p) {
     prefsNutricao = p;
     repo.salvarConfig('nutricao_prefs', jsonEncode(p));
+  }
+
+  void setPrefsCardapio(PrefsCardapio p) {
+    prefsCardapio = p;
+    notifyListeners();
+    repo.salvarConfig('cardapio', jsonEncode(p.toJson()));
   }
 
   void setRestantesNutricao(Map<String, int>? r) {

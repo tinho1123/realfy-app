@@ -4,10 +4,17 @@
 // guardada como segredo, e devolve só o texto. A chave nunca vai para o celular.
 // Rota /foto (modo com IA do registro de refeição): recebe a foto do prato, pede ao
 // modelo os alimentos e as gramas, ligando cada um a um alimento da Tabela TACO quando der.
+// Rota /nutricao ("Monte sua nutrição"): monta o plano alimentar do mês, com limite mensal.
+//
+// Quem pode usar:
+// - "Authorization: Bearer <código>": o código de acesso do dono (libera tudo, para testes).
+// - "Authorization: Play <produto> <token>": compra feita na Google Play, conferida com a Google.
+//   Premium (assinatura) libera coach, foto e nutrição; "monte_sua_nutricao" libera só a nutrição.
 import Anthropic from "@anthropic-ai/sdk";
-// Mesma tabela que vai dentro do app: [id, nome, categoria, kcal, prot, carb, gord, fibra] por 100 g.
-import taco from "../../assets/taco.json";
 import { custoUSD, filtrarMensagem, Guarda, mesAtual, pareceImagem, type Regra } from "./guarda";
+import { cors, erroIA, IDS_TACO, json, LISTA_TACO, num } from "./comum";
+import { conferirCompra, idDoToken, lerConta } from "./play";
+import { gerarNutricao } from "./nutricao";
 
 export { Guarda };
 
@@ -25,9 +32,25 @@ interface Env {
   ORCAMENTO_MENSAL_USD?: string;
   PRECO_ENTRADA_USD_MILHAO?: string;
   PRECO_SAIDA_USD_MILHAO?: string;
+  // Assinaturas e compras pela Google Play.
+  GOOGLE_PLAY_CONTA?: string; // segredo: JSON da conta de serviço
+  PACOTE_ANDROID?: string;
+  PRODUTO_PREMIUM?: string;
+  PRODUTO_NUTRICAO?: string;
+  ORCAMENTO_USUARIO_MES_USD?: string;
+  NUTRI_GERAR_MES?: string;
+  NUTRI_AJUSTE_MES?: string;
 }
 
-const num = (v: string | undefined, padrao: number) => (v && Number.isFinite(Number(v)) ? Number(v) : padrao);
+type Recurso = "coach" | "foto" | "nutricao";
+
+interface Acesso {
+  /** "dono" ou o id (hash) da compra. */
+  usuario: string;
+  dono: boolean;
+  recursos: Set<Recurso>;
+}
+
 const MAX_MSG = 1000; // caracteres por mensagem nova
 const MAX_CORPO_CHAT = 100_000; // bytes
 const MAX_CORPO_FOTO = 4_500_000; // bytes
@@ -57,7 +80,7 @@ Regras:
 - obs: uma frase curta em português sobre o que ficou incerto (ex.: "não dá para ver se o feijão tem caldo"), ou vazio.
 
 Tabela TACO (id|nome):
-${(taco as [number, string][]).map((l) => l[0] + "|" + l[1]).join("\n")}`;
+${LISTA_TACO}`;
 
 const ESQUEMA_FOTO = {
   type: "object",
@@ -85,17 +108,8 @@ const ESQUEMA_FOTO = {
   additionalProperties: false,
 } as const;
 
-const IDS_TACO = new Set((taco as [number][]).map((l) => l[0]));
 
 const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp"] as const;
-
-const cors = {
-  "access-control-allow-origin": "*",
-  "access-control-allow-headers": "authorization, content-type",
-  "access-control-allow-methods": "POST, OPTIONS",
-};
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", ...cors } });
 
 /** Comparação em tempo constante, para não vazar o código por tempo de resposta. */
 function igual(a: string, b: string) {
@@ -105,34 +119,98 @@ function igual(a: string, b: string) {
   return d === 0;
 }
 
+const TODOS: Recurso[] = ["coach", "foto", "nutricao"];
+const NOME_RECURSO: Record<Recurso, string> = { coach: "O coach de IA", foto: "A foto com IA", nutricao: "O Monte sua nutrição" };
+
+/**
+ * Descobre quem está pedindo. Devolve o acesso, ou o erro já pronto (401/403/503).
+ * Compras pela Play são conferidas com a Google e o resultado fica guardado por um tempo
+ * no objeto do usuário, para não perguntar à Google a cada mensagem.
+ */
+async function autenticar(req: Request, env: Env, erroDeCodigo: () => Promise<unknown>): Promise<Acesso | Response> {
+  const cab = (req.headers.get("authorization") || "").trim();
+  const bearer = cab.match(/^Bearer\s+(.+)$/i);
+  if (bearer) {
+    if (env.ACCESS_CODE && igual(bearer[1], env.ACCESS_CODE)) return { usuario: "dono", dono: true, recursos: new Set(TODOS) };
+    await erroDeCodigo();
+    return json({ erro: "Código de acesso inválido." }, 401);
+  }
+  const play = cab.match(/^Play\s+([a-z0-9_.]{1,64})\s+([A-Za-z0-9._\-]{10,600})$/);
+  if (!play) {
+    await erroDeCodigo();
+    return json({ erro: "Entre com a sua assinatura ou código de acesso." }, 401);
+  }
+  const [, produto, token] = play;
+  const premium = env.PRODUTO_PREMIUM || "realfy_premium";
+  const nutricao = env.PRODUTO_NUTRICAO || "monte_sua_nutricao";
+  const recursos: Recurso[] = produto === premium ? TODOS : produto === nutricao ? ["nutricao"] : [];
+  if (!recursos.length) return json({ erro: "Produto desconhecido." }, 403);
+
+  const usuario = "p:" + (await idDoToken(token));
+  const guarda = env.GUARDA.get(env.GUARDA.idFromName("u:" + usuario));
+  const guardado = await guarda.acessoGuardado(produto);
+  let r: { ok: boolean; motivo: string | null } | null = guardado ? { ok: guardado.ok, motivo: guardado.motivo } : null;
+  if (!r) {
+    const conta = lerConta(env.GOOGLE_PLAY_CONTA);
+    if (!conta) return json({ erro: "As assinaturas ainda não foram ativadas no servidor." }, 503);
+    try {
+      const c = await conferirCompra(conta, env.PACOTE_ANDROID || "com.realfy.app", produto, token, produto === premium);
+      await guarda.guardarAcesso(produto, c.ok, c.validoAte, c.motivo);
+      r = { ok: c.ok, motivo: c.motivo ?? null };
+    } catch {
+      return json({ erro: "Não consegui conferir a sua compra na Google Play agora. Tente de novo em instantes." }, 503);
+    }
+  }
+  if (!r?.ok) {
+    // Token que a Google não conhece conta como tentativa errada (força bruta); assinatura vencida não.
+    if (!r || (r.motivo || "").startsWith("Compra não encontrada")) await erroDeCodigo();
+    return json({ erro: r?.motivo || "Compra não encontrada." }, 403);
+  }
+  return { usuario, dono: false, recursos: new Set(recursos) };
+}
+
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method !== "POST") return json({ erro: "Use POST." }, 405);
 
-    const guarda = env.GUARDA.get(env.GUARDA.idFromName("geral"));
+    const geral = env.GUARDA.get(env.GUARDA.idFromName("geral"));
     const ip = req.headers.get("cf-connecting-ip") || "sem-ip";
 
-    // 1) Quem erra o código 10 vezes numa hora fica bloqueado até a hora virar.
-    if ((await guarda.contagem("erro:" + ip, 3600)) >= 10) return json({ erro: "Muitas tentativas com código errado. Tente mais tarde." }, 429);
-    const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-    if (!env.ACCESS_CODE || !igual(token, env.ACCESS_CODE)) {
-      await guarda.consumir([{ chave: "erro:" + ip, limite: 10, janela: 3600, aviso: "" }]);
-      return json({ erro: "Código de acesso inválido." }, 401);
-    }
+    // 1) Quem erra o código (ou manda compra falsa) 10 vezes numa hora fica bloqueado até a hora virar.
+    if ((await geral.contagem("erro:" + ip, 3600)) >= 10) return json({ erro: "Muitas tentativas com código errado. Tente mais tarde." }, 429);
+    const acesso = await autenticar(req, env, () => geral.consumir([{ chave: "erro:" + ip, limite: 10, janela: 3600, aviso: "" }]));
+    if (acesso instanceof Response) return acesso;
 
-    const foto = new URL(req.url).pathname.replace(/\/+$/, "").endsWith("/foto");
+    const rota = new URL(req.url).pathname.replace(/\/+$/, "");
+    const recurso: Recurso = rota.endsWith("/foto") ? "foto" : rota.endsWith("/nutricao") ? "nutricao" : "coach";
+    if (!acesso.recursos.has(recurso)) return json({ erro: NOME_RECURSO[recurso] + " faz parte do Realfy Premium." }, 403);
+    const foto = recurso === "foto";
 
     // 2) Corpo grande demais nem é lido.
     const tamanho = Number(req.headers.get("content-length") || "0");
     if (tamanho > (foto ? MAX_CORPO_FOTO : MAX_CORPO_CHAT)) return json({ erro: foto ? "Foto grande demais." : "Mensagem grande demais." }, 413);
 
-    // 3) Teto de gasto do mês (fica abaixo do limite da Anthropic, para o app avisar antes).
+    // 3) Teto de gasto do mês: o geral (abaixo do limite da Anthropic) e o de cada assinante.
     const mes = mesAtual();
-    if ((await guarda.gastoDoMes(mes)) >= num(env.ORCAMENTO_MENSAL_USD, 4))
-      return json({ erro: "O coach atingiu o limite de uso deste mês. Volta no dia 1º." }, 429);
+    const doUsuario = env.GUARDA.get(env.GUARDA.idFromName("u:" + acesso.usuario));
+    if ((await geral.gastoDoMes(mes)) >= num(env.ORCAMENTO_MENSAL_USD, 4))
+      return json({ erro: "A IA do Realfy atingiu o limite de uso deste mês. Volta no dia 1º." }, 429);
+    if (!acesso.dono && (await doUsuario.gastoDoMes(mes)) >= num(env.ORCAMENTO_USUARIO_MES_USD, 1.5))
+      return json({ erro: "Você atingiu o limite de uso da IA deste mês. Renova no dia 1º." }, 429);
 
-    // 4) Limite por minuto (anti-spam) e por dia.
+    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+    const gastar = async (u: Anthropic.Usage) => {
+      const usd = custoUSD(u, num(env.PRECO_ENTRADA_USD_MILHAO, 0.1), num(env.PRECO_SAIDA_USD_MILHAO, 0.5));
+      await Promise.all([geral.somarGasto(mes, usd), doUsuario.somarGasto(mes, usd)]);
+    };
+
+    // 4) "Monte sua nutrição": limite próprio por mês (conta só quando dá certo).
+    if (recurso === "nutricao") {
+      return gerarNutricao(req, env, client, doUsuario, mes, acesso.dono, gastar);
+    }
+
+    // 5) Limite por minuto (anti-spam) e por dia, por usuário.
     const regras: Regra[] = foto
       ? [
           { chave: "foto:min", limite: num(env.FOTO_POR_MINUTO, 2), janela: 60, aviso: "Calma! Espere um minuto antes de mandar outra foto." },
@@ -142,12 +220,9 @@ export default {
           { chave: "msg:min", limite: num(env.MSG_POR_MINUTO, 5), janela: 60, aviso: "Muitas mensagens seguidas. Espere um minuto." },
           { chave: "msg:dia", limite: num(env.MSG_POR_DIA, 40), janela: 86400, aviso: "Limite de mensagens de hoje atingido. Volte amanhã." },
         ];
-    const estourou = await guarda.consumir(regras);
+    const estourou = await doUsuario.consumir(regras);
     if (estourou) return json({ erro: estourou }, 429);
 
-    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-    const gastar = (u: Anthropic.Usage) =>
-      guarda.somarGasto(mes, custoUSD(u, num(env.PRECO_ENTRADA_USD_MILHAO, 0.1), num(env.PRECO_SAIDA_USD_MILHAO, 0.5)));
     if (foto) return analisarFoto(req, env, client, gastar);
 
     let body: { contexto?: unknown; messages?: unknown };
@@ -169,7 +244,7 @@ export default {
     const ultima = raw[raw.length - 1]?.content as string;
     if (ultima.length > MAX_MSG) return json({ erro: `Mensagem longa demais (máximo ${MAX_MSG} caracteres).` }, 400);
 
-    // 5) Assunto fora do Realfy (programação, tentar mudar as regras): responde sem chamar a IA.
+    // 6) Assunto fora do Realfy (programação, tentar mudar as regras): responde sem chamar a IA.
     const recusa = filtrarMensagem(ultima);
     if (recusa) return json({ text: recusa });
 
@@ -180,7 +255,8 @@ export default {
         output_config: { effort: "low" },
         system: [
           // Parte fixa primeiro (pode ser reaproveitada em cache), dados do dia por último.
-          { type: "text", text: REGRAS + (env.PERFIL ? "\n\nPerfil do usuário:\n" + env.PERFIL : ""), cache_control: { type: "ephemeral" } },
+          // O PERFIL (segredo) é o do dono: assinantes mandam os próprios dados no contexto.
+          { type: "text", text: REGRAS + (acesso.dono && env.PERFIL ? "\n\nPerfil do usuário:\n" + env.PERFIL : ""), cache_control: { type: "ephemeral" } },
           { type: "text", text: "Dados reais registrados no app agora:\n" + contexto },
         ],
         messages,
@@ -194,14 +270,6 @@ export default {
     }
   },
 };
-
-/** Erros da API viram mensagens curtas em português para o app. */
-function erroIA(e: unknown): Response {
-  if (e instanceof Anthropic.RateLimitError) return json({ erro: "Muitas mensagens agora. Tente daqui a pouco." }, 429);
-  if (e instanceof Anthropic.AuthenticationError) return json({ erro: "Chave da IA inválida no servidor." }, 502);
-  if (e instanceof Anthropic.APIError) return json({ erro: "A IA não respondeu (erro " + e.status + "). Tente de novo." }, 502);
-  return json({ erro: "Falha ao falar com a IA." }, 502);
-}
 
 /** POST /foto  { tipo: "image/jpeg", imagem: "<base64>" }  →  { itens: [...], obs } */
 async function analisarFoto(req: Request, env: Env, client: Anthropic, gastar: (u: Anthropic.Usage) => Promise<unknown>): Promise<Response> {

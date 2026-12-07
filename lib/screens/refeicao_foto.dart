@@ -14,6 +14,7 @@ import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import 'coach.dart' show coachUrl;
 import 'fotos.dart' show FotoSalva;
+import 'premium.dart';
 import 'scanner.dart';
 
 /// Registrar uma refeição com foto do prato, de dois jeitos (a pessoa escolhe):
@@ -40,7 +41,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
   final _busca = TextEditingController();
   bool _analisando = false, _salvo = false, _verTodos = false;
 
-  bool get _iaOk => CoachFoto.disponivel(widget.s.codigoCoach);
+  bool get _iaOk => CoachFoto.disponivel(widget.s.credencial('foto'));
 
   @override
   void dispose() {
@@ -63,16 +64,8 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Tirar foto do prato'),
-              onTap: () => Navigator.pop(ctx, false),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Escolher da galeria'),
-              onTap: () => Navigator.pop(ctx, true),
-            ),
+            ListTile(leading: const Icon(Icons.photo_camera_outlined), title: const Text('Tirar foto do prato'), onTap: () => Navigator.pop(ctx, false)),
+            ListTile(leading: const Icon(Icons.photo_library_outlined), title: const Text('Escolher da galeria'), onTap: () => Navigator.pop(ctx, true)),
           ],
         ),
       ),
@@ -108,13 +101,11 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
     if (f == null) return;
     setState(() => _analisando = true);
     try {
-      final itens = await CoachFoto.analisar(f, widget.s.codigoCoach!);
+      final itens = await CoachFoto.analisar(f, widget.s.credencial('foto')!);
       if (!mounted) return;
       setState(() => _itens.addAll(itens));
       _aviso(
-        itens.isEmpty
-            ? 'A IA não reconheceu alimentos nessa foto. Marque pela lista.'
-            : 'A IA sugeriu ${itens.length} alimento(s). Confira as quantidades.',
+        itens.isEmpty ? 'A IA não reconheceu alimentos nessa foto. Marque pela lista.' : 'A IA sugeriu ${itens.length} alimento(s). Confira as quantidades.',
       );
     } catch (e) {
       _aviso(e is String ? e : 'Sem conexão com o coach. Marque os alimentos pela lista.');
@@ -239,14 +230,26 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
               'Tire a foto e a IA sugere os alimentos e as gramas. Ela erra às vezes: confira e corrija antes de salvar.',
               icone: Icons.auto_awesome_rounded,
             )
-          else
-            Nota(
-              coachUrl.isEmpty
-                  ? 'A análise por IA precisa do coach ligado, e ele ainda não foi ligado nesta versão do app. Por enquanto, use "Marcar alimentos": é grátis e funciona sem internet.'
-                  : 'A análise por IA precisa do coach ligado. Digite o código de acesso na aba Coach para liberar. Enquanto isso, use "Marcar alimentos".',
+          else if (coachUrl.isEmpty)
+            const Nota(
+              'A análise por IA precisa do coach ligado, e ele ainda não foi ligado nesta versão do app. Por enquanto, use "Marcar alimentos": é grátis e funciona sem internet.',
               aviso: true,
               icone: Icons.cloud_off_rounded,
+            )
+          else ...[
+            const Nota(
+              'A foto com IA faz parte do Realfy Premium. "Marcar alimentos" continua grátis e funciona sem internet.',
+              icone: Icons.workspace_premium_rounded,
             ),
+            OutlinedButton.icon(
+              onPressed: () async {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => TelaPremium(s: widget.s)));
+                if (mounted) setState(() {});
+              },
+              icon: const Icon(Icons.workspace_premium_rounded),
+              label: const Text('Conhecer o Premium'),
+            ),
+          ],
 
           // Fotos do prato
           SizedBox(
@@ -331,11 +334,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
                           '${_itens[i].total.prot.round()} g',
                           style: TextStyle(fontWeight: FontWeight.w800, color: c.accentDeep),
                         ),
-                        IconButton(
-                          tooltip: 'Remover',
-                          onPressed: () => setState(() => _itens.removeAt(i)),
-                          icon: const Icon(Icons.close_rounded, size: 20),
-                        ),
+                        IconButton(tooltip: 'Remover', onPressed: () => setState(() => _itens.removeAt(i)), icon: const Icon(Icons.close_rounded, size: 20)),
                       ],
                     ),
                   ),
@@ -485,11 +484,7 @@ Future<ItemRefeicao?> escolherQuantidade(BuildContext context, Alimento a, {Item
                 runSpacing: 8,
                 children: [
                   for (final x in medidas)
-                    ChoiceChip(
-                      label: Text('${x.nome} (${x.gramas.round()} g)'),
-                      selected: medida == x.nome,
-                      onSelected: (_) => set(() => medida = x.nome),
-                    ),
+                    ChoiceChip(label: Text('${x.nome} (${x.gramas.round()} g)'), selected: medida == x.nome, onSelected: (_) => set(() => medida = x.nome)),
                   ChoiceChip(label: const Text('gramas'), selected: medida == null, onSelected: (_) => set(() => medida = null)),
                 ],
               ),

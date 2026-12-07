@@ -63,6 +63,7 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       # COACH_URL é opcional: configure em Settings > Secrets and variables > Actions > Variables.
+      # COBRANCA_REAL=true (mesma tela de Variables) liga a cobrança pela Google Play; sem ela, modo de teste.
       - name: Compilar APK
         run: >
           flutter build apk --release
@@ -71,6 +72,7 @@ jobs:
           --dart-define=APP_VERSAO=${{ steps.versao.outputs.nome }}
           --dart-define=APP_BUILD=${{ steps.versao.outputs.build }}
           --dart-define=COACH_URL=${{ vars.COACH_URL }}
+          --dart-define=COBRANCA_REAL=${{ vars.COBRANCA_REAL || 'false' }}
       - run: mv build/app/outputs/flutter-apk/app-release.apk ${{ steps.versao.outputs.arquivo }}.apk
       - uses: actions/upload-artifact@v4
         with:

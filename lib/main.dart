@@ -12,6 +12,7 @@ import 'screens/inicio.dart';
 import 'screens/nutricao.dart';
 import 'screens/treino.dart';
 import 'screens/triagem.dart';
+import 'servicos/compras.dart';
 import 'servicos/notificacoes.dart';
 import 'state/diario.dart';
 import 'util/datas.dart';
@@ -21,9 +22,17 @@ import 'widgets/tema.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Future.wait([Plano.carregar(), Poses.carregar(), Alimentos.carregar(), Notificacoes.iniciar()]);
+  // Cobrança: modo de teste até a Play Console existir (ligar com --dart-define=COBRANCA_REAL=true).
+  final loja = cobrancaRealLigada ? (LojaPlay()..iniciar()) : LojaTeste();
   // Troque RepositorioLocal por um repositório na nuvem quando houver login.
-  final diario = Diario(RepositorioLocal());
+  final diario = Diario(RepositorioLocal(), loja: loja);
   await diario.carregar();
+  if (loja is LojaPlay) {
+    // Pagamento pendente aprovado depois (ex.: boleto) chega por aqui.
+    loja.aoComprar = diario.registrarCompra;
+    // Assinatura renovada, vencida ou compra reembolsada: acerta ao abrir o app, sem travar a abertura.
+    unawaited(loja.restaurar().then((ativas) => ativas == null ? null : diario.sincronizarCompras(ativas)));
+  }
   runApp(RealfyApp(diario: diario));
 }
 

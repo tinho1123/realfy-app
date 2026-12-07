@@ -117,3 +117,17 @@ Tudo isso roda no servidor **antes** de chamar a Anthropic, então o que é barr
 Os números ficam em `coach-server/wrangler.toml` (`[vars]`); mude e rode `npx wrangler deploy` de novo. Os contadores usam um Durable Object com SQLite, que está no plano grátis da Cloudflare e é criado sozinho no deploy.
 
 O mesmo servidor atende a **análise de foto de refeição** (rota `/foto`): recebe a foto, manda para a IA junto com a lista da Tabela TACO e devolve os alimentos com as gramas estimadas. Cada foto custa uma fração de centavo de dólar no Haiku. Enquanto o `COACH_URL` não estiver configurado ou o código de acesso não estiver salvo no app, esse modo aparece desligado e explicado na tela.
+
+## Premium e compras
+
+| Produto (id na Play Console) | Tipo | Libera |
+|---|---|---|
+| — | grátis | todos os registros, treino do plano, Minha semana, foto marcando alimentos (TACO, sem IA) |
+| `monte_seu_treino` | produto único | montar os próprios treinos |
+| `monte_sua_nutricao` | produto único | plano alimentar com IA: 1 por mês + 3 ajustes (renova dia 1º) |
+| `realfy_premium` | assinatura mensal | coach IA + foto com IA + os dois acima |
+
+- **App**: `lib/servicos/compras.dart`. Sem `--dart-define=COBRANCA_REAL=true` o app fica em modo de teste (compras únicas liberam sem cobrar; premium só com o código de acesso). No GitHub, a variável `COBRANCA_REAL=true` liga a cobrança no APK.
+- **Servidor**: o app manda `Authorization: Play <produto> <token da compra>`; o servidor confere na Google Play Developer API (conta de serviço no segredo `GOOGLE_PLAY_CONTA`) e guarda o resultado por até 1 hora. O código de acesso (`Bearer`) continua liberando tudo para o dono.
+- **Limites por assinante** (`wrangler.toml`): os mesmos de mensagens/fotos por dia, agora contados por pessoa, mais um teto de gasto de US$1,50 por mês por assinante e o teto geral do mês.
+- **Não precisa de login** para o premium: a conta Google da Play identifica a compra. Login (issue #20) fica para backup e troca de aparelho.

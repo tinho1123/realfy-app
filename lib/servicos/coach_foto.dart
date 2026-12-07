@@ -11,21 +11,22 @@ import '../screens/coach.dart' show coachUrl;
 /// Claude Haiku para reconhecer os alimentos e estimar as gramas.
 /// A pessoa revisa tudo antes de salvar. Sem servidor configurado, o modo fica desligado.
 class CoachFoto {
-  /// O modo com IA só funciona com o servidor configurado nesta versão e o código de acesso salvo.
-  static bool disponivel(String? codigo) => coachUrl.isNotEmpty && codigo != null && codigo.isNotEmpty;
+  /// O modo com IA só funciona com o servidor configurado nesta versão e com direito (Premium ou código de acesso).
+  /// [credencial] vem de `Diario.credencial('foto')`.
+  static bool disponivel(String? credencial) => coachUrl.isNotEmpty && credencial != null && credencial.isNotEmpty;
 
   static Uri get _url {
     final u = Uri.parse(coachUrl);
     return u.replace(path: '${u.path.replaceAll(RegExp(r'/+$'), '')}/foto');
   }
 
-  static Future<List<ItemRefeicao>> analisar(File foto, String codigo, {http.Client? cliente}) async {
+  static Future<List<ItemRefeicao>> analisar(File foto, String credencial, {http.Client? cliente}) async {
     final bytes = await foto.readAsBytes();
     if (bytes.length > 3 * 1024 * 1024) throw 'A foto ficou grande demais. Tire de novo um pouco mais longe.';
     final r = await (cliente ?? http.Client())
         .post(
           _url,
-          headers: {'content-type': 'application/json', 'authorization': 'Bearer $codigo'},
+          headers: {'content-type': 'application/json', 'authorization': credencial},
           body: jsonEncode({'tipo': 'image/jpeg', 'imagem': base64Encode(bytes)}),
         )
         .timeout(const Duration(seconds: 60));
@@ -36,6 +37,7 @@ class CoachFoto {
       j = {};
     }
     if (r.statusCode == 401) throw 'Código de acesso do coach errado. Confira na aba Coach.';
+    if (r.statusCode == 403 || r.statusCode == 503) throw '${j['erro'] ?? 'A foto com IA faz parte do Realfy Premium.'}';
     if (r.statusCode == 429) throw '${j['erro'] ?? 'Muitas fotos agora. Tente daqui a pouco ou marque os alimentos sem IA.'}';
     if (r.statusCode != 200) throw '${j['erro'] ?? 'A IA não conseguiu analisar a foto. Tente de novo ou use o modo sem IA.'}';
     return itensDaResposta(j);

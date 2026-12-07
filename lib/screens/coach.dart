@@ -9,6 +9,7 @@ import '../state/diario.dart';
 import '../widgets/comuns.dart';
 import '../widgets/digitando.dart';
 import '../widgets/tema.dart';
+import 'premium.dart';
 
 /// Endereço do servidor do coach, definido na compilação:
 ///   flutter build apk --dart-define=COACH_URL=https://realfy-coach.SEU-USUARIO.workers.dev
@@ -24,14 +25,13 @@ class TelaCoach extends StatefulWidget {
 }
 
 class _TelaCoachState extends State<TelaCoach> {
-  final _msg = TextEditingController(), _codigo = TextEditingController();
+  final _msg = TextEditingController();
   final _rolagem = ScrollController();
   bool _pendente = false;
 
   @override
   void dispose() {
     _msg.dispose();
-    _codigo.dispose();
     _rolagem.dispose();
     super.dispose();
   }
@@ -51,8 +51,8 @@ class _TelaCoachState extends State<TelaCoach> {
   }
 
   Future<void> _enviar() async {
-    final s = widget.s, txt = _msg.text.trim();
-    if (txt.isEmpty || _pendente) return;
+    final s = widget.s, txt = _msg.text.trim(), credencial = s.credencial('coach');
+    if (txt.isEmpty || _pendente || credencial == null) return;
     final msgs = [...s.chat, ChatMsg('user', txt)];
     s.setChat(msgs);
     _msg.clear();
@@ -67,7 +67,7 @@ class _TelaCoachState extends State<TelaCoach> {
       final r = await http
           .post(
             Uri.parse(coachUrl),
-            headers: {'content-type': 'application/json', 'authorization': 'Bearer ${s.codigoCoach}'},
+            headers: {'content-type': 'application/json', 'authorization': credencial},
             body: jsonEncode({'contexto': contexto(s.dias, widget.k), 'messages': ult.map((m) => m.toJson()).toList()}),
           )
           .timeout(const Duration(seconds: 60));
@@ -78,10 +78,11 @@ class _TelaCoachState extends State<TelaCoach> {
           return <String, dynamic>{};
         }
       })();
-      if (r.statusCode == 401) {
+      if (r.statusCode == 401 && s.acessoDono) {
         s.setCodigoCoach(null);
         throw 'Código de acesso errado. Digite de novo.';
       }
+      if (r.statusCode == 401 || r.statusCode == 403 || r.statusCode == 503) throw j['erro'] ?? 'Não consegui confirmar a sua assinatura. Tente de novo.';
       if (r.statusCode == 429) throw j['erro'] ?? 'Limite de mensagens atingido. Tente mais tarde.';
       if (r.statusCode != 200) throw j['erro'] ?? 'Não consegui responder agora. Tente de novo.';
       s.setChat([...s.chat, ChatMsg('assistant', '${j['text'] ?? '(sem resposta)'}')]);
@@ -108,30 +109,28 @@ class _TelaCoachState extends State<TelaCoach> {
               const Expanded(child: Titulo('Seu coach de IA está chegando', size: 18)),
             ],
           ),
-          const Text(
-            'O chat com o coach precisa de um pequeno servidor para guardar a chave da IA com segurança. Ele ainda não foi ligado nesta versão.',
-          ),
+          const Text('O chat com o coach precisa de um pequeno servidor para guardar a chave da IA com segurança. Ele ainda não foi ligado nesta versão.'),
           Pequeno('Enquanto isso, registre tudo nas abas. Seus dados ficam neste celular e o coach vai usá-los quando for ligado.', muted: true),
         ],
       );
-    } else if (s.codigoCoach == null) {
+    } else if (s.credencial('coach') == null) {
       corpo = Cartao(
         children: [
-          const Titulo('Código de acesso'),
-          const Pequeno('Digite o código do coach. Ele fica salvo só neste celular e impede que outras pessoas usem o seu servidor.'),
           Row(
+            spacing: 12,
             children: [
-              Expanded(
-                child: TextField(
-                  controller: _codigo,
-                  obscureText: true,
-                  decoration: const InputDecoration(hintText: 'Código'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              FilledButton(onPressed: () => s.setCodigoCoach(_codigo.text.trim()), child: const Text('Salvar')),
+              IconeQuadro(Icons.workspace_premium_rounded),
+              const Expanded(child: Titulo('O coach de IA é do Premium', size: 18)),
             ],
           ),
+          const Text('Converse com o coach sobre treino, alimentação e sono, com base no que você registra no Realfy.'),
+          Pequeno('Os registros continuam grátis. O Premium também libera a foto do prato com IA, o Monte sua nutrição e o Monte seu treino.', muted: true),
+          FilledButton.icon(
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaPremium(s: s))),
+            icon: const Icon(Icons.workspace_premium_rounded),
+            label: const Text('Conhecer o Premium'),
+          ),
+          TextButton(onPressed: () => pedirCodigoAcesso(context, s), child: const Text('Tenho um código de acesso')),
         ],
       );
     } else {

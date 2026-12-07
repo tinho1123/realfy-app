@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../logic/cardapio_semana.dart' show reais;
 import '../logic/nutricao.dart';
 import '../logic/prescricao.dart';
 import '../logic/regras.dart';
@@ -217,8 +216,8 @@ class TelaNutricao extends StatelessWidget {
 
   String _resumoCardapio() {
     final cd = cardapioAtual(s);
-    if (cd == null) return 'O que comer e a lista de compras barata, dentro do seu orçamento';
-    return '~${cd.dia.prot.round()} g de proteína por dia · compra da semana ${reais(cd.total)}';
+    if (cd == null) return 'O que comer na semana e a lista de compras';
+    return '~${cd.dia.prot.round()} g de proteína e ~${cd.dia.kcal.round()} kcal por dia, com lista de compras';
   }
 
   void _abrirFoto(BuildContext context, {Refeicao? editar}) => Navigator.push(

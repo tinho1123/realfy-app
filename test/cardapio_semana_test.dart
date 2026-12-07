@@ -37,60 +37,52 @@ void main() {
     await Plano.carregar();
   });
 
-  test('orçamento folgado: bate a proteína e as calorias', () {
-    final c = montarCardapio(protMeta: 145, kcalMeta: 2700, prefs: PrefsCardapio(orcamento: 300));
-    for (final l in c.avisos) {
-      // ignore: avoid_print
-      print(l);
-    }
-    // ignore: avoid_print
-    print(c.texto);
-    expect(c.cabe, isTrue);
-    expect(c.reduzido, isFalse);
+  test('bate a proteína e as calorias; lista de compras com embalagens', () {
+    final c = montarCardapio(protMeta: 145, kcalMeta: 2700, prefs: PrefsCardapio());
     expect(c.dia.prot, greaterThanOrEqualTo(140));
     expect(c.dia.kcal, closeTo(2700, 250));
     expect(c.refeicoes.map((r) => r.nome), ['Café da manhã', 'Almoço', 'Lanche', 'Jantar']);
     final ovos = c.compras.firstWhere((l) => l.item.id == 'ovo-cozido');
     expect(ovos.precisa, 21); // 3 por dia
     expect(ovos.embalagens, 1);
-    expect(ovos.custo, 20);
+    expect(ovos.quantidadeTxt, '1 bandeja com 30 (usa ~21 ovos)');
+    final banana = c.compras.firstWhere((l) => l.item.id == 'banana-prata');
+    expect(banana.quantidadeTxt, startsWith('~')); // a granel: só o peso
+    expect(c.texto, isNot(contains('R\$')));
   });
 
-  test('orçamento apertado: usa a proteína mais barata e, se precisar, baixa a meta e avisa', () {
-    final c = montarCardapio(protMeta: 145, kcalMeta: 2700, prefs: PrefsCardapio(orcamento: 100));
-    // ignore: avoid_print
-    print(c.texto);
-    // ignore: avoid_print
-    print(c.avisos);
-    expect(c.total, lessThanOrEqualTo(100));
-    expect(c.reduzido, isTrue);
-    expect(c.custoCheio, greaterThan(100));
-    expect(c.avisos.first, contains('custaria'));
-    expect(c.dia.prot, lessThan(145));
+  test('meta menor gera menos comida', () {
+    final grande = montarCardapio(protMeta: 150, kcalMeta: 2800, prefs: PrefsCardapio());
+    final menor = montarCardapio(protMeta: 110, kcalMeta: 1900, prefs: PrefsCardapio());
+    expect(menor.dia.prot, lessThan(grande.dia.prot));
+    expect(menor.dia.kcal, lessThan(grande.dia.kcal));
+    expect(menor.dia.kcal, closeTo(1900, 250));
   });
 
-  test('preço do mercado da pessoa muda o total; itens fora não entram', () {
-    final base = montarCardapio(protMeta: 130, kcalMeta: 2400, prefs: PrefsCardapio(orcamento: 500));
-    final caro = montarCardapio(protMeta: 130, kcalMeta: 2400, prefs: PrefsCardapio(orcamento: 500, precos: {'arroz': 12}));
-    final arroz = base.compras.firstWhere((l) => l.item.id == 'arroz').embalagens;
-    expect(caro.total - base.total, closeTo(arroz * 6, .001));
-    final semLeite = montarCardapio(protMeta: 130, kcalMeta: 2400, prefs: PrefsCardapio(orcamento: 500, fora: {'leite', 'feijao-carioca'}));
+  test('itens fora não entram; sem frango usa mais ovos', () {
+    final semLeite = montarCardapio(protMeta: 130, kcalMeta: 2400, prefs: PrefsCardapio(fora: {'leite', 'feijao-carioca'}));
     expect(semLeite.compras.any((l) => l.item.id == 'leite' || l.item.id == 'feijao-carioca'), isFalse);
     expect(semLeite.dia.prot, greaterThanOrEqualTo(125));
+    final semFrango = montarCardapio(protMeta: 100, kcalMeta: 2200, prefs: PrefsCardapio(fora: {'frango-passarinho'}));
+    expect(semFrango.compras.firstWhere((l) => l.item.id == 'ovo-cozido').precisa, greaterThan(21));
   });
 
   test('sem ovo nem frango avisa que não bate a proteína', () {
-    final c = montarCardapio(protMeta: 130, kcalMeta: 2400, prefs: PrefsCardapio(orcamento: 500, fora: {'ovo-cozido', 'frango-passarinho'}));
+    final c = montarCardapio(protMeta: 130, kcalMeta: 2400, prefs: PrefsCardapio(fora: {'ovo-cozido', 'frango-passarinho'}));
     expect(c.avisos.join(), contains('não dá para bater a proteína'));
   });
 
-  test('preferências salvam e voltam iguais', () {
-    final p = PrefsCardapio(orcamento: 85.5, fora: {'leite'}, precos: {'ovo-cozido': 22.9});
-    final v = PrefsCardapio.fromJson(jsonDecode(jsonEncode(p.toJson())));
-    expect(v.orcamento, 85.5);
+  test('preferências salvam e voltam iguais (e lê as antigas com preço)', () {
+    final v = PrefsCardapio.fromJson(jsonDecode(jsonEncode(PrefsCardapio(fora: {'leite'}).toJson())));
     expect(v.fora, {'leite'});
-    expect(v.preco(mercadoPadrao.first), 22.9);
-    expect(reais(1234.5), 'R\$ 1234,50');
+    expect(
+      PrefsCardapio.fromJson({
+        'orcamento': 100,
+        'fora': ['aveia'],
+        'precos': {'arroz': 7},
+      }).fora,
+      {'aveia'},
+    );
   });
 
   testWidgets('tela mostra total, refeições e lista; tirar um item salva e some da lista', (t) async {
@@ -104,7 +96,7 @@ void main() {
       ),
     );
     await t.pump();
-    expect(find.text('COMPRA DA SEMANA'), findsOneWidget);
+    expect(find.text('POR DIA'), findsOneWidget);
     expect(find.text('Café da manhã'), findsOneWidget);
     final chip = find.widgetWithText(FilterChip, 'Leite integral');
     await t.scrollUntilVisible(

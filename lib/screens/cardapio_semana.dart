@@ -8,6 +8,7 @@ import '../logic/regras.dart';
 import '../state/diario.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
+import 'refeicao_foto.dart' show Linha3Macros;
 
 /// Metas usadas no cardápio: as da avaliação (meio da faixa de proteína) ou um padrão até a pessoa fazer a avaliação.
 (int, int) metasCardapio() => (((protMin + protMax) / 2).round(), rx?.kcal ?? 2400);
@@ -75,40 +76,30 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
                   children: [
                     Row(
                       children: [
-                        const IconeQuadro(Icons.savings_outlined),
+                        const IconeQuadro(Icons.restaurant_menu_rounded),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [const Sobre('Compra da semana'), Titulo(reais(cd.total), size: 26)],
+                            children: [
+                              const Sobre('Por dia'),
+                              Titulo('${cd.dia.prot.round()} g de proteína', size: 22),
+                              Pequeno('${cd.dia.kcal.round()} kcal', muted: true),
+                            ],
                           ),
                         ),
-                        Pill(cd.cabe ? 'Cabe no orçamento' : 'Passa do orçamento', tom: cd.cabe ? TomPill.ok : TomPill.warn),
                       ],
                     ),
-                    CampoSalva(
-                      valor: fmtReais(s.prefsCardapio.orcamento),
-                      rotulo: 'Seu orçamento para a semana',
-                      sufixo: 'R\$',
-                      teclado: tecladoDecimal,
-                      onSalvar: (v) {
-                        final n = double.tryParse(v.replaceAll(',', '.').trim());
-                        if (n != null && n > 0) _mudar((p) => p.orcamento = n);
-                      },
-                    ),
+                    Linha3Macros(cd.dia),
                     Pequeno(
-                      'Por dia: ~${cd.dia.prot.round()} g de proteína (meta ${cd.protMeta} g) e ~${cd.dia.kcal.round()} kcal (meta ${cd.kcalMeta}).'
-                      '${rx == null ? ' Faça a avaliação para o app usar as suas metas.' : ''}',
+                      'Meta: ${cd.protMeta} g de proteína e ${cd.kcalMeta} kcal.${rx == null ? ' Faça a avaliação para o app usar as suas metas.' : ''}',
                       muted: true,
                     ),
                     for (final a in cd.avisos) Nota(a, aviso: true),
                   ],
                 ),
                 const Secao('Todo dia (seg a dom)'),
-                Pequeno(
-                  'O mesmo cardápio na semana toda deixa a compra mais barata e o preparo mais fácil (dá para cozinhar 2–3 dias de uma vez).',
-                  muted: true,
-                ),
+                Pequeno('O mesmo cardápio na semana toda deixa a compra e o preparo mais fáceis (dá para cozinhar 2–3 dias de uma vez).', muted: true),
                 for (final r in cd.refeicoes)
                   Cartao(
                     gap: 10,
@@ -152,21 +143,12 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
                   children: [
                     for (final l in cd.compras)
                       ListTile(
-                        onTap: () => _editarPreco(l.item),
                         title: Text(l.item.nome, style: const TextStyle(fontWeight: FontWeight.w700)),
-                        subtitle: Text('${l.quantidadeTxt}\n${reais(s.prefsCardapio.preco(l.item))} cada${_conferido(l.item) ? '' : ' · preço estimado'}'),
-                        isThreeLine: true,
-                        trailing: Text(
-                          reais(l.custo),
-                          style: TextStyle(fontWeight: FontWeight.w800, color: c.accentDeep, fontSize: 15),
-                        ),
+                        subtitle: Text(l.quantidadeTxt),
                       ),
                   ],
                 ),
-                Pequeno(
-                  'Toque num item para colocar o preço do seu mercado. As quantidades já contam o que o arroz e o feijão crescem e o osso do frango.',
-                  muted: true,
-                ),
+                Pequeno('As quantidades já contam o que o arroz e o feijão crescem e o osso do frango.', muted: true),
                 const Secao('O que entra no cardápio'),
                 Wrap(
                   spacing: 8,
@@ -188,35 +170,4 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
             ),
     );
   }
-
-  bool _conferido(ItemMercado m) => m.precoConferido || s.prefsCardapio.precos.containsKey(m.id);
-
-  Future<void> _editarPreco(ItemMercado m) async {
-    final ctl = TextEditingController(text: fmtReais(s.prefsCardapio.preco(m)));
-    final v = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Preço: ${m.nome}'),
-        content: TextField(
-          controller: ctl,
-          autofocus: true,
-          keyboardType: tecladoDecimal,
-          decoration: InputDecoration(labelText: 'Preço de ${m.embalagem}', prefixText: 'R\$ '),
-          onSubmitted: (t) => Navigator.pop(ctx, t),
-        ),
-        actions: [
-          if (s.prefsCardapio.precos.containsKey(m.id)) TextButton(onPressed: () => Navigator.pop(ctx, ''), child: const Text('Voltar ao padrão')),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: const Text('Salvar')),
-        ],
-      ),
-    );
-    ctl.dispose();
-    if (v == null) return;
-    if (v.isEmpty) return _mudar((p) => p.precos.remove(m.id));
-    final n = double.tryParse(v.replaceAll(',', '.').trim());
-    if (n != null && n > 0) _mudar((p) => p.precos[m.id] = n);
-  }
 }
-
-String fmtReais(double v) => v.toStringAsFixed(2).replaceAll('.', ',');

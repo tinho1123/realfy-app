@@ -27,6 +27,9 @@ class Diario extends ChangeNotifier {
   String tema = 'sistema'; // sistema, claro, escuro
   bool apresentado = false;
 
+  /// Primeiros passos marcados à mão (ex.: 'lembretes', 'dispensado').
+  Set<String> passos = {};
+
   /// Avaliação inicial (triagem). Nula até a pessoa responder.
   Perfil? perfil;
 
@@ -89,6 +92,9 @@ class Diario extends ChangeNotifier {
     nome = await repo.lerConfig('nome');
     tema = await repo.lerConfig('tema') ?? 'sistema';
     apresentado = await repo.lerConfig('apresentado') == '1';
+    try {
+      passos = ((jsonDecode(await repo.lerConfig('passos') ?? '[]') as List).cast<String>()).toSet();
+    } catch (_) {}
     final pj = await repo.lerConfig('perfil');
     if (pj != null) {
       try {
@@ -235,6 +241,12 @@ class Diario extends ChangeNotifier {
     apresentado = true;
     notifyListeners();
     repo.salvarConfig('apresentado', '1');
+  }
+
+  void marcarPasso(String p) {
+    if (!passos.add(p)) return;
+    notifyListeners();
+    repo.salvarConfig('passos', jsonEncode(passos.toList()));
   }
 
   void setPerfil(Perfil p) {

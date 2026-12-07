@@ -7,7 +7,6 @@ import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import 'catalogo.dart';
-import 'historico.dart';
 import 'monte_treino.dart';
 import '../servicos/compras.dart';
 import 'sessao_alongamento.dart';
@@ -41,185 +40,232 @@ String? ultimoFeito(Diario s, String tipo) {
   return null;
 }
 
-/// Aba Treino: escolher o que treinar hoje.
+/// Abre a sessão do treino (musculação, cardio ou alongamento) direto.
+void abrirTreino(BuildContext context, Diario s, String k, String tipo) {
+  if (isMusc(tipo) && (treinoDe(tipo)?.ex.isEmpty ?? true)) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Este treino não tem exercícios. Edite e adicione pelo menos 1.')));
+    return;
+  }
+  final rota = switch (tipo) {
+    'cardio' => MaterialPageRoute(
+      builder: (_) => SessaoCardio(s: s, k: k),
+    ),
+    'alongamento' => MaterialPageRoute(
+      builder: (_) => SessaoAlongamento(s: s, k: k),
+    ),
+    _ => MaterialPageRoute(
+      builder: (_) => SessaoTreino(s: s, k: k, tipo: tipo),
+    ),
+  };
+  Navigator.push(context, rota);
+}
+
+/// Cartão verde de destaque: a ação principal da tela.
+class CartaoDestaque extends StatelessWidget {
+  final String rotulo, titulo, sub;
+  final IconData icone;
+  final String? botao;
+  final IconData? iconeBotao;
+  final VoidCallback? onPressed;
+  final bool apagado;
+  const CartaoDestaque({
+    super.key,
+    required this.rotulo,
+    required this.titulo,
+    required this.sub,
+    required this.icone,
+    this.botao,
+    this.iconeBotao,
+    this.onPressed,
+    this.apagado = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: apagado ? [c.accentDeep, c.accentDeep] : const [Color(0xFF1DB954), Color(0xFF0B7A3B)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Sobre(rotulo, cor: Colors.white70),
+              const Spacer(),
+              Icon(icone, color: Colors.white, size: 26),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            titulo,
+            style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: -.5),
+          ),
+          const SizedBox(height: 4),
+          Text(sub, style: const TextStyle(color: Colors.white70, fontSize: 14)),
+          if (botao != null) ...[
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF0B6B32),
+                minimumSize: const Size.fromHeight(50),
+                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              ),
+              onPressed: onPressed,
+              icon: Icon(iconeBotao ?? Icons.play_arrow_rounded),
+              label: Text(botao!),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Destaque do treino de hoje (usado no Hoje e no Treino).
+Widget cartaoTreinoHoje(BuildContext context, Diario s, String k, {String rotulo = 'Treino de hoje'}) {
+  final d = s.dia(k), tipo = tipoDo(s.dias, k), info = infoTipo(tipo), feito = d.status == 'feito';
+  if (tipo == 'descanso') {
+    return CartaoDestaque(rotulo: 'Hoje', titulo: 'Descanso', sub: 'Recuperação: o músculo cresce aqui. Caminhada leve está liberada.', icone: info.icone);
+  }
+  final tr = isMusc(tipo) ? treinoDe(tipo) : null;
+  final sub = tr != null ? '${info.sub} · ${tr.ex.length} exercícios · ~${tr.ex.length * 8} min' : info.sub;
+  return CartaoDestaque(
+    rotulo: feito ? 'Treino concluído${d.fim != null ? ' às ${d.fim}' : ''}' : rotulo,
+    titulo: info.nome,
+    sub: sub,
+    icone: info.icone,
+    apagado: feito,
+    botao: feito ? 'Ver treino' : (d.status == 'comecou' ? 'Continuar treino' : 'Começar treino'),
+    iconeBotao: feito ? Icons.check_circle : Icons.play_arrow_rounded,
+    onPressed: () => abrirTreino(context, s, k, tipo),
+  );
+}
+
+/// Aba Treino: o treino de hoje em destaque, os outros treinos e o que dá para organizar.
 class TelaTreino extends StatelessWidget {
   final Diario s;
   final String k;
   const TelaTreino({super.key, required this.s, required this.k});
 
-  void abrir(BuildContext context, String tipo) {
-    if (isMusc(tipo) && (treinoDe(tipo)?.ex.isEmpty ?? true)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Este treino não tem exercícios. Edite e adicione pelo menos 1.')));
-      return;
-    }
-    final rota = switch (tipo) {
-      'cardio' => MaterialPageRoute(
-        builder: (_) => SessaoCardio(s: s, k: k),
-      ),
-      'alongamento' => MaterialPageRoute(
-        builder: (_) => SessaoAlongamento(s: s, k: k),
-      ),
-      _ => MaterialPageRoute(
-        builder: (_) => SessaoTreino(s: s, k: k, tipo: tipo),
-      ),
-    };
-    Navigator.push(context, rota);
-  }
+  void abrir(BuildContext context, String tipo) => abrirTreino(context, s, k, tipo);
 
   @override
   Widget build(BuildContext context) {
-    final c = context.cores, d = s.dia(k);
-    final sugerido = semanaPadrao[diaSemana(k)] ?? 'descanso';
-    final atual = d.tipo ?? sugerido;
+    final c = context.cores;
+    final hojeT = tipoDo(s.dias, k);
+    final outros = [
+      for (final t in ['A', 'B', 'C'])
+        if (t != hojeT) t,
+      for (final t in s.treinos.values) t.tipo,
+    ];
+    final liberado = s.liberado(produtoMonteSeuTreino);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
       children: espacar([
         const Titulo('Treino', size: 30),
-        Pequeno('Semana ${semanaCiclo(k).clamp(1, 99)} do ciclo · ${rirTexto(k)}.', muted: true),
-        if (d.status == 'feito')
-          Nota('Treino de hoje concluído${d.fim != null ? ' às ${d.fim}' : ''}: ${resumoTreino(s.dias, k)}', icone: Icons.emoji_events_outlined)
-        else if (d.status == 'comecou' && treinoDe(atual) != null)
-          Cartao(
-            cor: c.accentSoft,
-            onTap: () => abrir(context, atual),
-            children: [
-              Row(
-                children: [
-                  IconeQuadro(Icons.play_arrow_rounded, fundo: c.accent, cor: c.accentInk),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [Titulo('Continuar ${infoTipo(atual).nome}', size: 17), Pequeno('Começou às ${d.inicio ?? '--:--'}', muted: true)],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, color: c.muted),
-                ],
-              ),
-            ],
-          ),
-        const Secao('Escolha o treino'),
-        for (final t in ['A', 'B', 'C']) _opcao(context, c, t, sugerido == t),
-        _cartaoSemana(context, c),
-        Secao(
-          'Meus treinos',
-          acao: s.liberado(produtoMonteSeuTreino) && s.treinos.isNotEmpty
-              ? TextButton.icon(onPressed: () => abrirMonteSeuTreino(context, s, k), icon: const Icon(Icons.add_rounded, size: 18), label: const Text('Novo'))
-              : null,
-        ),
-        for (final t in s.treinos.values) _opcao(context, c, t.tipo, sugerido == t.tipo),
-        if (s.treinos.isEmpty || !s.liberado(produtoMonteSeuTreino)) _cartaoMonte(context, c),
-        const Secao('Condicionamento'),
+        Pequeno('Semana ${semanaCiclo(k).clamp(1, 99)} de 8 do seu plano · ${rirTexto(k)}.', muted: true),
+        _semanaCompacta(context, c),
+        cartaoTreinoHoje(context, s, k, rotulo: 'Hoje'),
+        const Secao('Outros treinos'),
+        for (final t in outros) _opcao(context, c, t, t == hojeT),
         Row(
           children: [
-            Expanded(child: _opcaoPequena(context, c, 'cardio', sugerido == 'cardio')),
+            Expanded(child: _opcaoPequena(context, c, 'cardio', hojeT == 'cardio')),
             const SizedBox(width: 12),
             Expanded(child: _opcaoPequena(context, c, 'alongamento', false)),
           ],
         ),
-        if (sugerido == 'descanso')
-          const Nota('Hoje é dia de descanso no plano. Se quiser se mexer, prefira cardio leve ou alongamento.', icone: Icons.spa_outlined),
-        const Secao('Exercícios'),
-        Cartao(
-          onTap: () => Navigator.push(
+        const Secao('Organizar'),
+        _cartaoSemana(context, c),
+        if (liberado && s.treinos.isNotEmpty)
+          _linkCartao(context, c, Icons.add_rounded, 'Montar outro treino', 'Escolha exercícios, séries e descanso', () => abrirMonteSeuTreino(context, s, k))
+        else
+          _cartaoMonte(context, c),
+        _linkCartao(
+          context,
+          c,
+          Icons.menu_book_rounded,
+          'Catálogo de exercícios',
+          'Todos os exercícios, com vídeo e músculos trabalhados',
+          () => Navigator.push(
             context,
             MaterialPageRoute(
               builder: (_) => TelaCatalogo(s: s, k: k),
             ),
           ),
-          children: [
-            Row(
-              children: [
-                const IconeQuadro(Icons.menu_book_rounded),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [Titulo('Catálogo de exercícios', size: 16), Pequeno('Todos os exercícios e os músculos que cada um trabalha', muted: true)],
-                  ),
-                ),
-                Icon(Icons.chevron_right, color: c.muted),
-              ],
-            ),
-          ],
-        ),
-        const Secao('Progresso'),
-        Cartao(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => TelaHistorico(s: s, k: k),
-            ),
-          ),
-          children: [
-            Row(
-              children: [
-                const IconeQuadro(Icons.show_chart_rounded),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [Titulo('Histórico e evolução', size: 16), Pequeno('Recordes, cargas por exercício e últimos 28 dias', muted: true)],
-                  ),
-                ),
-                Icon(Icons.chevron_right, color: c.muted),
-              ],
-            ),
-          ],
         ),
       ], 14),
     );
   }
 
-  Widget _cartaoSemana(BuildContext context, Cores c) => Cartao(
-    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaMinhaSemana(s: s))),
-    gap: 10,
+  Widget _linkCartao(BuildContext context, Cores c, IconData ic, String t, String sub, VoidCallback onTap) => Cartao(
+    onTap: onTap,
     children: [
       Row(
         children: [
-          const IconeQuadro(Icons.calendar_month_rounded),
+          IconeQuadro(ic),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Titulo('Minha semana', size: 16),
-                Pequeno(s.semana == null ? 'Semana do plano · toque para escolher os seus dias' : 'Configurada por você · toque para mudar', muted: true),
-              ],
-            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Titulo(t, size: 16), Pequeno(sub, muted: true)]),
           ),
           Icon(Icons.chevron_right, color: c.muted),
         ],
       ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          for (final dd in [1, 2, 3, 4, 5, 6, 0])
-            Builder(
-              builder: (_) {
-                final t = semanaPadrao[dd] ?? 'descanso', hojeD = dd == diaSemana(k);
-                return Column(
-                  children: [
-                    Text(
-                      dias[dd].substring(0, 3),
-                      style: TextStyle(fontSize: 11.5, color: hojeD ? c.accentDeep : c.muted, fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 4),
-                    CircleAvatar(
-                      radius: 15,
-                      backgroundColor: isMusc(t) ? c.accent : c.surface2,
-                      child: Text(
-                        siglaTipo(t),
-                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: isMusc(t) ? c.accentInk : c.muted),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-        ],
-      ),
     ],
+  );
+
+  /// Os 7 dias da semana numa linha; toque para mudar os dias.
+  Widget _semanaCompacta(BuildContext context, Cores c) => InkWell(
+    borderRadius: BorderRadius.circular(14),
+    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaMinhaSemana(s: s))),
+    child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: _diasDaSemana(c)),
+  );
+
+  Widget _diasDaSemana(Cores c) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      for (final dd in [1, 2, 3, 4, 5, 6, 0])
+        Builder(
+          builder: (_) {
+            final t = semanaPadrao[dd] ?? 'descanso', hojeD = dd == diaSemana(k);
+            return Column(
+              children: [
+                Text(
+                  dias[dd].substring(0, 3),
+                  style: TextStyle(fontSize: 11.5, color: hojeD ? c.accentDeep : c.muted, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 4),
+                CircleAvatar(
+                  radius: 15,
+                  backgroundColor: isMusc(t) ? c.accent : c.surface2,
+                  child: Text(
+                    siglaTipo(t),
+                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: isMusc(t) ? c.accentInk : c.muted),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+    ],
+  );
+
+  Widget _cartaoSemana(BuildContext context, Cores c) => _linkCartao(
+    context,
+    c,
+    Icons.calendar_month_rounded,
+    'Minha semana',
+    s.semana == null ? 'Escolha em que dia faz cada treino' : 'Configurada por você · toque para mudar',
+    () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaMinhaSemana(s: s))),
   );
 
   Widget _cartaoMonte(BuildContext context, Cores c) {
@@ -238,8 +284,8 @@ class TelaTreino extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Titulo('Monte seu treino', size: 16),
-                      if (!liberado) ...[const SizedBox(width: 8), const Pill('pagamento único', icone: Icons.lock_outline_rounded)],
+                      const Flexible(child: Titulo('Monte seu treino', size: 16)),
+                      if (!liberado) ...[const SizedBox(width: 8), const Pill('Premium', icone: Icons.lock_outline_rounded)],
                     ],
                   ),
                   Pequeno(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/regras.dart';
+import '../logic/resumo_semanal.dart';
 import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
@@ -8,12 +9,14 @@ import '../widgets/desenhos.dart';
 import '../widgets/tema.dart';
 import 'checkin.dart';
 import 'fotos.dart';
+import 'historico.dart';
+import 'resumo_semanal.dart';
 
-/// Aba Corpo: peso (com a pesagem de segunda), sono, fotos e check-in.
-class TelaCorpo extends StatelessWidget {
+/// Aba Progresso: resumo da semana, check-in, peso, sono, fotos, recordes e histórico.
+class TelaProgresso extends StatelessWidget {
   final Diario s;
   final String k;
-  const TelaCorpo({super.key, required this.s, required this.k});
+  const TelaProgresso({super.key, required this.s, required this.k});
 
   Future<void> _hora(BuildContext context, String? atual, void Function(String) ok) async {
     final ini = hm2min(atual);
@@ -32,9 +35,27 @@ class TelaCorpo extends StatelessWidget {
     final variacao = jejum.length >= 2 ? jejum.last.$2 - jejum.first.$2 : null;
     final segunda = diaSemana(k) == 1;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
       children: espacar([
-        const Titulo('Corpo', size: 30),
+        const Titulo('Progresso', size: 30),
+        const Pequeno('Como você está evoluindo', muted: true),
+        const Secao('Esta semana'),
+        _link(
+          context,
+          c,
+          Icons.insights_rounded,
+          'Resumo da semana',
+          'Treinos, proteína, sono e água de segunda a domingo',
+          () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => TelaResumoSemanal(s: s, domingo: domingoDaSemana(k)),
+            ),
+          ),
+        ),
+        // No domingo o check-in vem logo no topo; nos outros dias fica no fim.
+        if (diaSemana(k) == 0) CartaoCheckin(s: s, dom: k),
+        const Secao('Corpo'),
         // Peso
         Cartao(
           children: [
@@ -61,10 +82,7 @@ class TelaCorpo extends StatelessWidget {
                   ),
                   const Spacer(),
                   if (variacao != null)
-                    Pill(
-                      '${variacao > 0 ? '+' : ''}${fmtKg(double.parse(variacao.toStringAsFixed(1)))} kg desde ${fmtData(jejum.first.$1)}',
-                      tom: TomPill.ok,
-                    ),
+                    Pill('${variacao > 0 ? '+' : ''}${fmtKg(double.parse(variacao.toStringAsFixed(1)))} kg desde ${fmtData(jejum.first.$1)}', tom: TomPill.ok),
                 ],
               ),
             CampoSalva(
@@ -144,10 +162,40 @@ class TelaCorpo extends StatelessWidget {
           ],
         ),
         CartaoFotos(s: s, k: k),
-        CartaoCheckin(s: s, dom: diaSemana(k) == 0 ? k : lastSunday(k)),
+        const Secao('Treino'),
+        _link(
+          context,
+          c,
+          Icons.show_chart_rounded,
+          'Recordes e histórico',
+          'Cargas por exercício, recordes e últimos 28 dias',
+          () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => TelaHistorico(s: s, k: k),
+            ),
+          ),
+        ),
+        if (diaSemana(k) != 0) ...[const Secao('Check-in de domingo'), CartaoCheckin(s: s, dom: lastSunday(k))],
       ], 16),
     );
   }
+
+  Widget _link(BuildContext context, Cores c, IconData ic, String t, String sub, VoidCallback onTap) => Cartao(
+    onTap: onTap,
+    children: [
+      Row(
+        children: [
+          IconeQuadro(ic),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Titulo(t, size: 16), Pequeno(sub, muted: true)]),
+          ),
+          Icon(Icons.chevron_right, color: c.muted),
+        ],
+      ),
+    ],
+  );
 
   Widget _horaBotao(BuildContext context, Cores c, String rot, String? v, IconData ic, VoidCallback onTap) => Material(
     color: c.surface2,

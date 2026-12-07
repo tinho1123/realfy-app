@@ -7,22 +7,18 @@ import '../models/dia.dart';
 import '../servicos/compras.dart';
 import '../servicos/fotos.dart';
 import '../state/diario.dart';
-import '../util/datas.dart';
-import '../widgets/agua.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
 import '../widgets/tema.dart';
 import 'monte_nutricao.dart';
 import 'refeicao_foto.dart';
+import 'registrar_refeicao.dart';
 
-/// Aba Nutrição: proteína do dia, água, refeições, atalhos e cardápio.
+/// Aba Comida: proteína do dia, registrar refeição, refeições de hoje e plano alimentar.
 class TelaNutricao extends StatelessWidget {
   final Diario s;
   final String k;
   const TelaNutricao({super.key, required this.s, required this.k});
-
-  void _add(String desc, int prot, String hora) =>
-      s.alterar(k, (d) => d.refeicoes.add(Refeicao(id: DateTime.now().microsecondsSinceEpoch.toRadixString(36), hora: hora, desc: desc, prot: prot)));
 
   @override
   Widget build(BuildContext context) {
@@ -31,15 +27,10 @@ class TelaNutricao extends StatelessWidget {
     final p = d.proteina, falta = (protMin - p).clamp(0, 999);
     return Scaffold(
       backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _abrirFoto(context),
-        icon: const Icon(Icons.add_a_photo_outlined),
-        label: const Text('Refeição', style: TextStyle(fontWeight: FontWeight.w700)),
-      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
         children: espacar([
-          const Titulo('Nutrição', size: 30),
+          const Titulo('Comida', size: 30),
           Cartao(
             children: [
               Row(
@@ -92,32 +83,12 @@ class TelaNutricao extends StatelessWidget {
               if (falta > 0) Nota('Ideias rápidas: 3 ovos = 18 g · 150 g de frango = 42 g · 1 copo de leite = 6 g.', icone: Icons.egg_alt_outlined),
             ],
           ),
-          CartaoAgua(s: s, k: k),
-          const Secao('Atalhos rápidos'),
-          SizedBox(
-            height: 44,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final a in plano.atalhos)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ActionChip(
-                      avatar: Icon(Icons.add_rounded, size: 18, color: c.accentDeep),
-                      label: Text('${a.d} · ${a.p} g', style: const TextStyle(fontWeight: FontWeight.w600)),
-                      onPressed: () {
-                        _add(a.d, a.p, agoraHM());
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${a.d} adicionado (+${a.p} g)')));
-                      },
-                    ),
-                  ),
-              ],
-            ),
+          FilledButton.icon(
+            onPressed: () => abrirRegistroRefeicao(context, s, k),
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Registrar refeição'),
           ),
-          Secao(
-            'Refeições de hoje',
-            acao: TextButton.icon(onPressed: () => _novaRefeicao(context), icon: const Icon(Icons.edit_note_rounded), label: const Text('Só escrever')),
-          ),
+          const Secao('Refeições de hoje'),
           if (ms.isEmpty)
             Cartao(
               children: [
@@ -125,7 +96,9 @@ class TelaNutricao extends StatelessWidget {
                   children: [
                     const IconeQuadro(Icons.free_breakfast_outlined),
                     const SizedBox(width: 12),
-                    Expanded(child: Pequeno('Nada registrado ainda. Comece pelo café: pão de queijo + 2 ovos cozidos dá uns 16 g.', muted: true)),
+                    Expanded(
+                      child: Pequeno('Nada registrado ainda. Toque em Registrar refeição. Ex.: pão de queijo + 2 ovos cozidos dá uns 16 g.', muted: true),
+                    ),
                   ],
                 ),
               ],
@@ -183,10 +156,7 @@ class TelaNutricao extends StatelessWidget {
               ],
             ),
           if (ms.isNotEmpty) Pequeno('Toque numa refeição com foto para somar outra foto ou corrigir. Arraste para a esquerda para apagar.', muted: true),
-          const Secao('Últimos 7 dias'),
-          Cartao(
-            children: [Barras7(k: k, valor: (dk) => protDia(s.dias, dk).toDouble(), meta: protMin.toDouble())],
-          ),
+          const Secao('Plano alimentar'),
           Cartao(
             onTap: () => abrirMonteSuaNutricao(context, s, k),
             children: [
@@ -201,10 +171,7 @@ class TelaNutricao extends StatelessWidget {
                         Row(
                           children: [
                             const Flexible(child: Titulo('Monte sua nutrição', size: 16)),
-                            if (!s.liberado(produtoMonteSuaNutricao)) ...[
-                              const SizedBox(width: 8),
-                              const Pill('pagamento único', icone: Icons.lock_outline_rounded),
-                            ],
+                            if (!s.liberado(produtoMonteSuaNutricao)) ...[const SizedBox(width: 8), const Pill('Premium', icone: Icons.lock_outline_rounded)],
                           ],
                         ),
                         Pequeno(
@@ -219,10 +186,10 @@ class TelaNutricao extends StatelessWidget {
               ),
             ],
           ),
-          const Secao('Cardápio do plano'),
           Cartao(
             gap: 14,
             children: [
+              const Titulo('Cardápio do plano', size: 16),
               for (final item in plano.cardapio)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,6 +215,10 @@ class TelaNutricao extends StatelessWidget {
               Pequeno('Valores de proteína aproximados. Base barata: ovos, frango, arroz, banana, cenoura.', muted: true),
             ],
           ),
+          const Secao('Últimos 7 dias'),
+          Cartao(
+            children: [Barras7(k: k, valor: (dk) => protDia(s.dias, dk).toDouble(), meta: protMin.toDouble())],
+          ),
         ], 14),
       ),
     );
@@ -259,63 +230,4 @@ class TelaNutricao extends StatelessWidget {
       builder: (_) => TelaRefeicaoFoto(s: s, k: k, editar: editar),
     ),
   );
-
-  Future<void> _novaRefeicao(BuildContext context) async {
-    final desc = TextEditingController(), prot = TextEditingController();
-    var hora = agoraHM();
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => Padding(
-          padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(ctx).bottom),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: espacar([
-              const Titulo('Nova refeição', size: 22),
-              TextField(
-                controller: desc,
-                autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'O que você comeu?', hintText: 'Ex.: arroz, feijão e 150 g de frango'),
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: prot,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Proteína', suffixText: 'g'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        final t = await showTimePicker(context: ctx, initialTime: TimeOfDay.now());
-                        if (t != null) set(() => hora = '${pad(t.hour)}:${pad(t.minute)}');
-                      },
-                      icon: const Icon(Icons.schedule_rounded),
-                      label: Text(hora),
-                    ),
-                  ),
-                ],
-              ),
-              Pequeno('Não sabe a proteína? Use os atalhos como referência: 100 g de frango ≈ 28 g, 1 ovo ≈ 6 g.', muted: true),
-              FilledButton(
-                onPressed: () {
-                  final pr = num_(prot.text);
-                  if (desc.text.trim().isEmpty || pr == null) return;
-                  _add(desc.text.trim(), pr.round(), hora);
-                  Navigator.pop(ctx);
-                },
-                child: const Text('Salvar refeição'),
-              ),
-            ], 14),
-          ),
-        ),
-      ),
-    );
-  }
 }

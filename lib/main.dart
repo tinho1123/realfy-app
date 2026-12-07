@@ -7,9 +7,9 @@ import 'data/plano.dart';
 import 'data/repositorio.dart';
 import 'screens/abertura.dart';
 import 'screens/coach.dart';
-import 'screens/corpo.dart';
 import 'screens/inicio.dart';
 import 'screens/nutricao.dart';
+import 'screens/progresso.dart';
 import 'screens/treino.dart';
 import 'screens/triagem.dart';
 import 'servicos/compras.dart';
@@ -123,8 +123,7 @@ class _InicioState extends State<Inicio> {
       0 => TelaInicio(s: s, k: k, irPara: _ir),
       1 => TelaTreino(s: s, k: k),
       2 => TelaNutricao(s: s, k: k),
-      3 => TelaCorpo(s: s, k: k),
-      _ => TelaCoach(s: s, k: k),
+      _ => TelaProgresso(s: s, k: k),
     };
     return Scaffold(
       body: SafeArea(
@@ -134,15 +133,35 @@ class _InicioState extends State<Inicio> {
           child: KeyedSubtree(key: ValueKey('$_aba$k'), child: tela),
         ),
       ),
+      // Coach em todas as abas, sem ocupar uma aba inteira.
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Falar com o coach',
+        heroTag: 'coach',
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => Scaffold(
+              appBar: AppBar(),
+              body: SafeArea(
+                top: false,
+                child: ListenableBuilder(
+                  listenable: s,
+                  builder: (_, _) => TelaCoach(s: s, k: k),
+                ),
+              ),
+            ),
+          ),
+        ),
+        child: const Icon(Icons.chat_bubble_rounded),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _aba,
         onDestinationSelected: _ir,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Início'),
+          NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today_rounded), label: 'Hoje'),
           NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center_rounded), label: 'Treino'),
-          NavigationDestination(icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant_rounded), label: 'Nutrição'),
-          NavigationDestination(icon: Icon(Icons.monitor_weight_outlined), selectedIcon: Icon(Icons.monitor_weight_rounded), label: 'Corpo'),
-          NavigationDestination(icon: Icon(Icons.chat_bubble_outline_rounded), selectedIcon: Icon(Icons.chat_bubble_rounded), label: 'Coach'),
+          NavigationDestination(icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant_rounded), label: 'Comida'),
+          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights_rounded), label: 'Progresso'),
         ],
       ),
     );

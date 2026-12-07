@@ -4,16 +4,17 @@ App Android de treino, alimentação, sono e evolução, com coach de IA. Feito 
 
 ## O que já faz (versão 1)
 
-- **Hoje**: treino do dia (A, B, C, cardio ou descanso), desenho de cada exercício, registro de séries (kg e repetições), sugestão de carga com base na última vez, botões "Vou começar" e "Feito".
-- **Comida**: refeições do dia com proteína, atalhos (ovo, frango, leite…), meta de 130–160 g e gráfico da semana.
+O app tem 4 abas (Hoje, Treino, Comida, Progresso) e o coach num botão flutuante. Perfil, lembretes e Premium ficam no círculo com a inicial, no canto da tela Hoje.
+
+- **Hoje**: o próximo passo em destaque (treino, proteína, água ou sono), a lista "Seu dia" com uma ação de um toque em cada item e os primeiros passos para quem acabou de chegar.
+- **Treino**: treino de hoje (o botão já abre a sessão), outros treinos, cardio e alongamento; em "Organizar": Minha semana, Monte seu treino e catálogo. Na sessão: registro de séries (kg e repetições), sugestão de carga com base na última vez.
+- **Comida**: proteína do dia, botão único "Registrar refeição" (foto, toque rápido ou escrever), refeições de hoje, plano alimentar e gráfico da semana.
 - **Refeição com foto**, de dois jeitos (a pessoa escolhe):
   - *Marcar alimentos* (grátis, sem internet): foto do prato, lista rápida (os mais usados sobem), medida caseira ou gramas. Calorias, proteína, carboidrato e gordura vêm da **Tabela TACO** (`assets/taco.json`, gerada por `tool/gerar_taco.py`). Código de barras pelo **Open Food Facts** (gratuito, precisa de internet).
   - *IA analisa a foto* (só com o coach ligado): o servidor do coach pede ao Claude Haiku os alimentos e as gramas; a pessoa revisa antes de salvar.
   - Barra com a meta do dia ("faltam X g de proteína") e dá para somar outra foto depois na mesma refeição.
-- **Corpo**: sono (hora que deitou e acordou), peso com gráfico, fotos de evolução e backup dos dados.
-- **Histórico**: evolução das cargas por exercício e resumo dos últimos 28 dias.
-- **Check-in de domingo**: resumo da semana, disposição, dor e observações.
-- **Coach**: chat com IA (precisa do servidor, veja abaixo).
+- **Progresso**: resumo da semana, peso com gráfico, sono, fotos de evolução, recordes e histórico de cargas, check-in de domingo.
+- **Coach** (botão flutuante): chat com IA (precisa do servidor, veja abaixo).
 
 Os dados ficam **salvos no próprio celular** por enquanto. Quando o login entrar, a troca para banco de dados é feita em um lugar só: `lib/data/repositorio.dart`.
 

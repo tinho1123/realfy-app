@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/agua.dart';
 import '../logic/prescricao.dart';
 import '../logic/regras.dart';
-import '../logic/resumo_semanal.dart';
 import '../state/diario.dart';
 import '../util/datas.dart';
-import '../widgets/agua.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
+import 'lembretes.dart';
 import 'perfil.dart';
-import 'resumo_semanal.dart';
+import 'registrar_refeicao.dart';
 import 'treino.dart';
 
-/// Aba Início: saudação, treino de hoje e resumo do dia.
+/// Aba Hoje: o próximo passo em destaque e a lista curta do dia, cada item com um toque.
 class TelaInicio extends StatelessWidget {
   final Diario s;
   final String k;
@@ -24,13 +24,101 @@ class TelaInicio extends StatelessWidget {
     return h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
   }
 
+  void _maisAgua() => s.alterar(k, (d) => d.aguaMl = (d.aguaMl + copoMl).clamp(0, 10000));
+
+  Future<void> _registrarSono(BuildContext context) async {
+    final d = s.dia(k);
+    TimeOfDay? ini(String? v) {
+      final m = hm2min(v);
+      return m == null ? null : TimeOfDay(hour: m ~/ 60, minute: m % 60);
+    }
+
+    final deitou = await showTimePicker(
+      context: context,
+      helpText: 'Que horas você deitou ontem?',
+      initialTime: ini(d.deitou) ?? const TimeOfDay(hour: 23, minute: 0),
+    );
+    if (deitou == null || !context.mounted) return;
+    final acordou = await showTimePicker(context: context, helpText: 'Que horas você acordou hoje?', initialTime: ini(d.acordou) ?? TimeOfDay.now());
+    if (acordou == null) return;
+    s.alterar(k, (x) {
+      x.deitou = '${pad(deitou.hour)}:${pad(deitou.minute)}';
+      x.acordou = '${pad(acordou.hour)}:${pad(acordou.minute)}';
+    });
+  }
+
+  Future<void> _registrarPeso(BuildContext context) async {
+    final ctrl = TextEditingController(text: s.dia(k).pesoKg != null ? fmtKg(s.dia(k).pesoKg) : '');
+    final kg = await showDialog<double>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Peso de hoje'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: ctrl,
+              autofocus: true,
+              keyboardType: tecladoDecimal,
+              decoration: const InputDecoration(hintText: 'Ex.: 79,4', suffixText: 'kg'),
+            ),
+            const SizedBox(height: 10),
+            const Pequeno('Em jejum, ao acordar, depois do banheiro. O gráfico fica em Progresso.', muted: true),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () {
+              final v = num_(ctrl.text);
+              if (v != null && v > 40 && v < 200) Navigator.pop(ctx, v);
+            },
+            child: const Text('Salvar'),
+          ),
+        ],
+      ),
+    );
+    if (kg == null) return;
+    s.alterar(k, (x) {
+      x.pesoKg = kg;
+      x.pesoJejum = true;
+    });
+  }
+
+  void _abrirLembretes(BuildContext context) {
+    s.marcarPasso('lembretes');
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          appBar: AppBar(
+            title: const Text('Lembretes', style: TextStyle(fontWeight: FontWeight.w800)),
+          ),
+          body: ListenableBuilder(
+            listenable: s,
+            builder: (_, _) => ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              children: [CartaoLembretes(s: s)],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final c = context.cores, d = s.dia(k), tipo = tipoDo(s.dias, k), p = d.proteina, peso = ultimoPeso(s.dias);
-    final semana = semanaCiclo(k).clamp(1, 99);
-    final dom = domingoDaSemana(k), resumo = resumoSemanal(s.dias, dom);
+    final c = context.cores, d = s.dia(k), tipo = tipoDo(s.dias, k), p = d.proteina;
+    final temTreino = tipo != 'descanso', treinoFeito = d.status == 'feito';
+    final ml = d.aguaMl, meta = metaAguaDia(s.dias, k), copos = (meta / copoMl).ceil(), coposFeitos = ml ~/ copoMl;
+    final segunda = diaSemana(k) == 1;
+    final itens = <bool>[if (temTreino) treinoFeito, p >= protMin, ml >= meta, d.sonoHoras != null, if (segunda) d.pesoKg != null];
+    final feitos = itens.where((x) => x).length;
+    final passos = _primeirosPassos(context, c);
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
       children: espacar([
         Row(
           children: [
@@ -47,47 +135,22 @@ class TelaInicio extends StatelessWidget {
                 ],
               ),
             ),
-            InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaPerfil(s: s))),
-              child: CircleAvatar(
-                radius: 23,
-                backgroundColor: c.accentSoft,
-                child: Text(
-                  s.primeiroNome.isEmpty ? '?' : s.primeiroNome[0].toUpperCase(),
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: c.accentDeep),
+            Semantics(
+              button: true,
+              label: 'Perfil, lembretes e Premium',
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaPerfil(s: s))),
+                child: CircleAvatar(
+                  radius: 23,
+                  backgroundColor: c.accentSoft,
+                  child: Text(
+                    s.primeiroNome.isEmpty ? '?' : s.primeiroNome[0].toUpperCase(),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: c.accentDeep),
+                  ),
                 ),
               ),
             ),
-          ],
-        ),
-        _cartaoTreino(context, c, d.status, tipo),
-        Linha3([
-          Metrica(icone: Icons.egg_alt_outlined, valor: '$p g', rotulo: 'proteína de $protMin g', progresso: p / protMin, onTap: () => irPara(2)),
-          Metrica(icone: Icons.bedtime_outlined, valor: fmtH(d.sonoHoras), rotulo: 'sono esta noite', onTap: () => irPara(3)),
-          Metrica(
-            icone: Icons.monitor_weight_outlined,
-            valor: peso != null ? fmtKg(peso.$2) : '—',
-            rotulo: peso != null ? 'kg em ${fmtData(peso.$1)}' : 'peso',
-            onTap: () => irPara(3),
-          ),
-        ]),
-        CartaoAgua(s: s, k: k),
-        Secao(
-          'Sua semana',
-          acao: TextButton(onPressed: () => _abrirResumo(context, dom), child: const Text('Ver resumo')),
-        ),
-        Cartao(
-          onTap: () => _abrirResumo(context, dom),
-          children: [
-            Row(
-              children: [
-                Expanded(child: _anel(c, resumo.musFeitos, resumo.musMeta, 'Musculação')),
-                Expanded(child: _anel(c, resumo.carFeitos, resumo.carMeta, 'Cardio')),
-                Expanded(child: _anelTexto(c, 'Semana $semana', 'do ciclo de 8')),
-              ],
-            ),
-            Pequeno('${rirTexto(k)[0].toUpperCase()}${rirTexto(k).substring(1)} nas séries desta semana.', muted: true),
           ],
         ),
         if (rx?.liberacao == true)
@@ -96,129 +159,198 @@ class TelaInicio extends StatelessWidget {
             aviso: true,
             icone: Icons.medical_services_outlined,
           ),
-        if (diaSemana(k) == 1 && d.pesoKg == null)
-          Cartao(
-            onTap: () => irPara(3),
-            children: [
-              Row(
-                children: [
-                  const IconeQuadro(Icons.monitor_weight_outlined),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [Titulo('Pesagem de segunda', size: 16), Pequeno('Em jejum, ao acordar. Toque para registrar.', muted: true)],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, color: c.muted),
-                ],
-              ),
-            ],
+        ?passos,
+        _proximoPasso(context, temTreino && !treinoFeito, p, ml, meta, d.sonoHoras == null),
+        Secao('Seu dia · $feitos de ${itens.length} feitos'),
+        if (temTreino)
+          _ItemDia(
+            icone: infoTipo(tipo).icone,
+            titulo: infoTipo(tipo).nome,
+            sub: treinoFeito
+                ? 'Concluído${d.fim != null ? ' às ${d.fim}' : ''}'
+                : (d.status == 'comecou' ? 'Começou às ${d.inicio ?? '--:--'}' : infoTipo(tipo).sub),
+            feito: treinoFeito,
+            acao: treinoFeito ? null : (d.status == 'comecou' ? 'Continuar' : 'Começar'),
+            onTap: () => abrirTreino(context, s, k, tipo),
           ),
-      ], 16),
-    );
-  }
-
-  void _abrirResumo(BuildContext context, String dom) => Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => TelaResumoSemanal(s: s, domingo: dom),
-    ),
-  );
-
-  Widget _cartaoTreino(BuildContext context, Cores c, String? status, String tipo) {
-    final info = infoTipo(tipo);
-    final feito = status == 'feito';
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: feito ? [c.accentDeep, c.accentDeep] : const [Color(0xFF1DB954), Color(0xFF0B7A3B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+        _ItemDia(
+          icone: Icons.egg_alt_outlined,
+          titulo: 'Proteína $p de $protMin g',
+          progresso: p / protMin,
+          feito: p >= protMin,
+          acao: '+ Refeição',
+          onTap: () => abrirRegistroRefeicao(context, s, k),
         ),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Sobre(feito ? 'Treino concluído' : 'Treino de hoje', cor: Colors.white70),
-              const Spacer(),
-              Icon(info.icone, color: Colors.white, size: 26),
-            ],
+        _ItemDia(
+          icone: Icons.water_drop_outlined,
+          titulo: 'Água $coposFeitos de $copos copos',
+          progresso: ml / meta,
+          feito: ml >= meta,
+          acao: '+1 copo',
+          onTap: _maisAgua,
+        ),
+        _ItemDia(
+          icone: Icons.bedtime_outlined,
+          titulo: 'Sono',
+          sub: d.sonoHoras != null ? '${fmtH(d.sonoHoras)} esta noite · toque para corrigir' : 'Registre ao acordar',
+          feito: d.sonoHoras != null,
+          acao: d.sonoHoras != null ? null : 'Registrar',
+          onTap: () => _registrarSono(context),
+        ),
+        if (segunda)
+          _ItemDia(
+            icone: Icons.monitor_weight_outlined,
+            titulo: 'Peso de segunda',
+            sub: d.pesoKg != null ? '${fmtKg(d.pesoKg)} kg · toque para corrigir' : 'Em jejum, ao acordar',
+            feito: d.pesoKg != null,
+            acao: d.pesoKg != null ? null : 'Registrar',
+            onTap: () => _registrarPeso(context),
           ),
-          const SizedBox(height: 8),
-          Text(
-            info.nome,
-            style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: -.5),
-          ),
-          const SizedBox(height: 4),
-          Text(info.sub, style: const TextStyle(color: Colors.white70, fontSize: 14)),
-          const SizedBox(height: 16),
-          if (tipo != 'descanso')
-            FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF0B6B32)),
-              onPressed: () => irPara(1),
-              icon: Icon(feito ? Icons.check_circle : Icons.play_arrow_rounded),
-              label: Text(feito ? 'Ver treino' : (status == 'comecou' ? 'Continuar treino' : 'Começar treino')),
-            )
-          else
-            const Text(
-              'Dia de recuperar. Caminhada leve está liberada.',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-            ),
-        ],
-      ),
+      ], 14),
     );
   }
 
-  Widget _anel(Cores c, int v, int total, String rot) => Column(
-    children: [
-      SizedBox(
-        width: 58,
-        height: 58,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            SizedBox.expand(
-              child: CircularProgressIndicator(
-                value: total == 0 ? 0 : v / total,
-                strokeWidth: 6,
-                backgroundColor: c.surface2,
-                color: c.accent,
-                strokeCap: StrokeCap.round,
+  /// A ação mais importante agora, em destaque.
+  Widget _proximoPasso(BuildContext context, bool treinoPendente, int p, int ml, int meta, bool semSono) {
+    if (treinoPendente) return cartaoTreinoHoje(context, s, k, rotulo: 'Agora');
+    if (semSono && DateTime.now().hour < 12) {
+      return CartaoDestaque(
+        rotulo: 'Próximo passo',
+        titulo: 'Registrar o sono',
+        sub: 'Leva 10 segundos: que horas deitou e acordou.',
+        icone: Icons.bedtime_rounded,
+        botao: 'Registrar sono',
+        iconeBotao: Icons.bedtime_outlined,
+        onPressed: () => _registrarSono(context),
+      );
+    }
+    if (p < protMin) {
+      return CartaoDestaque(
+        rotulo: 'Próximo passo',
+        titulo: 'Bater a proteína',
+        sub: 'Faltam ${protMin - p} g. Ideia: 3 ovos = 18 g, 150 g de frango = 42 g.',
+        icone: Icons.egg_alt_rounded,
+        botao: 'Registrar refeição',
+        iconeBotao: Icons.add_rounded,
+        onPressed: () => abrirRegistroRefeicao(context, s, k),
+      );
+    }
+    if (ml < meta) {
+      final falta = ((meta - ml) / copoMl).ceil();
+      return CartaoDestaque(
+        rotulo: 'Próximo passo',
+        titulo: 'Beber água',
+        sub: 'Faltam $falta ${falta == 1 ? 'copo' : 'copos'} de 250 ml para a meta de hoje.',
+        icone: Icons.water_drop_rounded,
+        botao: '+1 copo',
+        iconeBotao: Icons.local_drink_outlined,
+        onPressed: _maisAgua,
+      );
+    }
+    return const CartaoDestaque(
+      rotulo: 'Tudo certo',
+      titulo: 'Dia completo!',
+      sub: 'Agora é descansar. Dormir bem também faz o músculo crescer.',
+      icone: Icons.emoji_events_rounded,
+      apagado: true,
+    );
+  }
+
+  /// Guia dos primeiros dias: some quando os 3 passos forem feitos ou a pessoa dispensar.
+  Widget? _primeirosPassos(BuildContext context, Cores c) {
+    if (s.passos.contains('dispensado')) return null;
+    final treinou = s.dias.values.any((d) => d.status == 'feito');
+    final comeu = s.dias.values.any((d) => d.refeicoes.isNotEmpty);
+    final lembrou = s.passos.contains('lembretes');
+    if (treinou && comeu && lembrou) return null;
+    Widget passo(int n, bool ok, String t, String sub, VoidCallback onTap) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      onTap: ok ? null : onTap,
+      leading: CircleAvatar(
+        radius: 16,
+        backgroundColor: ok ? c.accent : c.accentSoft,
+        child: ok
+            ? Icon(Icons.check_rounded, size: 18, color: c.accentInk)
+            : Text(
+                '$n',
+                style: TextStyle(fontWeight: FontWeight.w800, color: c.accentDeep),
               ),
-            ),
-            Text('$v/$total', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+      ),
+      title: Text(
+        t,
+        style: TextStyle(fontWeight: FontWeight.w700, decoration: ok ? TextDecoration.lineThrough : null),
+      ),
+      subtitle: Text(sub),
+    );
+    return Cartao(
+      gap: 4,
+      children: [
+        Row(
+          children: [
+            const Expanded(child: Titulo('Seus primeiros passos', size: 17)),
+            TextButton(onPressed: () => s.marcarPasso('dispensado'), child: const Text('Dispensar')),
           ],
         ),
-      ),
-      const SizedBox(height: 6),
-      Text(
-        rot,
-        style: TextStyle(fontSize: 12, color: c.muted, fontWeight: FontWeight.w600),
-      ),
-    ],
-  );
+        passo(1, treinou, 'Fazer o primeiro treino', 'O app calcula a sua carga no caminho', () => abrirTreino(context, s, k, _primeiroTreino())),
+        passo(2, comeu, 'Registrar uma refeição', 'Foto, toque rápido ou escrevendo', () => abrirRegistroRefeicao(context, s, k)),
+        passo(3, lembrou, 'Conferir os lembretes', 'Treino, água e hora de dormir', () => _abrirLembretes(context)),
+      ],
+    );
+  }
 
-  Widget _anelTexto(Cores c, String a, String b) => Column(
-    children: [
-      SizedBox(
-        height: 58,
-        child: Center(
-          child: Text(
-            a.split(' ').last,
-            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: c.accentDeep),
-          ),
+  /// Treino de hoje, ou o primeiro treino de musculação da semana se hoje for descanso ou cardio.
+  String _primeiroTreino() {
+    final t = tipoDo(s.dias, k);
+    if (isMusc(t)) return t;
+    return semanaPadrao.values.firstWhere(isMusc, orElse: () => 'A');
+  }
+}
+
+/// Uma linha do "Seu dia": ícone, texto, barra opcional e um botão de ação rápida.
+class _ItemDia extends StatelessWidget {
+  final IconData icone;
+  final String titulo;
+  final String? sub, acao;
+  final double? progresso;
+  final bool feito;
+  final VoidCallback onTap;
+  const _ItemDia({required this.icone, required this.titulo, this.sub, this.acao, this.progresso, required this.feito, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    return Cartao(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      children: [
+        Row(
+          children: [
+            IconeQuadro(feito ? Icons.check_rounded : icone, fundo: feito ? c.accent : null, cor: feito ? c.accentInk : null),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Titulo(titulo, size: 16),
+                  if (sub != null) Pequeno(sub!, muted: true),
+                  if (progresso != null) ...[const SizedBox(height: 6), Barra(progresso!.clamp(0, 1).toDouble(), altura: 6)],
+                ],
+              ),
+            ),
+            if (acao != null) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(color: c.accentSoft, borderRadius: BorderRadius.circular(12)),
+                child: Text(
+                  acao!,
+                  style: TextStyle(fontWeight: FontWeight.w800, color: c.accentDeep, fontSize: 13),
+                ),
+              ),
+            ],
+          ],
         ),
-      ),
-      const SizedBox(height: 6),
-      Text(
-        'semana do ciclo',
-        style: TextStyle(fontSize: 12, color: c.muted, fontWeight: FontWeight.w600),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

@@ -8,6 +8,7 @@ import '../widgets/tema.dart';
 import '../util/versao.dart';
 import 'abertura.dart';
 import 'lembretes.dart';
+import 'premium.dart';
 import 'triagem.dart';
 
 /// Perfil e configurações: nome, tema (claro/escuro) e backup dos dados.
@@ -54,6 +55,7 @@ class TelaPerfil extends StatelessWidget {
                 CampoSalva(rotulo: 'Seu nome', valor: s.nome ?? '', onSalvar: s.setNome),
               ],
             ),
+            _cartaoPremium(context, c),
             const Secao('Avaliação e plano'),
             Cartao(
               children: [
@@ -85,11 +87,7 @@ class TelaPerfil extends StatelessWidget {
             const Secao('Aparência'),
             Cartao(
               children: [
-                Segmentos<String>(
-                  opcoes: const [('claro', 'Claro'), ('escuro', 'Escuro'), ('sistema', 'Automático')],
-                  valor: s.tema,
-                  onChanged: s.setTema,
-                ),
+                Segmentos<String>(opcoes: const [('claro', 'Claro'), ('escuro', 'Escuro'), ('sistema', 'Automático')], valor: s.tema, onChanged: s.setTema),
                 const Pequeno('Automático segue o modo do seu celular. A escolha fica salva.', muted: true),
               ],
             ),
@@ -110,11 +108,7 @@ class TelaPerfil extends StatelessWidget {
                     }
                   },
                 ),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.download_rounded),
-                  label: const Text('Importar backup'),
-                  onPressed: () => _importar(context),
-                ),
+                OutlinedButton.icon(icon: const Icon(Icons.download_rounded), label: const Text('Importar backup'), onPressed: () => _importar(context)),
               ],
             ),
             const Secao('Sobre'),
@@ -138,6 +132,35 @@ class TelaPerfil extends StatelessWidget {
         ),
       );
     },
+  );
+
+  /// Premium com lugar fixo: fica no topo do Perfil.
+  Widget _cartaoPremium(BuildContext context, Cores c) => Cartao(
+    cor: c.accentSoft,
+    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaPremium(s: s))),
+    children: [
+      Row(
+        children: [
+          IconeQuadro(Icons.workspace_premium_rounded, fundo: c.accent, cor: c.accentInk),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Titulo(s.premium ? 'Você é Premium' : 'Realfy Premium', size: 17),
+                Pequeno(
+                  s.premium
+                      ? 'Coach IA, foto do prato com IA, Monte seu treino e Monte sua nutrição liberados'
+                      : 'Coach IA, foto do prato com IA, Monte seu treino e Monte sua nutrição',
+                  muted: true,
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: c.muted),
+        ],
+      ),
+    ],
   );
 
   void _reverApresentacao(BuildContext context) {

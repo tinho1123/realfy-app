@@ -65,6 +65,8 @@ const ESQUEMA_FOTO = {
   additionalProperties: false,
 } as const;
 
+const IDS_TACO = new Set((taco as [number][]).map((l) => l[0]));
+
 const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp"] as const;
 
 const cors = {
@@ -184,7 +186,7 @@ async function analisarFoto(req: Request, env: Env, client: Anthropic): Promise<
       const g = Number(i?.gramas);
       if (!i || typeof i.nome !== "string" || !(g >= 1 && g <= 2000)) return [];
       const n = (v: unknown) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : 0);
-      return [{ nome: i.nome.slice(0, 80), taco_id: Math.trunc(n(i.taco_id)), gramas: Math.round(g), kcal100: n(i.kcal100), prot100: n(i.prot100), carb100: n(i.carb100), gord100: n(i.gord100) }];
+      return [{ nome: i.nome.slice(0, 80), taco_id: IDS_TACO.has(Math.trunc(n(i.taco_id))) ? Math.trunc(n(i.taco_id)) : 0, gramas: Math.round(g), kcal100: n(i.kcal100), prot100: n(i.prot100), carb100: n(i.carb100), gord100: n(i.gord100) }];
     });
     return json({ itens, obs: typeof out.obs === "string" ? out.obs.slice(0, 300) : "" });
   } catch (e) {

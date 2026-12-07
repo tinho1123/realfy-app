@@ -118,9 +118,11 @@ void main() {
         {'nome': 'arroz', 'taco_id': 3, 'gramas': 120, 'kcal100': 0, 'prot100': 0, 'carb100': 0, 'gord100': 0},
         {'nome': 'Strogonoff', 'taco_id': 0, 'gramas': 150, 'kcal100': 160, 'prot100': 12, 'carb100': 5, 'gord100': 10},
         {'nome': 'nada', 'taco_id': 0, 'gramas': 0},
+        {'nome': 'Coisa', 'taco_id': 99999, 'gramas': 50, 'kcal100': 0, 'prot100': 0, 'carb100': 0, 'gord100': 0},
       ],
     });
-    expect(itens.length, 2);
+    expect(itens.length, 3);
+    expect(itens[2].nome, contains('sem valores'));
     expect(itens[0].alimentoId, 'arroz');
     expect(itens[0].nome, 'Arroz branco cozido');
     expect(itens[0].por100.kcal, 128);

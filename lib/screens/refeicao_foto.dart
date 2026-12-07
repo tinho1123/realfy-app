@@ -78,7 +78,14 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
       ),
     );
     if (galeria == null) return;
-    final nome = await Fotos.capturar(widget.k, 'refeicao', galeria: galeria);
+    final String? lida;
+    try {
+      lida = await Fotos.capturar(widget.k, 'refeicao', galeria: galeria);
+    } catch (_) {
+      _aviso('Não consegui abrir a ${galeria ? 'galeria' : 'câmera'}. Confira a permissão do app ou registre sem foto.');
+      return;
+    }
+    final nome = lida;
     if (nome == null || !mounted) return;
     setState(() {
       _fotos.add(nome);

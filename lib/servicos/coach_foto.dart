@@ -59,12 +59,15 @@ class CoachFoto {
         out.add(ItemRefeicao(alimentoId: a.id, nome: rapido?.nome ?? nome, fonte: 'TACO', por100: a.por100, gramas: gramas));
       } else {
         double n(String k) => (x[k] as num?)?.toDouble() ?? 0;
+        final p100 = Macros(n('kcal100'), n('prot100'), n('carb100'), n('gord100'));
+        // Sem valores (id fora da tabela e sem estimativa): aparece para a pessoa trocar, sem somar zero calado.
+        final semValores = p100.kcal <= 0 && p100.prot <= 0;
         out.add(
           ItemRefeicao(
             alimentoId: 'ia:${semAcento(nome).replaceAll(RegExp(r'[^a-z0-9]+'), '-')}',
-            nome: nome,
+            nome: semValores ? '$nome (sem valores: troque pela lista)' : nome,
             fonte: 'IA (estimativa)',
-            por100: Macros(n('kcal100'), n('prot100'), n('carb100'), n('gord100')),
+            por100: p100,
             gramas: gramas,
           ),
         );

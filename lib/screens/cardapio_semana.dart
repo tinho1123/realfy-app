@@ -133,7 +133,7 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
                     ],
                   ),
                 Nota(
-                  'Pode trocar: 150 g de frango ≈ 5 ovos (≈ 42 g de proteína). Tempere com alho, cebola e ervas; sal com moderação.',
+                  'Pode trocar: 150 g de frango (~43 g de proteína) ≈ 6 ovos (~40 g). Tempere com alho, cebola e ervas; sal com moderação.',
                   icone: Icons.swap_horiz_rounded,
                 ),
                 Secao('Lista de compras (7 dias)'),

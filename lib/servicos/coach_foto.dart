@@ -36,7 +36,7 @@ class CoachFoto {
       j = {};
     }
     if (r.statusCode == 401) throw 'Código de acesso do coach errado. Confira na aba Coach.';
-    if (r.statusCode == 429) throw 'Muitas fotos agora. Tente daqui a pouco ou marque os alimentos sem IA.';
+    if (r.statusCode == 429) throw '${j['erro'] ?? 'Muitas fotos agora. Tente daqui a pouco ou marque os alimentos sem IA.'}';
     if (r.statusCode != 200) throw '${j['erro'] ?? 'A IA não conseguiu analisar a foto. Tente de novo ou use o modo sem IA.'}';
     return itensDaResposta(j);
   }

@@ -7,6 +7,7 @@ import '../logic/regras.dart';
 import '../models/dia.dart';
 import '../state/diario.dart';
 import '../widgets/comuns.dart';
+import '../widgets/digitando.dart';
 import '../widgets/tema.dart';
 
 /// Endereço do servidor do coach, definido na compilação:
@@ -24,7 +25,30 @@ class TelaCoach extends StatefulWidget {
 
 class _TelaCoachState extends State<TelaCoach> {
   final _msg = TextEditingController(), _codigo = TextEditingController();
+  final _rolagem = ScrollController();
   bool _pendente = false;
+
+  @override
+  void dispose() {
+    _msg.dispose();
+    _codigo.dispose();
+    _rolagem.dispose();
+    super.dispose();
+  }
+
+  /// Desce até o fim da conversa (última mensagem / balão de digitando).
+  void _descer() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_rolagem.hasClients) return;
+      final reduzir = MediaQuery.disableAnimationsOf(context);
+      final fim = _rolagem.position.maxScrollExtent;
+      if (reduzir) {
+        _rolagem.jumpTo(fim);
+      } else {
+        _rolagem.animateTo(fim, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      }
+    });
+  }
 
   Future<void> _enviar() async {
     final s = widget.s, txt = _msg.text.trim();
@@ -33,6 +57,7 @@ class _TelaCoachState extends State<TelaCoach> {
     s.setChat(msgs);
     _msg.clear();
     setState(() => _pendente = true);
+    _descer();
     final hist = msgs.where((m) => m.role != 'sys').toList();
     final ult = hist.length > 16 ? hist.sublist(hist.length - 16) : hist;
     while (ult.isNotEmpty && ult.first.role != 'user') {
@@ -63,7 +88,10 @@ class _TelaCoachState extends State<TelaCoach> {
     } catch (e) {
       s.setChat([...s.chat, ChatMsg('sys', e is String ? e : 'Sem conexão com o coach. Tente de novo.')]);
     }
-    if (mounted) setState(() => _pendente = false);
+    if (mounted) {
+      setState(() => _pendente = false);
+      _descer();
+    }
   }
 
   @override
@@ -138,11 +166,7 @@ class _TelaCoachState extends State<TelaCoach> {
                 ),
               ),
             ),
-          if (_pendente)
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(padding: EdgeInsets.all(8), child: Text('Pensando…')),
-            ),
+          if (_pendente) const BalaoDigitando(),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -167,6 +191,7 @@ class _TelaCoachState extends State<TelaCoach> {
       );
     }
     return ListView(
+      controller: _rolagem,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: [
         Text(

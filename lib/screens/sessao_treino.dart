@@ -719,7 +719,7 @@ class _Resumo extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(_nomeVariante(r.id), style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(nomeVariante(r.id), style: const TextStyle(fontWeight: FontWeight.w600)),
                         Pequeno(
                           r.carga
                               ? '${fmtKg(r.hoje.maxKg)} kg × ${r.hoje.repsNoMax}, antes ${fmtKg(r.antes.maxKg)} kg × ${r.antes.repsNoMax}'
@@ -779,9 +779,8 @@ class _TesteCargaState extends State<_TesteCarga> {
     final carga = cargaDeTrabalho(kg, reps, widget.r[1], sobra, passo: _passo)!;
     widget.s.alterar(widget.k, (d) => d.ex[widget.v.id] = [for (var i = 0; i < widget.n; i++) Serie(kg: carga)]);
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Sua carga: ${fmtKg(carga)} kg${widget.v.inc == 'halter' ? ' em cada halter' : ''}. Já preenchi as séries.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Sua carga: ${fmtKg(carga)} kg${widget.v.inc == 'halter' ? ' em cada halter' : ''}. Já preenchi as séries.')));
   }
 
   @override
@@ -831,6 +830,3 @@ class _TesteCargaState extends State<_TesteCarga> {
     );
   }
 }
-
-String _nomeVariante(String id) =>
-    plano.variantesComCarga.firstWhere((x) => x.$2.id == id, orElse: () => ('', Variante.fromJson({'id': id, 'nome': id, 'refTxt': ''}))).$2.nome;

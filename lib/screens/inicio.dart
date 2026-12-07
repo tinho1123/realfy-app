@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/prescricao.dart';
 import '../logic/regras.dart';
+import '../logic/resumo_semanal.dart';
 import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/agua.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import 'perfil.dart';
+import 'resumo_semanal.dart';
 import 'treino.dart';
 
 /// Aba Início: saudação, treino de hoje e resumo do dia.
@@ -26,7 +28,7 @@ class TelaInicio extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.cores, d = s.dia(k), tipo = tipoDo(s.dias, k), p = d.proteina, peso = ultimoPeso(s.dias);
     final semana = semanaCiclo(k).clamp(1, 99);
-    final resumo = semanaResumo(s.dias, diaSemana(k) == 0 ? k : addDays(lastSunday(k), 7));
+    final dom = domingoDaSemana(k), resumo = resumoSemanal(s.dias, dom);
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: espacar([
@@ -71,13 +73,17 @@ class TelaInicio extends StatelessWidget {
           ),
         ]),
         CartaoAgua(s: s, k: k),
-        Secao('Sua semana'),
+        Secao(
+          'Sua semana',
+          acao: TextButton(onPressed: () => _abrirResumo(context, dom), child: const Text('Ver resumo')),
+        ),
         Cartao(
+          onTap: () => _abrirResumo(context, dom),
           children: [
             Row(
               children: [
-                Expanded(child: _anel(c, resumo.mus, 3, 'Musculação')),
-                Expanded(child: _anel(c, resumo.car, 3, 'Cardio')),
+                Expanded(child: _anel(c, resumo.musFeitos, resumo.musMeta, 'Musculação')),
+                Expanded(child: _anel(c, resumo.carFeitos, resumo.carMeta, 'Cardio')),
                 Expanded(child: _anelTexto(c, 'Semana $semana', 'do ciclo de 8')),
               ],
             ),
@@ -112,6 +118,13 @@ class TelaInicio extends StatelessWidget {
       ], 16),
     );
   }
+
+  void _abrirResumo(BuildContext context, String dom) => Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => TelaResumoSemanal(s: s, domingo: dom),
+    ),
+  );
 
   Widget _cartaoTreino(BuildContext context, Cores c, String? status, String tipo) {
     final info = infoTipo(tipo);
@@ -171,7 +184,7 @@ class TelaInicio extends StatelessWidget {
           children: [
             SizedBox.expand(
               child: CircularProgressIndicator(
-                value: v / total,
+                value: total == 0 ? 0 : v / total,
                 strokeWidth: 6,
                 backgroundColor: c.surface2,
                 color: c.accent,

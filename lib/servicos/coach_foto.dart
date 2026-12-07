@@ -1,0 +1,75 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import '../data/alimentos.dart';
+import '../logic/nutricao.dart';
+import '../screens/coach.dart' show coachUrl;
+
+/// Modo com IA: manda a foto do prato para o servidor do coach, que pede ao
+/// Claude Haiku para reconhecer os alimentos e estimar as gramas.
+/// A pessoa revisa tudo antes de salvar. Sem servidor configurado, o modo fica desligado.
+class CoachFoto {
+  /// O modo com IA só funciona com o servidor configurado nesta versão e o código de acesso salvo.
+  static bool disponivel(String? codigo) => coachUrl.isNotEmpty && codigo != null && codigo.isNotEmpty;
+
+  static Uri get _url {
+    final u = Uri.parse(coachUrl);
+    return u.replace(path: '${u.path.replaceAll(RegExp(r'/+$'), '')}/foto');
+  }
+
+  static Future<List<ItemRefeicao>> analisar(File foto, String codigo, {http.Client? cliente}) async {
+    final bytes = await foto.readAsBytes();
+    if (bytes.length > 3 * 1024 * 1024) throw 'A foto ficou grande demais. Tire de novo um pouco mais longe.';
+    final r = await (cliente ?? http.Client())
+        .post(
+          _url,
+          headers: {'content-type': 'application/json', 'authorization': 'Bearer $codigo'},
+          body: jsonEncode({'tipo': 'image/jpeg', 'imagem': base64Encode(bytes)}),
+        )
+        .timeout(const Duration(seconds: 60));
+    Map<String, dynamic> j;
+    try {
+      j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {
+      j = {};
+    }
+    if (r.statusCode == 401) throw 'Código de acesso do coach errado. Confira na aba Coach.';
+    if (r.statusCode == 429) throw 'Muitas fotos agora. Tente daqui a pouco ou marque os alimentos sem IA.';
+    if (r.statusCode != 200) throw '${j['erro'] ?? 'A IA não conseguiu analisar a foto. Tente de novo ou use o modo sem IA.'}';
+    return itensDaResposta(j);
+  }
+
+  /// Converte a resposta do servidor em itens. Se a IA apontou um alimento da TACO,
+  /// os números vêm da tabela; senão ficam como estimativa da IA.
+  static List<ItemRefeicao> itensDaResposta(Map j) {
+    final out = <ItemRefeicao>[];
+    for (final x in (j['itens'] as List? ?? [])) {
+      if (x is! Map) continue;
+      final gramas = (x['gramas'] as num?)?.toDouble() ?? 0;
+      if (gramas <= 0) continue;
+      final nome = '${x['nome'] ?? 'Alimento'}'.trim();
+      final tacoId = (x['taco_id'] as num?)?.toInt() ?? 0;
+      final taco = tacoId > 0 ? Alimentos.porId('taco:$tacoId') : null;
+      if (taco != null) {
+        // Prefere o apelido da lista rápida (ex.: "Arroz branco cozido") para contar nos mais usados.
+        final rapido = Alimentos.rapidos(const {}).where((a) => a.base == taco.nome).firstOrNull;
+        final a = rapido ?? taco;
+        out.add(ItemRefeicao(alimentoId: a.id, nome: rapido?.nome ?? nome, fonte: 'TACO', por100: a.por100, gramas: gramas));
+      } else {
+        double n(String k) => (x[k] as num?)?.toDouble() ?? 0;
+        out.add(
+          ItemRefeicao(
+            alimentoId: 'ia:${semAcento(nome).replaceAll(RegExp(r'[^a-z0-9]+'), '-')}',
+            nome: nome,
+            fonte: 'IA (estimativa)',
+            por100: Macros(n('kcal100'), n('prot100'), n('carb100'), n('gord100')),
+            gramas: gramas,
+          ),
+        );
+      }
+    }
+    return out;
+  }
+}

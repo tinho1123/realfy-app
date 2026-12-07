@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'data/alimentos.dart';
 import 'data/plano.dart';
 import 'data/repositorio.dart';
 import 'screens/abertura.dart';
@@ -19,7 +20,7 @@ import 'widgets/tema.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Future.wait([Plano.carregar(), Poses.carregar(), Notificacoes.iniciar()]);
+  await Future.wait([Plano.carregar(), Poses.carregar(), Alimentos.carregar(), Notificacoes.iniciar()]);
   // Troque RepositorioLocal por um repositório na nuvem quando houver login.
   final diario = Diario(RepositorioLocal());
   await diario.carregar();

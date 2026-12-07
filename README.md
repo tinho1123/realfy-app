@@ -6,6 +6,10 @@ App Android de treino, alimentação, sono e evolução, com coach de IA. Feito 
 
 - **Hoje**: treino do dia (A, B, C, cardio ou descanso), desenho de cada exercício, registro de séries (kg e repetições), sugestão de carga com base na última vez, botões "Vou começar" e "Feito".
 - **Comida**: refeições do dia com proteína, atalhos (ovo, frango, leite…), meta de 130–160 g e gráfico da semana.
+- **Refeição com foto**, de dois jeitos (a pessoa escolhe):
+  - *Marcar alimentos* (grátis, sem internet): foto do prato, lista rápida (os mais usados sobem), medida caseira ou gramas. Calorias, proteína, carboidrato e gordura vêm da **Tabela TACO** (`assets/taco.json`, gerada por `tool/gerar_taco.py`). Código de barras pelo **Open Food Facts** (gratuito, precisa de internet).
+  - *IA analisa a foto* (só com o coach ligado): o servidor do coach pede ao Claude Haiku os alimentos e as gramas; a pessoa revisa antes de salvar.
+  - Barra com a meta do dia ("faltam X g de proteína") e dá para somar outra foto depois na mesma refeição.
 - **Corpo**: sono (hora que deitou e acordou), peso com gráfico, fotos de evolução e backup dos dados.
 - **Histórico**: evolução das cargas por exercício e resumo dos últimos 28 dias.
 - **Check-in de domingo**: resumo da semana, disposição, dor e observações.
@@ -99,3 +103,5 @@ Para ligar (custa dinheiro na API, por isso está desligado):
 4. No GitHub: Settings > Secrets and variables > Actions > Variables > `COACH_URL` = esse endereço. O próximo APK já vem com o coach ligado.
 
 O modelo de IA fica em `coach-server/wrangler.toml` (`MODEL`).
+
+O mesmo servidor atende a **análise de foto de refeição** (rota `/foto`): recebe a foto, manda para a IA junto com a lista da Tabela TACO e devolve os alimentos com as gramas estimadas. Cada foto custa uma fração de centavo de dólar no Haiku. Enquanto o `COACH_URL` não estiver configurado ou o código de acesso não estiver salvo no app, esse modo aparece desligado e explicado na tela.

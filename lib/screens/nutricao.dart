@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../logic/cardapio_semana.dart' show reais;
 import '../logic/nutricao.dart';
 import '../logic/prescricao.dart';
 import '../logic/regras.dart';
@@ -10,6 +11,7 @@ import '../state/diario.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
 import '../widgets/tema.dart';
+import 'cardapio_semana.dart';
 import 'monte_nutricao.dart';
 import 'refeicao_foto.dart';
 import 'registrar_refeicao.dart';
@@ -187,32 +189,21 @@ class TelaNutricao extends StatelessWidget {
             ],
           ),
           Cartao(
-            gap: 14,
+            onTap: () => abrirCardapioSemana(context, s),
             children: [
-              const Titulo('Cardápio do plano', size: 16),
-              for (final item in plano.cardapio)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 4,
-                      height: 40,
-                      decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(4)),
+              Row(
+                children: [
+                  const IconeQuadro(Icons.shopping_cart_outlined),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [const Titulo('Cardápio da semana', size: 16), Pequeno(_resumoCardapio(), muted: true)],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(item[0], style: const TextStyle(fontWeight: FontWeight.w800)),
-                          Pequeno(item[1], muted: true),
-                        ],
-                      ),
-                    ),
-                    Pill(item[2], tom: TomPill.ok),
-                  ],
-                ),
-              Pequeno('Valores de proteína aproximados. Base barata: ovos, frango, arroz, banana, cenoura.', muted: true),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: c.muted),
+                ],
+              ),
             ],
           ),
           const Secao('Últimos 7 dias'),
@@ -222,6 +213,12 @@ class TelaNutricao extends StatelessWidget {
         ], 14),
       ),
     );
+  }
+
+  String _resumoCardapio() {
+    final cd = cardapioAtual(s);
+    if (cd == null) return 'O que comer e a lista de compras barata, dentro do seu orçamento';
+    return '~${cd.dia.prot.round()} g de proteína por dia · compra da semana ${reais(cd.total)}';
   }
 
   void _abrirFoto(BuildContext context, {Refeicao? editar}) => Navigator.push(

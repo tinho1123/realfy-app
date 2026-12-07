@@ -1,6 +1,6 @@
 // "Monte sua nutrição": a IA monta o plano alimentar do mês (um dia-modelo para repetir,
 // com trocas e lista de compras), usando alimentos da Tabela TACO para o app fazer as contas.
-// Limite por mês (padrão: 1 plano + 3 ajustes), contado só quando dá certo.
+// Limite por mês (padrão: 1 plano + 3 ajustes): a vez é reservada antes da IA e devolvida se falhar.
 import Anthropic from "@anthropic-ai/sdk";
 import { erroIA, IDS_TACO, json, LISTA_TACO, num } from "./comum";
 import { filtrarMensagem, type Guarda } from "./guarda";
@@ -181,6 +181,19 @@ export async function gerarNutricao(
     linhas.push("Monte o plano.");
   }
 
+  // Reserva a vez antes de chamar a IA (dois pedidos ao mesmo tempo não passam do limite) e devolve se falhar.
+  const chave = ajuste ? "nutri:ajuste" : "nutri:gerar";
+  const usou = await guarda.reservarUsoDoMes(chave, mes, ajuste ? limAjuste : limGerar);
+  if (usou === null)
+    return json(
+      { erro: ajuste ? "Você já usou os ajustes deste mês. Renova no dia 1º." : "Você já gerou o plano deste mês. Renova no dia 1º.", restantes: restantes(usouGerar, usouAjuste) },
+      429,
+    );
+  const falhou = async (r: Response) => {
+    await guarda.devolverUsoDoMes(chave, mes);
+    return r;
+  };
+
   try {
     const res = await client.messages.create({
       model: env.MODEL || "claude-haiku-5-5",
@@ -190,18 +203,17 @@ export async function gerarNutricao(
       messages: [{ role: "user", content: linhas.join("\n") }],
     });
     await gastar(res.usage);
-    if (res.stop_reason === "refusal") return json({ erro: "A IA não montou este plano. Procure um nutricionista presencial." }, 422);
-    if (res.stop_reason === "max_tokens") return json({ erro: "A resposta da IA veio incompleta. Tente de novo (não contou no seu limite)." }, 502);
+    if (res.stop_reason === "refusal") return falhou(json({ erro: "A IA não montou este plano. Procure um nutricionista presencial." }, 422));
+    if (res.stop_reason === "max_tokens") return falhou(json({ erro: "A resposta da IA veio incompleta. Tente de novo (não contou no seu limite)." }, 502));
     let plano;
     try {
       plano = sanearPlano(JSON.parse(res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("")));
     } catch {
-      return json({ erro: "A IA respondeu num formato inesperado. Tente de novo (não contou no seu limite)." }, 502);
+      return falhou(json({ erro: "A IA respondeu num formato inesperado. Tente de novo (não contou no seu limite)." }, 502));
     }
-    if (!plano.refeicoes.length) return json({ erro: "A IA não montou as refeições. Tente de novo (não contou no seu limite)." }, 502);
-    const usou = await guarda.somarUsoDoMes(ajuste ? "nutri:ajuste" : "nutri:gerar", mes);
+    if (!plano.refeicoes.length) return falhou(json({ erro: "A IA não montou as refeições. Tente de novo (não contou no seu limite)." }, 502));
     return json({ plano, restantes: ajuste ? restantes(usouGerar, usou) : restantes(usou, usouAjuste) });
   } catch (e) {
-    return erroIA(e);
+    return falhou(erroIA(e));
   }
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicos/compras.dart';
+import '../servicos/nutricao_ia.dart';
 import '../state/diario.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
@@ -49,9 +50,16 @@ Future<bool> restaurarCompras(BuildContext context, Diario s, {String? produto})
 }
 
 /// Pede o código de acesso do servidor (o dono do app usa a IA sem assinatura, para testes).
-Future<bool> pedirCodigoAcesso(BuildContext context, Diario s) async {
+/// O código só é salvo depois de o servidor confirmar (senão qualquer texto liberaria o premium no celular).
+Future<bool> pedirCodigoAcesso(BuildContext context, Diario s, {Future<bool?> Function(String)? conferir}) async {
   final codigo = await showDialog<String>(context: context, builder: (_) => const _DialogoCodigo());
-  if (codigo == null || codigo.isEmpty) return false;
+  if (codigo == null || codigo.isEmpty || !context.mounted) return false;
+  final ok = await (conferir ?? NutricaoIA.conferirCodigo)(codigo);
+  if (!context.mounted) return false;
+  if (ok != true) {
+    _aviso(context, ok == false ? 'Código de acesso errado.' : 'Não consegui conferir o código agora. Confira a internet e tente de novo.');
+    return false;
+  }
   s.setCodigoCoach(codigo);
   return true;
 }

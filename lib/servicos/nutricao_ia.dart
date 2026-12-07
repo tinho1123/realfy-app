@@ -18,6 +18,22 @@ class NutricaoIA {
     return u.replace(path: '${u.path.replaceAll(RegExp(r'/+$'), '')}/nutricao');
   }
 
+  /// Confere o código de acesso no servidor sem gastar IA (pergunta só o saldo do mês).
+  /// true = código certo, false = errado, null = não deu para conferir (sem internet ou sem servidor).
+  static Future<bool?> conferirCodigo(String codigo, {http.Client? cliente}) async {
+    if (coachUrl.isEmpty) return null;
+    try {
+      final r = await (cliente ?? http.Client())
+          .post(_url, headers: {'content-type': 'application/json', 'authorization': 'Bearer $codigo'}, body: jsonEncode({'tipo': 'saldo'}))
+          .timeout(const Duration(seconds: 20));
+      if (r.statusCode == 200) return true;
+      if (r.statusCode == 401) return false;
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Map<String, int>? _restantes(Object? v) =>
       v is Map ? {'gerar': (v['gerar'] as num?)?.toInt() ?? 0, 'ajustar': (v['ajustar'] as num?)?.toInt() ?? 0} : null;
 

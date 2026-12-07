@@ -137,6 +137,39 @@ void main() {
     expect(perfilNutricao(_perfil), 'homem, 27 anos, 80 kg, 180 cm, treina 3x por semana, trabalha sentado');
   });
 
+  testWidgets('código de acesso só vale depois de o servidor confirmar', (t) async {
+    final s = Diario(_RepoMemoria());
+    await s.carregar();
+    late BuildContext ctx;
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (c) {
+              ctx = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+    );
+    Future<void> tentar(String codigo, bool? resposta) async {
+      final f = pedirCodigoAcesso(ctx, s, conferir: (_) async => resposta);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField), codigo);
+      await t.tap(find.text('Salvar'));
+      await t.pumpAndSettle();
+      await f;
+    }
+
+    await tentar('chute', false);
+    expect(s.premium, isFalse);
+    expect(s.liberado(produtoMonteSeuTreino), isFalse);
+    expect(find.text('Código de acesso errado.'), findsOneWidget);
+    await tentar('qualquer', null); // sem internet: não salva
+    expect(s.acessoDono, isFalse);
+  });
+
   testWidgets('tela do Premium em modo de teste: avulsa libera sem cobrar; premium pede código', (t) async {
     t.view.physicalSize = const Size(1080, 3600);
     t.view.devicePixelRatio = 2;
@@ -163,8 +196,9 @@ void main() {
     await t.enterText(find.byType(TextField), 'meu-codigo');
     await t.tap(find.text('Salvar'));
     await t.pumpAndSettle();
-    expect(s.premium, isTrue);
-    expect(s.credencial('coach'), 'Bearer meu-codigo');
+    // Nos testes não há servidor para conferir o código: não libera.
+    expect(s.premium, isFalse);
+    expect(find.textContaining('Não consegui conferir o código'), findsOneWidget);
   });
 
   testWidgets('Monte sua nutrição mostra o plano salvo e registra a refeição no dia', (t) async {

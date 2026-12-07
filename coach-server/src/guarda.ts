@@ -91,6 +91,20 @@ export class Guarda extends DurableObject {
     return this.usoDoMes(chave, mes);
   }
 
+  /**
+   * Reserva 1 uso do mês se ainda couber no limite (conferir e somar de uma vez, sem corrida
+   * entre dois celulares). Devolve quantos já foram usados contando este, ou null se não coube.
+   */
+  reservarUsoDoMes(chave: string, mes: string, limite: number): number | null {
+    if (this.usoDoMes(chave, mes) >= limite) return null;
+    return this.somarUsoDoMes(chave, mes);
+  }
+
+  /** Devolve a reserva quando a IA falhou (a pessoa não perde a vez). */
+  devolverUsoDoMes(chave: string, mes: string) {
+    this.ctx.storage.sql.exec(`UPDATE cont SET n = MAX(n - 1, 0) WHERE chave = ?`, `${chave}:${mes}`);
+  }
+
   /** Resultado guardado da conferência na Google Play, se ainda vale. */
   acessoGuardado(produto: string): { ok: boolean; motivo: string | null } | null {
     const r = this.ctx.storage.sql

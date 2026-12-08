@@ -161,7 +161,7 @@ async function autenticar(req: Request, env: Env, erroDeCodigo: () => Promise<un
     const conta = lerConta(env.GOOGLE_PLAY_CONTA);
     if (!conta) return json({ erro: "As assinaturas ainda não foram ativadas no servidor." }, 503);
     try {
-      const c = await conferirCompra(conta, env.PACOTE_ANDROID || "com.realfy.app", produto, token, produto === premium);
+      const c = await conferirCompra(conta, env.PACOTE_ANDROID || "com.realfyfit.app", produto, token, produto === premium);
       await guarda.guardarAcesso(produto, c.ok, c.validoAte, c.motivo);
       r = { ok: c.ok, motivo: c.motivo ?? null };
     } catch {

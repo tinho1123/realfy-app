@@ -28,7 +28,7 @@ NUTRI_GERAR_MES = "1"
 NUTRI_AJUSTE_MES = "3"
 
 # Google Play: id do app e dos produtos (os mesmos cadastrados na Play Console).
-PACOTE_ANDROID = "com.realfy.app"
+PACOTE_ANDROID = "com.realfyfit.app"
 PRODUTO_PREMIUM = "realfy_premium"
 PRODUTO_NUTRICAO = "monte_sua_nutricao"
 

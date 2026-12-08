@@ -36,8 +36,9 @@ android {
     }
 
     defaultConfig {
-        // ID do app na Play Store (não pode mudar depois de publicar).
-        applicationId = "com.realfy.app"
+        // ID do app na Play Store (não pode mudar depois de publicar). "com.realfy.app" já era de outro app.
+        // O namespace (pacote do código Kotlin) continua com.realfy.app; só o ID público mudou.
+        applicationId = "com.realfyfit.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

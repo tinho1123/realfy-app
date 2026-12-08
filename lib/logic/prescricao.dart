@@ -49,7 +49,7 @@ class Prescricao {
   });
 
   String get descansoTxt => descansoSeg >= 120 ? '${descansoSeg ~/ 60} min' : '$descansoSeg s';
-  int get diasMusc => semana.values.where((t) => t == 'A' || t == 'B' || t == 'C').length;
+  int get diasMusc => semana.values.where((t) => const ['A', 'B', 'C', 'CA', 'CB', 'CC'].contains(t)).length;
   int get diasCardio => semana.values.where((t) => t == 'cardio').length;
 
   String get imcTxt {
@@ -62,16 +62,17 @@ class Prescricao {
 }
 
 /// Semana de treino. Musculação no máximo 3 dias (A, B, C) para começar;
-/// os dias a mais viram cardio. Domingo é descanso.
-Map<int, String> semanaPara(int dias) {
+/// os dias a mais viram cardio. Domingo é descanso. Em casa, os treinos são os sem equipamento.
+Map<int, String> semanaPara(int dias, {bool casa = false}) {
   final s = {for (var i = 0; i < 7; i++) i: 'descanso'};
+  final pre = casa ? 'C' : '';
   if (dias <= 2) {
-    s[1] = 'A';
-    s[4] = 'B';
+    s[1] = '${pre}A';
+    s[4] = '${pre}B';
   } else {
-    s[1] = 'A';
-    s[3] = 'B';
-    s[5] = 'C';
+    s[1] = '${pre}A';
+    s[3] = '${pre}B';
+    s[5] = '${pre}C';
   }
   for (final dia in [6, 2, 4].take((dias - 3).clamp(0, 3))) {
     s[dia] = 'cardio';
@@ -120,7 +121,7 @@ Prescricao prescrever(Perfil p) {
     descansoSeg: descanso,
     cardioMin: cMin,
     cardioMax: cMax,
-    semana: semanaPara(p.dias),
+    semana: semanaPara(p.dias, casa: p.emCasa),
     kcal: kcal,
     tmb: tmb,
     protMin: (p.pesoKg * protKg.$1 / 5).round() * 5,

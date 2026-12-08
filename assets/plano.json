@@ -11,7 +11,9 @@
   "leg": "+10 kg (5 kg de cada lado)",
   "barra": "+2,5 a 5 kg no total",
   "polia": "+1 placa na polia (2,5 a 5 kg)",
-  "smith": "+2,5 a 5 kg no total"
+  "smith": "+2,5 a 5 kg no total",
+  "mochila": "mais 1 ou 2 livros (ou uma garrafa de água) na mochila",
+  "garrafa": "garrafas maiores, ou desça mais devagar (3 segundos)"
  },
  "semana_padrao": {
   "0": "descanso",
@@ -27,7 +29,10 @@
   "B": "Treino B",
   "C": "Treino C",
   "cardio": "Cardio leve + alongamento",
-  "descanso": "Descanso"
+  "descanso": "Descanso",
+  "CA": "Treino em casa A",
+  "CB": "Treino em casa B",
+  "CC": "Treino em casa C"
  },
  "treinos": {
   "A": {
@@ -1261,6 +1266,626 @@
       ],
       "s": []
      }
+    }
+   ]
+  },
+  "CA": {
+   "nome": "Casa A",
+   "sub": "Corpo superior · sem equipamento",
+   "ex": [
+    {
+     "k": "flexao",
+     "s": "2-3",
+     "r": [
+      6,
+      15
+     ],
+     "d": "90 s",
+     "poses": [
+      "pushA",
+      "pushB"
+     ],
+     "casa": true,
+     "tec": "Mãos no chão um pouco mais abertas que os ombros, corpo reto da cabeça ao calcanhar, abdômen firme. Desça até o peito quase encostar no chão, cotovelos a uns 45° do tronco, e empurre o chão para subir.",
+     "v": [
+      {
+       "id": "flexao",
+       "yt": "kR34y693iuw|s",
+       "nome": "Flexão de braço",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null
+      },
+      {
+       "id": "flexao-joelhos",
+       "yt": "ZeGb9skFLsc|s",
+       "nome": "Flexão com joelhos no chão",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null,
+       "tec": "Joelhos no chão e corpo reto dos joelhos à cabeça (não empine o quadril). Desça o peito até perto do chão e empurre para subir. Quando fizer 15 fácil, passe para a flexão normal."
+      },
+      {
+       "id": "flexao-parede",
+       "yt": "whyp41YIN8A|s",
+       "nome": "Flexão na parede",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null,
+       "tec": "Em pé, de frente para a parede, mãos nela na altura do peito. Afaste os pés um passo para trás, corpo reto. Dobre os cotovelos até o rosto chegar perto da parede e empurre de volta. É a versão mais fácil: comece por ela se a flexão com joelhos ainda não sai."
+      }
+     ],
+     "m": {
+      "p": [
+       "peito"
+      ],
+      "s": [
+       "ombro_frente",
+       "triceps",
+       "abdomen"
+      ]
+     }
+    },
+    {
+     "k": "remadaMochila",
+     "s": "2-3",
+     "r": [
+      10,
+      15
+     ],
+     "d": "90 s",
+     "poses": [
+      "bagRowA",
+      "bagRowB"
+     ],
+     "casa": true,
+     "tec": "Encha uma mochila com livros ou garrafas de água e feche bem. Pés na largura do quadril, joelhos levemente dobrados, incline o tronco à frente com as costas retas. Segure a mochila pelas alças com as duas mãos, braços esticados. Puxe a mochila até a barriga levando os cotovelos para trás e junte as escápulas. Desça devagar.",
+     "v": [
+      {
+       "id": "remada-mochila",
+       "yt": "BkUvmsG7Pzc",
+       "nome": "Remada curvada com mochila",
+       "ref": null,
+       "refTxt": "mochila com alguns livros",
+       "inc": "mochila"
+      }
+     ],
+     "m": {
+      "p": [
+       "dorsal",
+       "romboides"
+      ],
+      "s": [
+       "biceps",
+       "ombro_tras",
+       "trapezio"
+      ]
+     }
+    },
+    {
+     "k": "ombroCasa",
+     "s": "2-3",
+     "r": [
+      6,
+      12
+     ],
+     "d": "90 s",
+     "poses": [
+      "pikeA",
+      "pikeB"
+     ],
+     "casa": true,
+     "tec": "Mãos no chão na largura dos ombros e quadril bem alto, formando um V de cabeça para baixo. Dobre os cotovelos e leve o topo da cabeça em direção ao chão, entre as mãos. Empurre de volta até esticar os braços.",
+     "v": [
+      {
+       "id": "flexao-pike",
+       "yt": "T-aDYQPsDRU|s",
+       "nome": "Flexão pike (em V)",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null
+      },
+      {
+       "id": "desenv-mochila",
+       "yt": "AWU1lodLXcE",
+       "nome": "Desenvolvimento com mochila em pé",
+       "ref": null,
+       "refTxt": "mochila com alguns livros",
+       "inc": "mochila",
+       "tec": "Em pé, abdômen firme. Segure a mochila pelas laterais na altura dos ombros. Empurre para cima até esticar os braços, sem arquear a lombar. Desça devagar até a altura dos ombros.",
+       "poses": [
+        "bagPressA",
+        "bagPressB"
+       ]
+      }
+     ],
+     "m": {
+      "p": [
+       "ombro_frente",
+       "ombro_lado"
+      ],
+      "s": [
+       "triceps",
+       "trapezio"
+      ]
+     }
+    },
+    {
+     "k": "superman",
+     "s": "2-3",
+     "r": [
+      10,
+      15
+     ],
+     "d": "60 s",
+     "poses": [
+      "supA",
+      "supB"
+     ],
+     "casa": true,
+     "tec": "Deite de barriga para baixo com os braços esticados à frente. Contraia o glúteo e tire do chão, ao mesmo tempo, braços, peito e pernas. Segure 2 segundos lá em cima e desça devagar. Olhar para o chão, sem jogar a cabeça para trás.",
+     "v": [
+      {
+       "id": "superman",
+       "yt": "HMD48y372TY|s",
+       "nome": "Superman",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null
+      },
+      {
+       "id": "anjo-invertido",
+       "yt": "0qLP2RNKX4A",
+       "nome": "Anjo invertido (Y-T-W deitado)",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null,
+       "tec": "Deite de barriga para baixo, testa apoiada numa toalha dobrada. Tire os braços do chão e faça um Y, depois um T (braços abertos) e depois um W (cotovelos dobrados junto ao corpo), sempre apertando as escápulas. Cada sequência Y-T-W conta 1 repetição.",
+       "m": {
+        "p": [
+         "ombro_tras",
+         "romboides"
+        ],
+        "s": [
+         "trapezio",
+         "lombar"
+        ]
+       }
+      }
+     ],
+     "m": {
+      "p": [
+       "lombar"
+      ],
+      "s": [
+       "gluteos",
+       "romboides",
+       "ombro_tras"
+      ]
+     }
+    },
+    {
+     "k": "lateralCasa",
+     "s": "2-3",
+     "r": [
+      12,
+      20
+     ],
+     "d": "60 s",
+     "poses": [
+      "latA",
+      "latB"
+     ],
+     "casa": true,
+     "tec": "Em pé, uma garrafa de água cheia em cada mão (1,5 ou 2 litros), cotovelos levemente dobrados. Abra os braços para os lados até a altura dos ombros e desça devagar. Não balance o tronco.",
+     "v": [
+      {
+       "id": "lateral-garrafa",
+       "yt": "AybrBaAUYsA|s",
+       "nome": "Elevação lateral com garrafas de água",
+       "ref": null,
+       "refTxt": "garrafas de 1,5 a 2 litros",
+       "inc": "garrafa"
+      }
+     ],
+     "m": {
+      "p": [
+       "ombro_lado"
+      ],
+      "s": [
+       "trapezio"
+      ]
+     }
+    },
+    {
+     "k": "roscaCasa",
+     "s": "2",
+     "r": [
+      10,
+      15
+     ],
+     "d": "60 s",
+     "poses": [
+      "curlA",
+      "curlB"
+     ],
+     "casa": true,
+     "tec": "Em pé, cotovelos colados ao corpo. Suba o peso dobrando só os cotovelos e desça devagar, sem balançar o tronco.",
+     "v": [
+      {
+       "id": "rosca-mochila",
+       "yt": "dPD9vTOI3Ek",
+       "nome": "Rosca com mochila",
+       "ref": null,
+       "refTxt": "mochila com alguns livros",
+       "inc": "mochila",
+       "tec": "Segure a mochila cheia por baixo, com as duas mãos e palmas para cima. Cotovelos colados ao corpo, suba até o peito dobrando só os cotovelos e desça devagar."
+      },
+      {
+       "id": "rosca-garrafa",
+       "yt": "Z19AuUHPC2k|s",
+       "nome": "Rosca com garrafas de água",
+       "ref": null,
+       "refTxt": "garrafas de 1,5 a 2 litros",
+       "inc": "garrafa"
+      }
+     ],
+     "m": {
+      "p": [
+       "biceps"
+      ],
+      "s": [
+       "antebraco"
+      ]
+     }
+    },
+    {
+     "k": "tricepsCasa",
+     "s": "2",
+     "r": [
+      8,
+      15
+     ],
+     "d": "60 s",
+     "poses": [
+      "pushA",
+      "pushB"
+     ],
+     "casa": true,
+     "tec": "Flexão com as mãos mais juntas, logo abaixo do peito, e cotovelos raspando no corpo ao descer. Se ficar difícil, apoie os joelhos no chão.",
+     "v": [
+      {
+       "id": "flexao-fechada",
+       "yt": "l8pTbWr_PUc",
+       "nome": "Flexão fechada (tríceps)",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null
+      },
+      {
+       "id": "frances-mochila",
+       "yt": "oSKsfmz0Krk|s",
+       "nome": "Tríceps francês com mochila",
+       "ref": null,
+       "refTxt": "mochila com alguns livros",
+       "inc": "mochila",
+       "tec": "Sentado ou em pé, segure a mochila com as duas mãos atrás da cabeça, cotovelos apontando para cima. Estique os braços para cima e desça devagar, sem abrir os cotovelos.",
+       "poses": [
+        "frA",
+        "frB"
+       ]
+      }
+     ],
+     "m": {
+      "p": [
+       "triceps"
+      ],
+      "s": [
+       "peito",
+       "ombro_frente"
+      ]
+     }
+    }
+   ]
+  },
+  "CB": {
+   "nome": "Casa B",
+   "sub": "Pernas e core · sem equipamento",
+   "ex": [
+    {
+     "k": "agachamento",
+     "s": "2-3",
+     "r": [
+      12,
+      20
+     ],
+     "d": "90 s",
+     "poses": [
+      "squatA",
+      "squatB"
+     ],
+     "casa": true,
+     "tec": "Pés na largura dos ombros, pontas um pouco para fora, braços à frente. Sente para trás como se fosse numa cadeira, joelhos na direção dos pés e peito aberto. Desça até a coxa ficar paralela ao chão (ou até onde der sem tirar o calcanhar) e suba empurrando o chão.",
+     "v": [
+      {
+       "id": "agachamento-livre",
+       "yt": "VQGPZlJgz98|s",
+       "nome": "Agachamento livre",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null
+      },
+      {
+       "id": "agachamento-mochila",
+       "yt": "F_2TGr_yuq8|s",
+       "nome": "Agachamento com mochila abraçada",
+       "ref": null,
+       "refTxt": "mochila com alguns livros",
+       "inc": "mochila",
+       "tec": "Abrace a mochila cheia junto ao peito. Pés na largura dos ombros, sente para trás com o peito aberto até a coxa ficar paralela ao chão e suba empurrando o chão."
+      }
+     ],
+     "m": {
+      "p": [
+       "quadriceps",
+       "gluteos"
+      ],
+      "s": [
+       "adutores",
+       "posteriores"
+      ]
+     }
+    },
+    {
+     "k": "afundo",
+     "s": "2-3",
+     "r": [
+      8,
+      12
+     ],
+     "d": "90 s",
+     "poses": [
+      "lungeA",
+      "lungeB"
+     ],
+     "casa": true,
+     "tec": "Em pé, dê um passo grande para trás e desça até o joelho de trás quase encostar no chão. O joelho da frente fica na direção do pé. Volte empurrando com a perna da frente. Faça todas as repetições de uma perna e depois da outra (a série conta por perna).",
+     "v": [
+      {
+       "id": "afundo-reverso",
+       "yt": "Nmq5Ms3FKqs|s",
+       "nome": "Afundo para trás",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null
+      },
+      {
+       "id": "afundo-bulgaro",
+       "yt": "E9OJFhAf6sE|s",
+       "nome": "Agachamento búlgaro (pé de trás no sofá)",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null,
+       "tec": "De costas para o sofá ou a cama, apoie o peito do pé de trás nele. A perna da frente fica um passo grande à frente. Desça até a coxa da frente ficar quase paralela ao chão e suba. É a versão mais difícil: use quando o afundo ficar fácil.",
+       "r": [
+        6,
+        12
+       ]
+      },
+      {
+       "id": "afundo-mochila",
+       "yt": "Nmq5Ms3FKqs|s",
+       "nome": "Afundo para trás com mochila",
+       "ref": null,
+       "refTxt": "mochila com alguns livros",
+       "inc": "mochila",
+       "tec": "Igual ao afundo para trás, com a mochila cheia nas costas. Passo grande para trás, joelho de trás quase no chão, volte empurrando com a perna da frente."
+      }
+     ],
+     "m": {
+      "p": [
+       "quadriceps",
+       "gluteos"
+      ],
+      "s": [
+       "posteriores",
+       "adutores"
+      ]
+     }
+    },
+    {
+     "k": "posteriorCasa",
+     "s": "2-3",
+     "r": [
+      10,
+      15
+     ],
+     "d": "90 s",
+     "poses": [
+      "rdlA",
+      "rdlB"
+     ],
+     "casa": true,
+     "tec": "Em pé numa perna só, joelho levemente dobrado. Incline o tronco à frente com as costas retas enquanto a outra perna vai para trás, até sentir alongar a parte de trás da coxa. Volte apertando o glúteo. Faça todas de um lado e depois do outro.",
+     "v": [
+      {
+       "id": "stiff-uma-perna",
+       "yt": "OrtaCucS5Zs|s",
+       "nome": "Stiff em uma perna",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null
+      },
+      {
+       "id": "stiff-mochila",
+       "yt": "QwpLNPBVNyQ|s",
+       "nome": "Stiff com mochila",
+       "ref": null,
+       "refTxt": "mochila com alguns livros",
+       "inc": "mochila",
+       "tec": "Em pé, segure a mochila cheia na frente das coxas. Joelhos levemente dobrados, leve o quadril para trás e desça a mochila rente às pernas com as costas retas, até sentir alongar a parte de trás da coxa. Volte apertando o glúteo."
+      }
+     ],
+     "m": {
+      "p": [
+       "posteriores",
+       "gluteos"
+      ],
+      "s": [
+       "lombar"
+      ]
+     }
+    },
+    {
+     "k": "panturrilhaCasa",
+     "s": "3",
+     "r": [
+      15,
+      25
+     ],
+     "d": "60 s",
+     "poses": [
+      "calfA",
+      "calfB"
+     ],
+     "casa": true,
+     "tec": "De pé, perto de uma parede para se equilibrar com a ponta dos dedos. Suba na ponta dos pés o mais alto que conseguir, segure 1 segundo e desça devagar. Se der, faça na borda de um degrau para descer o calcanhar mais.",
+     "v": [
+      {
+       "id": "panturrilha-casa",
+       "yt": "zz2Z1_HCANc|s",
+       "nome": "Panturrilha em pé",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null
+      },
+      {
+       "id": "panturrilha-uma-perna",
+       "yt": "kmFF2qWHypQ|s",
+       "nome": "Panturrilha em pé, uma perna",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null,
+       "tec": "Igual à panturrilha em pé, apoiado numa perna só (a outra dobrada atrás). Faça todas de um lado e depois do outro.",
+       "r": [
+        10,
+        20
+       ]
+      }
+     ],
+     "m": {
+      "p": [
+       "panturrilha"
+      ],
+      "s": []
+     }
+    },
+    {
+     "ref": "prancha"
+    },
+    {
+     "k": "abdomenCasa",
+     "s": "2-3",
+     "r": [
+      12,
+      20
+     ],
+     "d": "60 s",
+     "poses": [
+      "crunchA",
+      "crunchB"
+     ],
+     "casa": true,
+     "tec": "Deite de barriga para cima, joelhos dobrados e pés no chão, mãos atrás da cabeça sem puxar o pescoço. Tire só os ombros do chão contraindo o abdômen e desça devagar.",
+     "v": [
+      {
+       "id": "abdominal-curto",
+       "yt": "LzuMxOk0RI4|s",
+       "nome": "Abdominal curto",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null
+      },
+      {
+       "id": "dead-bug",
+       "yt": "agAFNtNfsSY|s",
+       "nome": "Dead bug (inseto morto)",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null,
+       "tec": "Deite de barriga para cima, braços esticados para o teto e joelhos dobrados no ar. Cole a lombar no chão. Estique devagar um braço para trás e a perna do lado oposto, sem tirar a lombar do chão. Volte e troque o lado. Cada lado conta 1.",
+       "poses": [
+        "bugA",
+        "bugB"
+       ],
+       "r": [
+        8,
+        12
+       ]
+      },
+      {
+       "id": "perdigueiro",
+       "yt": "NCzuFS1YQe8|s",
+       "nome": "Perdigueiro (bird dog)",
+       "ref": 0,
+       "refTxt": "peso do corpo",
+       "inc": null,
+       "tec": "De quatro apoios, mãos embaixo dos ombros e joelhos embaixo do quadril. Estique um braço à frente e a perna do lado oposto para trás, até ficarem na linha do corpo. Segure 2 segundos, volte e troque. Cada lado conta 1.",
+       "m": {
+        "p": [
+         "lombar",
+         "abdomen"
+        ],
+        "s": [
+         "gluteos",
+         "ombro_frente"
+        ]
+       },
+       "poses": [
+        "birdA",
+        "birdB"
+       ],
+       "r": [
+        8,
+        12
+       ]
+      }
+     ],
+     "m": {
+      "p": [
+       "abdomen"
+      ],
+      "s": [
+       "obliquos"
+      ]
+     }
+    }
+   ]
+  },
+  "CC": {
+   "nome": "Casa C",
+   "sub": "Corpo inteiro · sem equipamento",
+   "ex": [
+    {
+     "ref": "flexao"
+    },
+    {
+     "ref": "agachamento"
+    },
+    {
+     "ref": "remadaMochila"
+    },
+    {
+     "ref": "afundo"
+    },
+    {
+     "ref": "ombroCasa"
+    },
+    {
+     "ref": "superman"
+    },
+    {
+     "ref": "abdomenCasa"
     }
    ]
   }

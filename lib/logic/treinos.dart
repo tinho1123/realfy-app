@@ -7,11 +7,26 @@ import '../models/treino_personalizado.dart';
 Map<String, TreinoPersonalizado> treinosPersonalizados = {};
 Map<int, String>? semanaPersonalizada;
 
-/// Treinos de musculação: A, B, C do plano e os montados pela pessoa (`p:<id>`).
-bool isMusc(String t) => t == 'A' || t == 'B' || t == 'C' || t.startsWith('p:');
+/// Treinos em casa do plano (sem equipamento), equivalentes ao A, B e C da academia.
+const tiposCasa = ['CA', 'CB', 'CC'];
+
+/// Treinos de musculação: A, B, C do plano, os de casa (CA, CB, CC) e os montados pela pessoa (`p:<id>`).
+bool isMusc(String t) => t == 'A' || t == 'B' || t == 'C' || tiposCasa.contains(t) || t.startsWith('p:');
 bool isPersonalizado(String t) => t.startsWith('p:');
 
 TreinoPersonalizado? personalizadoDe(String t) => isPersonalizado(t) ? treinosPersonalizados[t.substring(2)] : null;
+
+/// Treino feito em casa: os do plano (CA, CB, CC) ou um montado pela pessoa marcado como "em casa".
+bool isCasa(String t) => tiposCasa.contains(t) || personalizadoDe(t)?.local == 'casa';
+
+/// Treino em casa que substitui o da academia num dia em que não dá para ir:
+/// A → casa A (superior), B → casa B (pernas), o resto → casa C (corpo inteiro).
+String equivalenteCasa(String t) => switch (t) {
+  'A' => 'CA',
+  'B' => 'CB',
+  _ when tiposCasa.contains(t) => t,
+  _ => 'CC',
+};
 
 /// Localiza uma variante do catálogo e o exercício do plano a que ela pertence.
 (Exercicio, Variante)? acharVariante(String id) {
@@ -70,6 +85,7 @@ String siglaTipo(String t) {
     return n.isEmpty ? '★' : n[0].toUpperCase();
   }
   return switch (t) {
+    'CA' || 'CB' || 'CC' => t.substring(1),
     'cardio' => '♥',
     'descanso' => '–',
     _ => t,

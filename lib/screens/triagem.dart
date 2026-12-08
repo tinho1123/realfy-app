@@ -31,6 +31,7 @@ class _TriagemState extends State<Triagem> {
   late final _altura = TextEditingController(text: _antes?.alturaCm.toString() ?? '');
   late String? _exp = _antes?.experiencia;
   late int _dias = _antes?.dias ?? 3;
+  late String _local = _antes?.local ?? 'academia';
   late String _atividade = _antes?.atividade ?? 'sentado';
   late final Map<int, bool?> _saude = _antes == null
       ? {}
@@ -62,6 +63,7 @@ class _TriagemState extends State<Triagem> {
     alturaCm: _alturaV!,
     experiencia: _exp!,
     dias: _dias,
+    local: _local,
     atividade: _atividade,
     saudeSim: [
       for (var i = 0; i < _nPerguntas; i++)
@@ -174,33 +176,32 @@ class _TriagemState extends State<Triagem> {
         ),
       );
 
-  Widget _objetivoPg(Cores c) =>
-      _pagina(c, 'Qual é o seu objetivo?', 'O treino, as repetições, o cardio e a alimentação mudam conforme o que você quer.', [
-        _opcao(
-          c,
-          icone: Icons.fitness_center_rounded,
-          titulo: 'Ganhar massa muscular',
-          texto: 'Mais músculo e força. Séries de 8 a 12 repetições e um pouco mais de comida.',
-          sel: _objetivo == 'massa',
-          onTap: () => _objetivo = 'massa',
-        ),
-        _opcao(
-          c,
-          icone: Icons.local_fire_department_rounded,
-          titulo: 'Perder gordura',
-          texto: 'Emagrecer mantendo os músculos. Mais repetições, mais cardio e déficit calórico.',
-          sel: _objetivo == 'emagrecer',
-          onTap: () => _objetivo = 'emagrecer',
-        ),
-        _opcao(
-          c,
-          icone: Icons.favorite_rounded,
-          titulo: 'Saúde e disposição',
-          texto: 'Mais energia, coração forte e menos dores. Treino moderado e constante.',
-          sel: _objetivo == 'saude',
-          onTap: () => _objetivo = 'saude',
-        ),
-      ]);
+  Widget _objetivoPg(Cores c) => _pagina(c, 'Qual é o seu objetivo?', 'O treino, as repetições, o cardio e a alimentação mudam conforme o que você quer.', [
+    _opcao(
+      c,
+      icone: Icons.fitness_center_rounded,
+      titulo: 'Ganhar massa muscular',
+      texto: 'Mais músculo e força. Séries de 8 a 12 repetições e um pouco mais de comida.',
+      sel: _objetivo == 'massa',
+      onTap: () => _objetivo = 'massa',
+    ),
+    _opcao(
+      c,
+      icone: Icons.local_fire_department_rounded,
+      titulo: 'Perder gordura',
+      texto: 'Emagrecer mantendo os músculos. Mais repetições, mais cardio e déficit calórico.',
+      sel: _objetivo == 'emagrecer',
+      onTap: () => _objetivo = 'emagrecer',
+    ),
+    _opcao(
+      c,
+      icone: Icons.favorite_rounded,
+      titulo: 'Saúde e disposição',
+      texto: 'Mais energia, coração forte e menos dores. Treino moderado e constante.',
+      sel: _objetivo == 'saude',
+      onTap: () => _objetivo = 'saude',
+    ),
+  ]);
 
   Widget _campo(TextEditingController t, String rotulo, String sufixo, {bool decimal = false}) => TextField(
     controller: t,
@@ -245,6 +246,15 @@ class _TriagemState extends State<Triagem> {
       onTap: () => _exp = 'intermediario',
     ),
     const SizedBox(height: 6),
+    const Secao('Onde você vai treinar?'),
+    Segmentos(opcoes: const [('academia', 'Academia'), ('casa', 'Em casa')], valor: _local, onChanged: (v) => setState(() => _local = v)),
+    Pequeno(
+      _local == 'casa'
+          ? 'Em casa, sem equipamento: peso do corpo, uma mochila com livros e garrafas de água. Nada de barra ou apoio improvisado.'
+          : 'Treinos com aparelhos, halteres e barras. Nos dias em que não der para ir, dá para trocar por um treino em casa.',
+      muted: true,
+    ),
+    const SizedBox(height: 6),
     const Secao('Quantos dias por semana você pode treinar?'),
     Wrap(
       spacing: 8,
@@ -252,7 +262,7 @@ class _TriagemState extends State<Triagem> {
     ),
     Pequeno(_resumoDias(_dias), muted: true),
     const SizedBox(height: 6),
-    const Secao('Fora da academia, seu dia é…'),
+    const Secao('Fora do treino, seu dia é…'),
     Segmentos(
       opcoes: const [('sentado', 'Sentado'), ('em_pe', 'Em pé'), ('ativo', 'Ativo')],
       valor: _atividade,
@@ -261,7 +271,7 @@ class _TriagemState extends State<Triagem> {
   ]);
 
   String _resumoDias(int d) {
-    final s = semanaPara(d), m = s.values.where(isMusc).length, cd = s.values.where((t) => t == 'cardio').length;
+    final s = semanaPara(d, casa: _local == 'casa'), m = s.values.where(isMusc).length, cd = s.values.where((t) => t == 'cardio').length;
     return '$m dias de musculação${cd > 0 ? ' e $cd de cardio' : ''}. Para começar, musculação fica em até 3 dias: assim o corpo recupera entre os treinos.';
   }
 
@@ -280,7 +290,7 @@ class _TriagemState extends State<Triagem> {
   Widget _resultadoPg(Cores c) {
     final p = _perfil, r = prescrever(p);
     const dn = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-    return _pagina(c, 'Seu plano está pronto', '${nomesObjetivo[p.objetivo]} · ${p.dias} dias por semana', [
+    return _pagina(c, 'Seu plano está pronto', '${nomesObjetivo[p.objetivo]} · ${p.dias} dias por semana${p.emCasa ? ' · em casa' : ''}', [
       if (r.liberacao)
         const Nota(
           'Você respondeu "sim" em alguma pergunta de saúde. Antes de treinar, passe por um médico e leve este plano. Até lá, o app deixa o treino no nível mais leve: poucas séries e longe da falha.',
@@ -308,8 +318,10 @@ class _TriagemState extends State<Triagem> {
           ]),
           if (r.iniciante)
             Pequeno('Nas 2 primeiras semanas, ${r.series - 1 < 2 ? 2 : r.series - 1} séries por exercício para o corpo se adaptar.', muted: true),
-          const Pequeno(
-            'O peso de cada exercício é calculado no primeiro treino: você faz uma série de teste e o app acha a carga certa para você. Depois ele sobe a carga quando você bater o topo da faixa.',
+          Pequeno(
+            p.emCasa
+                ? 'Treinos em casa sem equipamento (Casa A, B e C). Cada exercício tem a sua faixa de repetições; quando você bater o topo, o app sugere a versão mais difícil ou mais peso na mochila.'
+                : 'O peso de cada exercício é calculado no primeiro treino: você faz uma série de teste e o app acha a carga certa para você. Depois ele sobe a carga quando você bater o topo da faixa.',
             muted: true,
           ),
         ],
@@ -320,7 +332,7 @@ class _TriagemState extends State<Triagem> {
           Text(
             r.diasCardio > 0
                 ? '${r.diasCardio}× por semana, ${r.cardioMin} a ${r.cardioMax} min, num ritmo em que dá para conversar.'
-                : 'Nos dias de musculação, ${p.objetivo == 'emagrecer' ? '15 a 20' : '10'} min de esteira ou bike no fim do treino.',
+                : 'Nos dias de musculação, ${p.objetivo == 'emagrecer' ? '15 a 20' : '10'} min de ${p.emCasa ? 'caminhada rápida' : 'esteira ou bike'} no fim do treino.',
           ),
         ],
       ),
@@ -350,7 +362,7 @@ class _TriagemState extends State<Triagem> {
       decoration: BoxDecoration(color: musc ? c.accent : (cardio ? c.accentSoft : c.surface2), shape: BoxShape.circle),
       child: musc
           ? Text(
-              t,
+              siglaTipo(t),
               style: TextStyle(fontWeight: FontWeight.w800, color: c.accentInk),
             )
           : Icon(cardio ? Icons.favorite_rounded : Icons.bedtime_outlined, size: 16, color: cardio ? c.accentDeep : c.muted),

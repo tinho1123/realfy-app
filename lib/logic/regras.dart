@@ -25,9 +25,15 @@ int nSeries(String s, String k) {
 List<int> faixa(Exercicio ex, Variante v) {
   final p = rx;
   if (ex.fixo) return ex.r;
-  if (v.tempo || p == null) return v.r ?? ex.r;
+  if (v.tempo || ex.casa || p == null) return v.r ?? ex.r;
   return [p.repMin, p.repMax];
 }
+
+/// Exercício com carga de academia (halter, máquina, barra...): tem teste de carga e campo de kg.
+bool temCargaAcademia(Variante v) => !v.tempo && v.inc != null && v.inc != 'mochila' && v.inc != 'garrafa';
+
+/// Exercício só com o peso do corpo (sem campo de kg).
+bool soPesoDoCorpo(Variante v) => v.tempo || v.inc == null;
 
 /// Descanso entre séries.
 String descansoDe(Exercicio ex) {
@@ -110,6 +116,8 @@ String equipamento(Variante v) => switch (v.inc) {
   'smith' => 'Smith',
   'barra' => 'Barra',
   'halter' => 'Halteres',
+  'mochila' => 'Mochila',
+  'garrafa' => 'Garrafas de água',
   _ => 'Peso do corpo',
 };
 
@@ -117,26 +125,41 @@ String sugestao(Exercicio ex, Variante v, UltimaVez? uv, String k) {
   final r = faixa(ex, v);
   if (uv == null) {
     if (v.tempo) return '';
+    if (v.inc == null) return 'Primeira vez: faça cada série com boa forma, pare quando sentir que faltam só 2 ou 3 repetições e anote quantas fez.';
+    if (v.inc == 'mochila') {
+      return 'Primeira vez: coloque alguns livros ou garrafas de água na mochila. Anotar o peso é opcional: suba na balança com e sem a mochila e veja a diferença.';
+    }
+    if (v.inc == 'garrafa') return 'Primeira vez: comece com garrafas de 1,5 litro cheias (cerca de 1,5 kg cada). Anotar o peso é opcional.';
     if (rx != null || v.ref == null) return 'Primeira vez neste exercício: faça o teste de carga abaixo e o app calcula o seu peso.';
     return (v.ref != null && v.ref! > 0) ? 'Carga de referência: ${v.refTxt}.' : 'Ponto de partida: ${v.refTxt}. Faça uma série de teste e ajuste.';
   }
   final sets = uv.sets.whereType<Serie>().where((s) => s.reps != null).toList();
-  if (sets.isEmpty) return 'Última carga: ${fmtKg(uv.sets.whereType<Serie>().firstOrNull?.kg)} kg. Repita e anote as repetições.';
+  if (sets.isEmpty) {
+    return soPesoDoCorpo(v)
+        ? 'Repita e anote as repetições.'
+        : 'Última carga: ${fmtKg(uv.sets.whereType<Serie>().firstOrNull?.kg)} kg. Repita e anote as repetições.';
+  }
   final topo = sets.every((s) => s.reps! >= r[1]), abaixo = sets.any((s) => s.reps! < r[0]);
   if (v.tempo) return topo ? 'Segurou o tempo máximo em todas. Pode somar 5 a 10 s.' : 'Mantenha o tempo e capriche na forma.';
   if (topo && semanaCiclo(k) == 7) return 'Bateu ${r[1]} em todas, mas esta é a semana de manter as cargas da semana 6. Repita a carga.';
   if (topo && semanaCiclo(k) >= 8) return 'Bateu ${r[1]} em todas. Semana de avaliação: não suba a carga agora.';
   if (topo && v.inc != null) return 'Bateu ${r[1]} em todas da última vez. Pode subir: ${plano.incrementos[v.inc]}.';
+  if (topo) {
+    return 'Bateu ${r[1]} em todas da última vez. Deixe mais difícil: desça em 3 segundos ou passe para uma versão mais difícil em "Fazer de outro jeito".';
+  }
+  if (abaixo && soPesoDoCorpo(v)) {
+    return 'Na última vez ficou abaixo de ${r[0]} em alguma série. Repita até completar a faixa (se não sair, use uma versão mais fácil).';
+  }
   if (abaixo) return 'Na última vez ficou abaixo de ${r[0]} em alguma série. Mantenha a carga (ou desça um pouco) até completar a faixa.';
-  return 'Mantenha a carga e tente 1 repetição a mais por série.';
+  return soPesoDoCorpo(v) ? 'Tente 1 repetição a mais por série.' : 'Mantenha a carga e tente 1 repetição a mais por série.';
 }
 
 /// Nome do exercício (variante) pelo id. Se não achar, devolve o próprio id.
-String nomeVariante(String id) =>
-    plano.variantesComCarga.firstWhere((x) => x.$2.id == id, orElse: () => ('', Variante.fromJson({'id': id, 'nome': id, 'refTxt': ''}))).$2.nome;
+String nomeVariante(String id) => acharVariante(id)?.$2.nome ?? id;
 
+/// Séries em texto: "40 × 10" com carga, "10 rep" no peso do corpo, "30 s" nos de tempo.
 String fmtSets(List<Serie?> sets, {bool tempo = false}) =>
-    sets.whereType<Serie>().map((s) => tempo ? '${s.reps ?? '?'} s' : '${fmtKg(s.kg)} × ${s.reps ?? '?'}').join(', ');
+    sets.whereType<Serie>().map((s) => tempo ? '${s.reps ?? '?'} s' : (s.kg == null ? '${s.reps ?? '?'} rep' : '${fmtKg(s.kg)} × ${s.reps ?? '?'}')).join(', ');
 
 String resumoTreino(Map<String, Dia> dias, String k) {
   final d = dias[k] ?? Dia(k), tipo = tipoDo(dias, k), partes = <String>[];
@@ -191,12 +214,18 @@ String contexto(Map<String, Dia> dias, String k) {
     );
   }
   l.add('Últimos 7 dias: ${ult.join(' | ')}');
+  l.add(
+    'Como o app funciona: se não der para ir à academia, a pessoa troca o treino do dia por um treino em casa tocando em "Treinar em casa hoje" no cartão do treino '
+    '(abas Hoje ou Treino), com vídeos, séries e descanso cronometrado. Treinos em casa: Casa A (superior), Casa B (pernas e core), Casa C (corpo inteiro), '
+    'sem equipamento (peso do corpo, mochila com livros, garrafas de água). Puxadas em casa são só remada com mochila e superman: '
+    'nunca sugira mesa, barra, porta ou apoio improvisado para puxar.',
+  );
   return l.join('\n');
 }
 
 String perfilTexto(Perfil p) {
   final r = prescrever(p);
   return 'Perfil: ${p.sexo == 'f' ? 'mulher' : 'homem'}, ${p.idade} anos, ${fmtKg(p.pesoKg)} kg, ${p.alturaCm} cm; objetivo ${nomesObjetivo[p.objetivo]}; '
-      'experiência ${p.experiencia}; ${p.dias} dias/semana. Plano: ${r.series} séries de ${r.repMin}–${r.repMax}, descanso ${r.descansoTxt}, '
+      'experiência ${p.experiencia}; ${p.dias} dias/semana; treina ${p.emCasa ? 'em casa, sem equipamento' : 'na academia'}. Plano: ${r.series} séries de ${r.repMin}–${r.repMax}, descanso ${r.descansoTxt}, '
       '~${r.kcal} kcal/dia, proteína ${r.protMin}–${r.protMax} g.${p.precisaLiberacao ? ' Respondeu SIM em perguntas de saúde: orientar liberação médica.' : ''}';
 }

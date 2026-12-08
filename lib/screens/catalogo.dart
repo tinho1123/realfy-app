@@ -37,6 +37,9 @@ class ItemCatalogo {
   List<String> get poses => v.poses ?? ex.poses;
 
   /// Grupos em que o exercício é principal e em que ele só ajuda.
+  /// Exercício para fazer em casa, sem equipamento.
+  bool get casa => ex.casa || tiposCasa.contains(treino);
+
   List<String> grupos({bool secundarios = false}) {
     final ms = secundarios ? musculos.s : musculos.p;
     return [
@@ -46,11 +49,17 @@ class ItemCatalogo {
   }
 }
 
-List<ItemCatalogo> itensCatalogo() => [
-  for (final t in ['A', 'B', 'C'])
-    for (final e in plano.treinos[t]!.ex)
-      for (final v in e.v) ItemCatalogo(t, e, v),
-];
+/// Todos os exercícios (academia A, B, C e casa), cada variante uma vez só
+/// (um exercício reaproveitado em outro treino aparece no primeiro).
+List<ItemCatalogo> itensCatalogo() {
+  final vistos = <String>{};
+  return [
+    for (final t in ['A', 'B', 'C', ...tiposCasa])
+      for (final e in plano.treinos[t]!.ex)
+        for (final v in e.v)
+          if (vistos.add(v.id)) ItemCatalogo(t, e, v),
+  ];
+}
 
 /// Catálogo de todos os exercícios do app, com busca e filtro por grupo muscular.
 /// Com [escolher] = true vira seletor: tocar no exercício devolve o id da variante
@@ -60,7 +69,10 @@ class TelaCatalogo extends StatefulWidget {
   final String k;
   final bool escolher;
   final Set<String> jaEscolhidos;
-  const TelaCatalogo({super.key, required this.s, required this.k, this.escolher = false, this.jaEscolhidos = const {}});
+
+  /// Filtro inicial de onde treinar: null (todos), 'academia' ou 'casa'.
+  final String? local;
+  const TelaCatalogo({super.key, required this.s, required this.k, this.escolher = false, this.jaEscolhidos = const {}, this.local});
   @override
   State<TelaCatalogo> createState() => _TelaCatalogoState();
 }
@@ -68,6 +80,7 @@ class TelaCatalogo extends StatefulWidget {
 class _TelaCatalogoState extends State<TelaCatalogo> {
   String? _grupo;
   String _busca = '';
+  late String _local = widget.local ?? 'todos';
 
   static String _sem(String t) {
     const de = 'áàâãéêíóôõúç', para = 'aaaaeeiooouc';
@@ -82,6 +95,8 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
   Widget build(BuildContext context) {
     final c = context.cores, todos = itensCatalogo(), q = _sem(_busca.trim());
     final lista = todos.where((x) {
+      if (_local == 'casa' && !x.casa) return false;
+      if (_local == 'academia' && x.casa) return false;
       if (_grupo != null && !x.grupos().contains(_grupo)) return false;
       if (q.isEmpty) return true;
       final nomesM = [...x.musculos.p, ...x.musculos.s].map((m) => nomesMusculos[m] ?? m).join(' ');
@@ -98,6 +113,16 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
             decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: 'Buscar exercício, músculo ou equipamento'),
             onChanged: (t) => setState(() => _busca = t),
           ),
+          const SizedBox(height: 12),
+          Segmentos(
+            opcoes: const [('todos', 'Todos'), ('academia', 'Academia'), ('casa', 'Em casa')],
+            valor: _local,
+            onChanged: (v) => setState(() => _local = v),
+          ),
+          if (_local == 'casa') ...[
+            const SizedBox(height: 8),
+            const Pequeno('Sem equipamento: peso do corpo, mochila com livros e garrafas de água.', muted: true),
+          ],
           const SizedBox(height: 12),
           SizedBox(
             height: 40,
@@ -116,7 +141,7 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
           Pequeno(
             lista.isEmpty
                 ? 'Nenhum exercício encontrado.'
-                : '${lista.length} ${lista.length == 1 ? 'exercício' : 'exercícios'}${_grupo != null ? ' que trabalham $_grupo como músculo principal' : ''}',
+                : '${lista.length} ${lista.length == 1 ? 'exercício' : 'exercícios'}${_local == 'casa' ? ' em casa' : (_local == 'academia' ? ' na academia' : '')}${_grupo != null ? ' que trabalham $_grupo como músculo principal' : ''}',
             muted: true,
           ),
           const SizedBox(height: 8),
@@ -166,7 +191,7 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
                       for (final g in x.grupos(secundarios: true).where((g) => !x.grupos().contains(g))) Pill(g),
                     ],
                   ),
-                  Pequeno('${equipamento(x.v)} · Treino ${x.treino}', muted: true),
+                  Pequeno('${equipamento(x.v)} · ${nomeTipo(x.treino)}', muted: true),
                 ],
               ),
             ),
@@ -199,7 +224,7 @@ class TelaExercicioCatalogo extends StatelessWidget {
               runSpacing: 8,
               children: [
                 Pill(equipamento(x.v)),
-                Pill('Treino ${x.treino} · ${plano.treinos[x.treino]!.sub}'),
+                Pill('${nomeTipo(x.treino)} · ${plano.treinos[x.treino]!.sub}'),
                 if (uv != null) Pill('última vez ${fmtData(uv.k)}', tom: TomPill.ok),
               ],
             ),

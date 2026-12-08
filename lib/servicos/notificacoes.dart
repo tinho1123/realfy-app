@@ -164,7 +164,13 @@ class Notificacoes {
       for (var d = 0; d < 7; d++) {
         final t = semana[d] ?? 'descanso', dia = d == 0 ? 7 : d;
         if (isMusc(t)) {
-          await semanal(10 + d, dia, l.horaAcademia, 'Hora do ${isPersonalizado(t) ? nomeTipo(t) : 'Treino $t'} 💪', 'Abra o Realfy e siga o passo a passo.');
+          await semanal(
+            10 + d,
+            dia,
+            l.horaAcademia,
+            'Hora do ${isPersonalizado(t) || isCasa(t) ? nomeTipo(t) : 'Treino $t'} 💪',
+            'Abra o Realfy e siga o passo a passo.',
+          );
         } else if (t == 'cardio') {
           await semanal(10 + d, dia, l.horaAcademia, 'Hora do cardio ❤️', 'Cardio leve e depois o alongamento.');
         }

@@ -39,6 +39,7 @@ class TelaVendaMonteTreino extends StatelessWidget {
     subtitulo: 'Crie os seus próprios treinos com os exercícios do catálogo e use no passo a passo do Realfy.',
     itens: const [
       (Icons.menu_book_rounded, 'Escolha entre os exercícios do catálogo', 'Busca por nome, músculo ou equipamento, com o "como fazer" de cada um.'),
+      (Icons.home_rounded, 'Na academia ou em casa', 'Em casa, só exercícios sem equipamento: peso do corpo, mochila e garrafas de água.'),
       (Icons.tune_rounded, 'Você define séries, repetições e descanso', 'Em cada exercício, e muda a ordem quando quiser.'),
       (Icons.calendar_month_rounded, 'Coloque na sua semana', 'Escolha em que dia entra cada treino; os lembretes seguem a sua semana.'),
       (Icons.show_chart_rounded, 'Cargas e recordes continuam', 'O histórico de cada exercício é o mesmo dos treinos do plano.'),
@@ -60,7 +61,13 @@ class TelaEditorTreino extends StatefulWidget {
 
 class _TelaEditorTreinoState extends State<TelaEditorTreino> {
   late final TreinoPersonalizado t =
-      widget.editar?.copia() ?? TreinoPersonalizado(id: widget.s.novoIdTreino(), nome: 'Meu treino ${widget.s.treinos.length + 1}', itens: []);
+      widget.editar?.copia() ??
+      TreinoPersonalizado(
+        id: widget.s.novoIdTreino(),
+        nome: 'Meu treino ${widget.s.treinos.length + 1}',
+        itens: [],
+        local: (widget.s.perfil?.emCasa ?? false) ? 'casa' : 'academia',
+      );
   late final _nome = TextEditingController(text: t.nome);
   bool _mudou = false;
 
@@ -80,7 +87,7 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
   /// Valores iniciais de um exercício novo: os da avaliação (objetivo/experiência) ou do plano.
   ItemTreino _padrao(String id) {
     final (e, v) = acharVariante(id)!;
-    final p = rx, r = v.tempo || p == null ? (v.r ?? e.r) : [p.repMin, p.repMax];
+    final p = rx, r = v.tempo || e.casa || p == null ? (v.r ?? e.r) : [p.repMin, p.repMax];
     return ItemTreino(variante: id, series: p?.series ?? 3, repMin: r[0], repMax: r[1], descansoSeg: p?.descansoSeg ?? segundosDe(e.d));
   }
 
@@ -92,7 +99,7 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
     final id = await Navigator.push<String>(
       context,
       MaterialPageRoute(
-        builder: (_) => TelaCatalogo(s: widget.s, k: widget.k, escolher: true, jaEscolhidos: {for (final i in t.itens) i.variante}),
+        builder: (_) => TelaCatalogo(s: widget.s, k: widget.k, escolher: true, jaEscolhidos: {for (final i in t.itens) i.variante}, local: t.local),
       ),
     );
     if (id != null) _alterar(() => t.itens.add(_padrao(id)));
@@ -174,6 +181,14 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
                 decoration: const InputDecoration(labelText: 'Nome do treino', hintText: 'Ex.: Peito e tríceps'),
                 onChanged: (_) => _mudou = true,
               ),
+              const Secao('Onde você vai fazer este treino?'),
+              Segmentos(opcoes: const [('academia', 'Academia'), ('casa', 'Em casa')], valor: t.local, onChanged: (v) => _alterar(() => t.local = v)),
+              if (t.local == 'casa')
+                Pequeno(
+                  'Em casa o catálogo mostra só exercícios sem equipamento: peso do corpo, mochila com livros e garrafas de água.'
+                  '${_temDeAcademia ? ' Atenção: este treino tem exercício de academia.' : ''}',
+                  muted: !_temDeAcademia,
+                ),
               if (t.itens.isEmpty)
                 const Nota('Toque em "+ Exercício" para escolher no catálogo. Depois ajuste séries, repetições e descanso de cada um.')
               else
@@ -191,6 +206,11 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
       ),
     );
   }
+
+  bool get _temDeAcademia => t.itens.any((i) {
+    final a = acharVariante(i.variante);
+    return a != null && !a.$1.casa && temCargaAcademia(a.$2);
+  });
 
   /// Duração estimada: ~40 s por série + descanso entre as séries.
   int _minutos() => (t.itens.fold<int>(0, (a, i) => a + i.series * 40 + (i.series - 1) * i.descansoSeg) / 60 + t.itens.length * 1.5).round();
@@ -308,7 +328,7 @@ class _TelaMinhaSemanaState extends State<TelaMinhaSemana> {
   /// Um treino apagado volta como descanso.
   String _valido(String t) => isPersonalizado(t) && personalizadoDe(t) == null ? 'descanso' : t;
 
-  List<String> get _opcoes => ['A', 'B', 'C', for (final t in widget.s.treinos.values) t.tipo, 'cardio', 'descanso'];
+  List<String> get _opcoes => ['A', 'B', 'C', ...tiposCasa, for (final t in widget.s.treinos.values) t.tipo, 'cardio', 'descanso'];
 
   @override
   Widget build(BuildContext context) {
@@ -350,7 +370,9 @@ class _TelaMinhaSemanaState extends State<TelaMinhaSemana> {
                               child: Row(
                                 children: [
                                   Icon(
-                                    isMusc(t) ? Icons.fitness_center_rounded : (t == 'cardio' ? Icons.favorite_rounded : Icons.spa_rounded),
+                                    isCasa(t)
+                                        ? Icons.home_rounded
+                                        : (isMusc(t) ? Icons.fitness_center_rounded : (t == 'cardio' ? Icons.favorite_rounded : Icons.spa_rounded)),
                                     size: 18,
                                     color: isMusc(t) ? c.accentDeep : c.muted,
                                   ),
@@ -384,7 +406,8 @@ class _TelaMinhaSemanaState extends State<TelaMinhaSemana> {
               p == null ? 'Sem a avaliação, o app considera você iniciante. Faça a avaliação no Perfil se já treina há 6 meses ou mais.' : 'Começando (menos de 6 meses de treino), 3 dias de musculação com cardio nos outros é o que dá resultado com segurança. Os dias a mais podem ser cardio.',
               muted: true,
             ),
-          if (!temCustom) Pequeno('Quer outro treino além do A, B e C? Use o "Monte seu treino" na aba Treino e ele aparece aqui.', muted: true),
+          if (!temCustom)
+            Pequeno('Quer outro treino além do A, B, C e dos treinos em casa? Use o "Monte seu treino" na aba Treino e ele aparece aqui.', muted: true),
           FilledButton(
             onPressed: valida
                 ? () {

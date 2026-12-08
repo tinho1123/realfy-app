@@ -249,7 +249,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
                       leading: Icon(_iconeEquip(x), color: c.accentDeep),
                       title: Text(x.nome, style: const TextStyle(fontWeight: FontWeight.w700)),
                       subtitle: Text(
-                        '${equipamento(x)} · ${uv != null ? 'última vez ${fmtData(uv.k)}: ${fmtSets(uv.sets, tempo: x.tempo)}' : (x.tempo ? 'peso do corpo' : 'primeira vez: o app pede um teste de carga')}',
+                        '${equipamento(x)} · ${uv != null ? 'última vez ${fmtData(uv.k)}: ${fmtSets(uv.sets, tempo: x.tempo)}' : (temCargaAcademia(x) ? 'primeira vez: o app pede um teste de carga' : 'primeira vez')}',
                       ),
                       trailing: sel ? Icon(Icons.check_circle_rounded, color: c.accent) : null,
                       onTap: () {
@@ -270,6 +270,8 @@ class _SessaoTreinoState extends State<SessaoTreino> {
     'halter' => Icons.fitness_center_rounded,
     'barra' || 'smith' => Icons.horizontal_rule_rounded,
     'polia' => Icons.cable_rounded,
+    'mochila' => Icons.backpack_outlined,
+    'garrafa' => Icons.local_drink_outlined,
     null => Icons.accessibility_new_rounded,
     _ => Icons.precision_manufacturing_outlined,
   };
@@ -317,7 +319,9 @@ class _SessaoTreinoState extends State<SessaoTreino> {
     final c = context.cores, chave = fila[atual], e = ex(chave), v = variante(s.dias, e, k), d = s.dia(k);
     final n = nSeries(e.s, k), r = faixa(e, v), poses = v.poses ?? e.poses, sets = d.ex[v.id] ?? [];
     final uv = ultimaVez(s.dias, v.id, k), sg = sugestao(e, v, uv, k);
-    final double? defKg = uv != null ? uv.sets.whereType<Serie>().where((x) => x.kg != null).lastOrNull?.kg : (rx == null ? v.ref : null);
+    final double? defKg = soPesoDoCorpo(v)
+        ? null
+        : (uv != null ? uv.sets.whereType<Serie>().where((x) => x.kg != null).lastOrNull?.kg : (rx == null ? v.ref : null));
     final feitos = fila.where(concluido).length;
     final total = n > sets.length ? n : sets.length;
     final ultimoPendente = fila.where((x) => !concluido(x) && x != chave).isEmpty;
@@ -390,7 +394,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
             ),
           if (sg.isNotEmpty) Nota(sg, icone: Icons.trending_up_rounded),
           if (uv != null) Pequeno('Última vez (${fmtData(uv.k)}): ${fmtSets(uv.sets, tempo: v.tempo)}', muted: true),
-          if (uv == null && !v.tempo && !sets.any((x) => x != null && x.temDado)) _TesteCarga(s: s, k: k, v: v, r: r, n: n),
+          if (uv == null && temCargaAcademia(v) && !sets.any((x) => x != null && x.temDado)) _TesteCarga(s: s, k: k, v: v, r: r, n: n),
           _tabelaSeries(c, v, r, total, sets, defKg, e),
         ], 16),
       ),
@@ -411,7 +415,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
                     child: OutlinedButton.icon(
                       onPressed: concluido(chave) || fila.length < 2 ? null : _maquinaOcupada,
                       icon: const Icon(Icons.swap_horiz_rounded),
-                      label: const Text('Máquina ocupada'),
+                      label: Text(isCasa(widget.tipo) ? 'Deixar para depois' : 'Máquina ocupada'),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -489,7 +493,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
             SizedBox(width: 46, child: Text('SÉRIE', style: cab)),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(v.tempo ? '' : 'CARGA (KG)', textAlign: TextAlign.center, style: cab),
+              child: Text(soPesoDoCorpo(v) ? '' : (temCargaAcademia(v) ? 'CARGA (KG)' : 'KG (OPCIONAL)'), textAlign: TextAlign.center, style: cab),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -526,7 +530,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: v.tempo
+            child: soPesoDoCorpo(v)
                 ? Text(
                     'peso do corpo',
                     textAlign: TextAlign.center,
@@ -537,7 +541,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
                     grande: true,
                     teclado: tecladoDecimal,
                     valor: sr?.kg != null ? fmtKg(sr!.kg) : '',
-                    dica: defKg != null ? fmtKg(defKg) : '—',
+                    dica: defKg != null ? fmtKg(defKg) : (temCargaAcademia(v) ? '—' : 'mochila'),
                     onSalvar: (t) => mexe(i, (se) => se.kg = num_(t)),
                   ),
           ),
@@ -654,13 +658,14 @@ class _Resumo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores, d = s.dia(k), tr = treinoDe(tipo)!;
-    var series = 0;
+    var series = 0, reps = 0;
     var volume = 0.0;
     for (final e in tr.ex) {
       final v = variante(s.dias, e, k);
       for (final x in (d.ex[v.id] ?? []).whereType<Serie>().where((x) => x.ok)) {
         series++;
         volume += (x.kg ?? 0) * (x.reps ?? 0);
+        if (!v.tempo) reps += x.reps ?? 0;
       }
     }
     final ini = hm2min(d.inicio), fim = hm2min(d.fim);
@@ -678,7 +683,10 @@ class _Resumo extends StatelessWidget {
             Linha3([
               Metrica(icone: Icons.timer_outlined, valor: dur != null ? '$dur min' : '—', rotulo: 'duração'),
               Metrica(icone: Icons.repeat_rounded, valor: '$series', rotulo: 'séries feitas'),
-              Metrica(icone: Icons.scale_outlined, valor: '${(volume / 1000).toStringAsFixed(1).replaceAll('.', ',')} t', rotulo: 'carga total'),
+              if (volume > 0 || !isCasa(tipo))
+                Metrica(icone: Icons.scale_outlined, valor: '${(volume / 1000).toStringAsFixed(1).replaceAll('.', ',')} t', rotulo: 'carga total')
+              else
+                Metrica(icone: Icons.tag_rounded, valor: '$reps', rotulo: 'repetições'),
             ]),
             Cartao(
               children: [

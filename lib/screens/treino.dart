@@ -25,6 +25,7 @@ InfoTipo infoTipo(String t) => isPersonalizado(t)
         'A' => InfoTipo('Treino A', plano.treinos['A']!.sub, Icons.fitness_center_rounded),
         'B' => InfoTipo('Treino B', plano.treinos['B']!.sub, Icons.directions_run_rounded),
         'C' => InfoTipo('Treino C', plano.treinos['C']!.sub, Icons.sports_gymnastics_rounded),
+        'CA' || 'CB' || 'CC' => InfoTipo(nomeTipo(t), plano.treinos[t]!.sub, Icons.home_rounded),
         'cardio' => const InfoTipo('Cardio leve', '20–30 min + alongar', Icons.favorite_rounded),
         'alongamento' => const InfoTipo('Alongamento', '10 minutos, 7 posições', Icons.self_improvement_rounded),
         _ => const InfoTipo('Descanso', 'Recuperação: o músculo cresce aqui', Icons.spa_rounded),
@@ -68,6 +69,11 @@ class CartaoDestaque extends StatelessWidget {
   final IconData? iconeBotao;
   final VoidCallback? onPressed;
   final bool apagado;
+
+  /// Ação secundária (texto), embaixo do botão principal.
+  final String? botao2;
+  final IconData? iconeBotao2;
+  final VoidCallback? onPressed2;
   const CartaoDestaque({
     super.key,
     required this.rotulo,
@@ -78,6 +84,9 @@ class CartaoDestaque extends StatelessWidget {
     this.iconeBotao,
     this.onPressed,
     this.apagado = false,
+    this.botao2,
+    this.iconeBotao2,
+    this.onPressed2,
   });
 
   @override
@@ -124,6 +133,18 @@ class CartaoDestaque extends StatelessWidget {
               label: Text(botao!),
             ),
           ],
+          if (botao2 != null) ...[
+            const SizedBox(height: 6),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+              ),
+              onPressed: onPressed2,
+              icon: Icon(iconeBotao2 ?? Icons.home_rounded, size: 20),
+              label: Text(botao2!),
+            ),
+          ],
         ],
       ),
     );
@@ -138,6 +159,14 @@ Widget cartaoTreinoHoje(BuildContext context, Diario s, String k, {String rotulo
   }
   final tr = isMusc(tipo) ? treinoDe(tipo) : null;
   final sub = tr != null ? '${info.sub} · ${tr.ex.length} exercícios · ~${tr.ex.length * 8} min' : info.sub;
+  final previsto = semanaPadrao[diaSemana(k)] ?? 'descanso';
+  final String? alternativa = feito
+      ? null
+      : (isMusc(tipo) && !isCasa(tipo))
+      ? 'Não vai dar para ir? Treinar em casa hoje'
+      : (isCasa(tipo) && isMusc(previsto) && !isCasa(previsto))
+      ? 'Voltar para o ${nomeTipo(previsto)}'
+      : null;
   return CartaoDestaque(
     rotulo: feito ? 'Treino concluído${d.fim != null ? ' às ${d.fim}' : ''}' : rotulo,
     titulo: info.nome,
@@ -147,7 +176,74 @@ Widget cartaoTreinoHoje(BuildContext context, Diario s, String k, {String rotulo
     botao: feito ? 'Ver treino' : (d.status == 'comecou' ? 'Continuar treino' : 'Começar treino'),
     iconeBotao: feito ? Icons.check_circle : Icons.play_arrow_rounded,
     onPressed: () => abrirTreino(context, s, k, tipo),
+    botao2: alternativa,
+    iconeBotao2: isCasa(tipo) ? Icons.fitness_center_rounded : Icons.home_rounded,
+    onPressed2: alternativa == null ? null : (isCasa(tipo) ? () => trocarTreinoDoDia(s, k, previsto) : () => escolherTreinoEmCasa(context, s, k)),
   );
+}
+
+/// Troca o treino do dia (sem abrir a sessão). As séries já feitas continuam salvas.
+void trocarTreinoDoDia(Diario s, String k, String tipo) => s.alterar(k, (d) => d.tipo = tipo);
+
+/// "Treinar em casa hoje": escolhe um dos treinos em casa (o equivalente ao de hoje vem
+/// sugerido), troca o treino do dia e abre a sessão guiada.
+Future<void> escolherTreinoEmCasa(BuildContext context, Diario s, String k) async {
+  final hojeT = tipoDo(s.dias, k), sugerido = equivalenteCasa(hojeT);
+  final opcoes = [...tiposCasa, for (final t in s.treinos.values.where((t) => t.local == 'casa')) t.tipo];
+  final escolhido = await showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (ctx) {
+      final c = ctx.cores;
+      return SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          children: [
+            const Titulo('Treinar em casa hoje', size: 20),
+            const SizedBox(height: 4),
+            const Pequeno(
+              'Sem equipamento: peso do corpo, uma mochila com livros e garrafas de água. Mesmo passo a passo, com vídeo, séries e descanso. O treino de hoje passa a ser o de casa.',
+              muted: true,
+            ),
+            const SizedBox(height: 12),
+            for (final t in opcoes)
+              Builder(
+                builder: (_) {
+                  final tr = treinoDe(t), sel = t == sugerido;
+                  return Card(
+                    elevation: 0,
+                    color: sel ? c.accent.withValues(alpha: .12) : c.surface2,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(color: sel ? c.accent : Colors.transparent, width: 1.5),
+                    ),
+                    child: ListTile(
+                      leading: Icon(isPersonalizado(t) ? Icons.edit_note_rounded : Icons.home_rounded, color: c.accentDeep),
+                      title: Row(
+                        children: [
+                          Flexible(
+                            child: Text(nomeTipo(t), style: const TextStyle(fontWeight: FontWeight.w700)),
+                          ),
+                          if (sel) ...[const SizedBox(width: 8), const Pill('sugerido', tom: TomPill.cheio)],
+                        ],
+                      ),
+                      subtitle: Text('${infoTipo(t).sub} · ${tr?.ex.length ?? 0} exercícios'),
+                      onTap: () => Navigator.pop(ctx, t),
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
+      );
+    },
+  );
+  if (escolhido == null || !context.mounted) return;
+  trocarTreinoDoDia(s, k, escolhido);
+  abrirTreino(context, s, k, escolhido);
 }
 
 /// Aba Treino: o treino de hoje em destaque, os outros treinos e o que dá para organizar.
@@ -162,10 +258,24 @@ class TelaTreino extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.cores;
     final hojeT = tipoDo(s.dias, k);
-    final outros = [
+    final emCasa = s.perfil?.emCasa ?? false;
+    final academia = [
       for (final t in ['A', 'B', 'C'])
         if (t != hojeT) t,
-      for (final t in s.treinos.values) t.tipo,
+      for (final t in s.treinos.values)
+        if (t.local != 'casa' && t.tipo != hojeT) t.tipo,
+    ];
+    final casa = [
+      for (final t in tiposCasa)
+        if (t != hojeT) t,
+      for (final t in s.treinos.values)
+        if (t.local == 'casa' && t.tipo != hojeT) t.tipo,
+    ];
+    final secaoAcademia = [Secao(emCasa ? 'Treinos na academia' : 'Outros treinos'), for (final t in academia) _opcao(context, c, t, false)];
+    final secaoCasa = [
+      const Secao('Treinos em casa (sem equipamento)'),
+      if (!emCasa) const Pequeno('Para os dias em que não dá para ir à academia. Também dá para trocar pelo cartão de hoje.', muted: true),
+      for (final t in casa) _opcao(context, c, t, false),
     ];
     final liberado = s.liberado(produtoMonteSeuTreino);
     return ListView(
@@ -175,8 +285,7 @@ class TelaTreino extends StatelessWidget {
         Pequeno('Semana ${semanaCiclo(k).clamp(1, 99)} de 8 do seu plano · ${rirTexto(k)}.', muted: true),
         _semanaCompacta(context, c),
         cartaoTreinoHoje(context, s, k, rotulo: 'Hoje'),
-        const Secao('Outros treinos'),
-        for (final t in outros) _opcao(context, c, t, t == hojeT),
+        if (emCasa) ...[...secaoCasa, ...secaoAcademia] else ...[...secaoAcademia, ...secaoCasa],
         Row(
           children: [
             Expanded(child: _opcaoPequena(context, c, 'cardio', hojeT == 'cardio')),

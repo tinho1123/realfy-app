@@ -47,12 +47,17 @@ class Exercicio {
   /// são os que ela escolheu (não mudam com a avaliação nem com a semana do ciclo).
   final bool fixo;
 
+  /// Exercício de casa (sem equipamento): a faixa de repetições é a do exercício,
+  /// não a da avaliação, porque peso do corpo não dá para ajustar como carga.
+  final bool casa;
+
   Exercicio.personalizado({required this.k, required Exercicio base, required this.v, required int series, required this.r, required this.d})
     : s = 'x$series',
       tec = base.tec,
       guia = base.guia,
       poses = base.poses,
       musculos = base.musculos,
+      casa = base.casa,
       fixo = true;
 
   Exercicio.fromJson(Map<String, dynamic> j)
@@ -65,6 +70,7 @@ class Exercicio {
       r = (j['r'] as List).cast<int>(),
       poses = (j['poses'] as List).cast<String>(),
       v = (j['v'] as List).map((x) => Variante.fromJson(x)).toList(),
+      casa = j['casa'] == true,
       fixo = false;
 }
 
@@ -72,7 +78,12 @@ class Treino {
   final String nome, sub;
   final List<Exercicio> ex;
   const Treino(this.nome, this.sub, this.ex);
-  Treino.fromJson(Map<String, dynamic> j) : nome = j['nome'], sub = j['sub'], ex = (j['ex'] as List).map((x) => Exercicio.fromJson(x)).toList();
+
+  /// Um item `{"ref": "<k>"}` reaproveita um exercício de um treino anterior (mesmo histórico e vídeo).
+  Treino.fromJson(Map<String, dynamic> j, [Map<String, Exercicio> ja = const {}])
+    : nome = j['nome'],
+      sub = j['sub'],
+      ex = (j['ex'] as List).map((x) => x['ref'] != null ? ja[x['ref']]! : Exercicio.fromJson(x)).toList();
 }
 
 class Atalho {
@@ -100,9 +111,21 @@ class Plano {
       incrementos = Map<String, String>.from(j['incrementos']),
       tipoNome = Map<String, String>.from(j['tipo_nome']),
       semanaPadrao = (j['semana_padrao'] as Map).map((k, v) => MapEntry(int.parse('$k'), '$v')),
-      treinos = (j['treinos'] as Map).map((k, v) => MapEntry('$k', Treino.fromJson(v))),
+      treinos = _treinos(j['treinos'] as Map),
       atalhos = (j['atalhos'] as List).map((a) => Atalho(a['d'], a['p'])).toList(),
       cardapio = (j['cardapio'] as List).map((c) => (c as List).cast<String>()).toList();
+
+  static Map<String, Treino> _treinos(Map j) {
+    final porChave = <String, Exercicio>{}, out = <String, Treino>{};
+    j.forEach((k, v) {
+      final t = Treino.fromJson(v, porChave);
+      for (final e in t.ex) {
+        porChave.putIfAbsent(e.k, () => e);
+      }
+      out['$k'] = t;
+    });
+    return out;
+  }
 
   static late Plano atual;
   static Future<void> carregar() async {

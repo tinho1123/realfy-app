@@ -15,6 +15,9 @@ class Perfil {
   /// Dias por semana que a pessoa pode treinar (2 a 6).
   int dias;
 
+  /// Onde treina: academia ou casa (sem equipamento).
+  String local;
+
   /// sentado, em_pe, ativo (como é o dia a dia fora do treino)
   String atividade;
 
@@ -32,12 +35,14 @@ class Perfil {
     required this.alturaCm,
     required this.experiencia,
     required this.dias,
+    this.local = 'academia',
     required this.atividade,
     required this.saudeSim,
     required this.inicio,
   });
 
   bool get precisaLiberacao => saudeSim.isNotEmpty;
+  bool get emCasa => local == 'casa';
 
   Map<String, dynamic> toJson() => {
     'objetivo': objetivo,
@@ -47,6 +52,7 @@ class Perfil {
     'alturaCm': alturaCm,
     'experiencia': experiencia,
     'dias': dias,
+    'local': local,
     'atividade': atividade,
     'saudeSim': saudeSim,
     'inicio': inicio,
@@ -60,6 +66,7 @@ class Perfil {
     alturaCm: (j['alturaCm'] as num?)?.toInt() ?? 170,
     experiencia: j['experiencia'] ?? 'nunca',
     dias: (j['dias'] as num?)?.toInt() ?? 3,
+    local: j['local'] == 'casa' ? 'casa' : 'academia',
     atividade: j['atividade'] ?? 'sentado',
     saudeSim: ((j['saudeSim'] as List?) ?? []).map((e) => (e as num).toInt()).toList(),
     inicio: j['inicio'] ?? '2026-11-16',

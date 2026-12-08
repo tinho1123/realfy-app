@@ -33,17 +33,21 @@ class TreinoPersonalizado {
   String nome;
   List<ItemTreino> itens;
 
-  TreinoPersonalizado({required this.id, required this.nome, required this.itens});
+  /// Onde o treino é feito: academia ou casa (sem equipamento).
+  String local;
+
+  TreinoPersonalizado({required this.id, required this.nome, required this.itens, this.local = 'academia'});
 
   String get tipo => 'p:$id';
 
-  Map<String, dynamic> toJson() => {'id': id, 'nome': nome, 'itens': itens.map((i) => i.toJson()).toList()};
+  Map<String, dynamic> toJson() => {'id': id, 'nome': nome, if (local != 'academia') 'local': local, 'itens': itens.map((i) => i.toJson()).toList()};
 
   factory TreinoPersonalizado.fromJson(Map<String, dynamic> j) => TreinoPersonalizado(
     id: '${j['id']}',
     nome: j['nome'] ?? 'Meu treino',
+    local: j['local'] == 'casa' ? 'casa' : 'academia',
     itens: ((j['itens'] as List?) ?? []).map((i) => ItemTreino.fromJson(Map<String, dynamic>.from(i))).toList(),
   );
 
-  TreinoPersonalizado copia() => TreinoPersonalizado(id: id, nome: nome, itens: itens.map((i) => i.copia()).toList());
+  TreinoPersonalizado copia() => TreinoPersonalizado(id: id, nome: nome, local: local, itens: itens.map((i) => i.copia()).toList());
 }

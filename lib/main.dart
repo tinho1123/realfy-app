@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/alimentos.dart';
 import 'data/plano.dart';
@@ -14,6 +15,7 @@ import 'screens/treino.dart';
 import 'screens/triagem.dart';
 import 'servicos/compras.dart';
 import 'servicos/notificacoes.dart';
+import 'servicos/nuvem.dart';
 import 'state/diario.dart';
 import 'util/datas.dart';
 import 'widgets/desenhos.dart';
@@ -24,9 +26,13 @@ Future<void> main() async {
   await Future.wait([Plano.carregar(), Poses.carregar(), Alimentos.carregar(), Notificacoes.iniciar()]);
   // Cobrança: modo de teste até a Play Console existir (ligar com --dart-define=COBRANCA_REAL=true).
   final loja = cobrancaRealLigada ? (LojaPlay()..iniciar()) : LojaTeste();
-  // Troque RepositorioLocal por um repositório na nuvem quando houver login.
-  final diario = Diario(RepositorioLocal(), loja: loja);
+  // Dados no celular + backup na nuvem quando a pessoa entra com a conta Google.
+  final nuvem = Sincronizador(await SharedPreferences.getInstance());
+  final diario = Diario(RepositorioSincronizado(RepositorioLocal(), nuvem.marcar), loja: loja, nuvem: nuvem);
   await diario.carregar();
+  nuvem.aoReceber = diario.recarregarDaNuvem;
+  WidgetsBinding.instance.addObserver(nuvem);
+  unawaited(nuvem.sincronizar());
   if (loja is LojaPlay) {
     // Pagamento pendente aprovado depois (ex.: boleto) chega por aqui.
     loja.aoComprar = diario.registrarCompra;

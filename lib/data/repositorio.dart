@@ -4,9 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/dia.dart';
 
-/// Onde os dados ficam guardados. Hoje: no próprio celular.
-/// Quando entrar o login, basta criar outra implementação (ex.: banco de dados na nuvem)
-/// e trocar em main.dart, sem mexer nas telas.
+/// Onde os dados ficam guardados: no próprio celular ([RepositorioLocal]) e, com login,
+/// também na nuvem ([RepositorioSincronizado] + Sincronizador em servicos/nuvem.dart).
 abstract class Repositorio {
   Future<Map<String, Dia>> carregarDias();
   Future<void> salvarDia(Dia dia);
@@ -65,5 +64,47 @@ class RepositorioLocal implements Repositorio {
   Future<void> salvarConfig(String chave, String? valor) async {
     final sp = await _prefs;
     valor == null ? await sp.remove('cfg:$chave') : await sp.setString('cfg:$chave', valor);
+  }
+}
+
+/// Grava no celular (como o [RepositorioLocal]) e anota cada mudança para o backup na nuvem.
+/// Sem login, as anotações só esperam: sobem quando a pessoa entrar com a conta Google.
+class RepositorioSincronizado implements Repositorio {
+  final RepositorioLocal local;
+  final Future<void> Function(String chave) marcar;
+  RepositorioSincronizado(this.local, this.marcar);
+
+  @override
+  Future<Map<String, Dia>> carregarDias() => local.carregarDias();
+
+  @override
+  Future<void> salvarDia(Dia dia) async {
+    await local.salvarDia(dia);
+    await marcar('${RepositorioLocal._prefixo}${dia.date}');
+  }
+
+  @override
+  Future<void> salvarDias(Iterable<Dia> dias) async {
+    for (final d in dias) {
+      await salvarDia(d);
+    }
+  }
+
+  @override
+  Future<List<ChatMsg>> carregarChat() => local.carregarChat();
+
+  @override
+  Future<void> salvarChat(List<ChatMsg> msgs) async {
+    await local.salvarChat(msgs);
+    await marcar('chat');
+  }
+
+  @override
+  Future<String?> lerConfig(String chave) => local.lerConfig(chave);
+
+  @override
+  Future<void> salvarConfig(String chave, String? valor) async {
+    await local.salvarConfig(chave, valor);
+    await marcar('cfg:$chave');
   }
 }

@@ -16,6 +16,7 @@ import { cors, erroIA, IDS_TACO, json, lerJson, LISTA_TACO, num } from "./comum"
 import { conferirCompra, idDoToken, lerConta } from "./play";
 import { gerarNutricao } from "./nutricao";
 import { Nuvem, rotaConta } from "./nuvem";
+import { paginaExcluirConta, paginaPrivacidade } from "./paginas";
 
 export { Guarda, Nuvem };
 
@@ -44,6 +45,8 @@ interface Env {
   // Login com Google e dados na nuvem (rotas /conta/*).
   GOOGLE_CLIENT_ID?: string;
   NUVEM: DurableObjectNamespace<Nuvem>;
+  /** E-mail de contato mostrado na política de privacidade e na página de exclusão de conta. */
+  CONTATO_EMAIL?: string;
 }
 
 type Recurso = "coach" | "foto" | "nutricao";
@@ -176,6 +179,12 @@ async function autenticar(req: Request, env: Env, erroDeCodigo: () => Promise<un
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+    // Páginas públicas exigidas pela Google Play (política de privacidade e exclusão de conta).
+    if (req.method === "GET") {
+      const pagina = new URL(req.url).pathname.replace(/\/+$/, "");
+      if (pagina === "/privacidade") return paginaPrivacidade(env.CONTATO_EMAIL);
+      if (pagina === "/excluir-conta") return paginaExcluirConta(env.CONTATO_EMAIL);
+    }
     if (req.method !== "POST") return json({ erro: "Use POST." }, 405);
 
     const geral = env.GUARDA.get(env.GUARDA.idFromName("geral"));
@@ -199,6 +208,12 @@ export default {
     if (acesso instanceof Response) return acesso;
 
     const rota = new URL(req.url).pathname.replace(/\/+$/, "");
+    // Denúncia de resposta da IA (Google Play exige) e a lista delas para o dono.
+    if (rota.endsWith("/denunciar")) return denunciar(req, env, acesso);
+    if (rota.endsWith("/denuncias")) {
+      if (!acesso.dono) return json({ erro: "Só o dono vê as denúncias." }, 403);
+      return json({ denuncias: await env.GUARDA.get(env.GUARDA.idFromName("denuncias")).listarDenuncias(100) });
+    }
     const recurso: Recurso = rota.endsWith("/foto") ? "foto" : rota.endsWith("/nutricao") ? "nutricao" : "coach";
     if (!acesso.recursos.has(recurso)) return json({ erro: NOME_RECURSO[recurso] + " faz parte do Realfy Premium." }, 403);
     const foto = recurso === "foto";
@@ -284,6 +299,29 @@ export default {
     }
   },
 };
+
+const MOTIVOS = ["ofensiva", "perigosa", "errada", "outro"] as const;
+
+/** POST /denunciar  { onde: "coach"|"nutricao", motivo, resposta, pergunta? }  →  { ok: true } */
+async function denunciar(req: Request, env: Env, acesso: Acesso): Promise<Response> {
+  const limite = await env.GUARDA.get(env.GUARDA.idFromName("u:" + acesso.usuario)).consumir([
+    { chave: "denuncia:dia", limite: 20, janela: 86400, aviso: "Você já mandou muitas denúncias hoje. Obrigado! Tente amanhã." },
+  ]);
+  if (limite) return json({ erro: limite }, 429);
+  const lido = await lerJson<{ onde?: unknown; motivo?: unknown; resposta?: unknown; pergunta?: unknown }>(req, 20_000);
+  if (!lido.ok) return json({ erro: lido.grande ? "Denúncia grande demais." : "JSON inválido." }, lido.grande ? 413 : 400);
+  const b = lido.valor ?? {};
+  const resposta = typeof b.resposta === "string" ? b.resposta.trim().slice(0, 4000) : "";
+  if (!resposta) return json({ erro: "Faltou a resposta denunciada." }, 400);
+  await env.GUARDA.get(env.GUARDA.idFromName("denuncias")).guardarDenuncia({
+    usuario: acesso.usuario,
+    onde: b.onde === "nutricao" ? "nutricao" : "coach",
+    motivo: MOTIVOS.find((m) => m === b.motivo) ?? "outro",
+    resposta,
+    pergunta: typeof b.pergunta === "string" ? b.pergunta.trim().slice(0, 1000) : "",
+  });
+  return json({ ok: true });
+}
 
 /** POST /foto  { tipo: "image/jpeg", imagem: "<base64>" }  →  { itens: [...], obs } */
 async function analisarFoto(req: Request, env: Env, client: Anthropic, gastar: (u: Anthropic.Usage) => Promise<unknown>): Promise<Response> {

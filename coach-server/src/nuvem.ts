@@ -32,6 +32,8 @@ const MAX_REGISTROS = 20_000; // por pessoa
 const MAX_POR_ENVIO = 500;
 const MAX_POR_DOWNLOAD = 400;
 const SESSOES_POR_PESSOA = 10;
+/** Sessão sem uso por 180 dias expira (a pessoa entra com o Google de novo). */
+const SESSAO_PARADA_MS = 180 * 86_400_000;
 const CHAVE_OK = /^(dia:\d{4}-\d{2}-\d{2}|chat|cfg:[a-z_]{1,40})$/;
 
 /** Dados de uma pessoa: registros, sessões abertas e contador de revisão. */
@@ -67,8 +69,19 @@ export class Nuvem extends DurableObject {
     this.setInfo("email", email);
   }
 
-  sessaoValida(hash: string): boolean {
-    return this.ctx.storage.sql.exec(`SELECT 1 FROM sessao WHERE hash = ?`, hash).toArray().length > 0;
+  /**
+   * Sessão vale enquanto for usada: 180 dias parada e ela expira (celular perdido ou esquecido).
+   * A coluna "criada" guarda o último uso (atualizada no máximo 1 vez por dia, para gravar pouco).
+   */
+  sessaoValida(hash: string, agora = Date.now()): boolean {
+    const r = this.ctx.storage.sql.exec<{ criada: number }>(`SELECT criada FROM sessao WHERE hash = ?`, hash).toArray();
+    if (!r.length) return false;
+    if (agora - r[0].criada > SESSAO_PARADA_MS) {
+      this.fecharSessao(hash);
+      return false;
+    }
+    if (agora - r[0].criada > 86_400_000) this.ctx.storage.sql.exec(`UPDATE sessao SET criada = ? WHERE hash = ?`, agora, hash);
+    return true;
   }
 
   fecharSessao(hash: string) {

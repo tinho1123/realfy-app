@@ -154,7 +154,7 @@ e voltam ao entrar num celular novo. Fotos de progresso, código de acesso e com
    **External**. Enquanto estiver em "Testing", só os e-mails em **Test users** conseguem entrar (adicione o seu).
    Para liberar para todo mundo, clique em **Publish app** (o login básico, só e-mail e nome, não precisa de revisão da Google).
 3. Em **Clients > Create client**, crie um do tipo **Web application** (nome "Realfy servidor"). Copie o **Client ID**.
-4. Crie outro do tipo **Android**: pacote `com.realfy.app` e o **SHA-1** que aparece no resumo de qualquer execução do
+4. Crie outro do tipo **Android**: pacote `com.realfyfit.app` e o **SHA-1** que aparece no resumo de qualquer execução do
    GitHub Actions ("SHA-1 do certificado (login Google)"). Quando o app estiver na Play Store, crie mais um cliente
    Android com o SHA-1 da "chave de assinatura do app" da Play Console (a Play assina de novo o app).
 5. No GitHub, em Settings > Secrets and variables > Actions > **Variables**, crie `GOOGLE_WEB_CLIENT_ID` com o Client ID do passo 3.

@@ -16,7 +16,7 @@ import { cors, erroIA, IDS_TACO, json, lerJson, LISTA_TACO, num } from "./comum"
 import { conferirCompra, idDoToken, lerConta } from "./play";
 import { gerarNutricao } from "./nutricao";
 import { Nuvem, rotaConta } from "./nuvem";
-import { paginaExcluirConta, paginaPrivacidade } from "./paginas";
+import { paginaExcluirConta, paginaPrivacidade, paginaTermos } from "./paginas";
 
 export { Guarda, Nuvem };
 
@@ -179,11 +179,12 @@ async function autenticar(req: Request, env: Env, erroDeCodigo: () => Promise<un
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
-    // Páginas públicas exigidas pela Google Play (política de privacidade e exclusão de conta).
+    // Páginas públicas exigidas pela Google Play (política de privacidade, exclusão de conta e termos de uso).
     if (req.method === "GET") {
       const pagina = new URL(req.url).pathname.replace(/\/+$/, "");
       if (pagina === "/privacidade") return paginaPrivacidade(env.CONTATO_EMAIL);
       if (pagina === "/excluir-conta") return paginaExcluirConta(env.CONTATO_EMAIL);
+      if (pagina === "/termos") return paginaTermos(env.CONTATO_EMAIL);
     }
     if (req.method !== "POST") return json({ erro: "Use POST." }, 405);
 

@@ -1,6 +1,7 @@
 // Páginas públicas exigidas pela Google Play, servidas pelo próprio servidor do coach (grátis):
 // - GET /privacidade    política de privacidade (URL vai na Play Console e no app)
 // - GET /excluir-conta  como pedir a exclusão da conta e dos dados (URL vai na Play Console, em Data safety)
+// - GET /termos         termos de uso (URL vai na Play Console, em Conteúdo do app > status de comerciante)
 // O e-mail de contato vem da variável CONTATO_EMAIL do wrangler.toml.
 
 const ATUALIZADA = "8 de dezembro de 2026";
@@ -113,5 +114,54 @@ export function paginaExcluirConta(email: string | undefined): Response {
 </ul>
 <p>Assinatura ativa não é cancelada ao apagar a conta: cancele na Google Play em <strong>Pagamentos e assinaturas</strong>.</p>
 <p><a href="/privacidade">Política de privacidade</a></p>`,
+  );
+}
+
+export function paginaTermos(email: string | undefined): Response {
+  return pagina(
+    "Termos de uso",
+    `<h1>Termos de uso do Realfy</h1>
+<p class="data">Atualizados em ${ATUALIZADA}</p>
+
+<p>Ao usar o Realfy você concorda com estes termos. Se não concordar, não use o app. Dúvidas: ${contato(email)}.</p>
+
+<h2>1. O que é o Realfy</h2>
+<p>O Realfy é um app de treino, alimentação e acompanhamento da evolução. Ele dá orientações <strong>gerais e educativas</strong>. Não é serviço médico, nutricional ou de fisioterapia e não substitui esses profissionais.</p>
+
+<h2>2. Saúde e segurança</h2>
+<ul>
+  <li>Antes de começar exercícios ou mudar a alimentação, principalmente se você tem alguma condição de saúde, está grávida ou toma remédios, procure um médico.</li>
+  <li>Pare o exercício e procure ajuda se sentir dor, tontura, falta de ar ou qualquer sintoma estranho.</li>
+  <li>Você é responsável por executar os exercícios com segurança e respeitar seus limites.</li>
+  <li>O app é destinado a maiores de 18 anos.</li>
+</ul>
+
+<h2>3. Inteligência artificial</h2>
+<p>O coach, a análise da foto do prato e os planos gerados usam inteligência artificial e <strong>podem errar</strong>. Confira as informações e use o bom senso. Se uma resposta parecer errada ou inadequada, use o botão Denunciar. Não use a IA para assuntos fora de treino, alimentação e saúde, nem tente burlar os limites de uso.</p>
+
+<h2>4. Premium e compras</h2>
+<ul>
+  <li>Os recursos Premium e as compras avulsas são pagos pela Google Play, com o preço mostrado na hora da compra.</li>
+  <li>A assinatura renova automaticamente até você cancelar na Google Play, em <strong>Pagamentos e assinaturas</strong>. O cancelamento vale a partir do próximo período.</li>
+  <li>Reembolsos seguem as regras da Google Play e o Código de Defesa do Consumidor.</li>
+  <li>Os recursos com IA têm limites de uso por dia e por mês para manter o serviço funcionando para todos.</li>
+</ul>
+
+<h2>5. Seus dados</h2>
+<p>O uso dos seus dados está explicado na <a href="/privacidade">política de privacidade</a>. Você pode apagar sua conta a qualquer momento: veja <a href="/excluir-conta">como excluir</a>.</p>
+
+<h2>6. Uso proibido</h2>
+<p>Não é permitido copiar, revender ou fazer engenharia reversa do app, atacar o servidor, automatizar pedidos à IA ou usar o Realfy para qualquer fim ilegal. Contas que fizerem isso podem ser bloqueadas.</p>
+
+<h2>7. Disponibilidade e responsabilidade</h2>
+<p>Fazemos o possível para o app funcionar bem, mas ele é oferecido "como está" e pode ter falhas ou ficar fora do ar. Na medida permitida pela lei, o Realfy não se responsabiliza por lesões, danos ou perdas causados pelo uso das orientações do app.</p>
+
+<h2>8. Mudanças</h2>
+<p>Estes termos podem mudar. A data no topo será atualizada e mudanças importantes serão avisadas no app.</p>
+
+<h2>9. Lei aplicável</h2>
+<p>Estes termos seguem as leis do Brasil.</p>
+
+<p><a href="/privacidade">Política de privacidade</a> · <a href="/excluir-conta">Excluir conta</a></p>`,
   );
 }

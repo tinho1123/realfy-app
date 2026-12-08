@@ -16,6 +16,17 @@ export interface Regra {
   aviso: string;
 }
 
+export type Denuncia = {
+  id: number;
+  quando: number;
+  usuario: string;
+  /** "coach" ou "nutricao". */
+  onde: string;
+  motivo: string;
+  resposta: string;
+  pergunta: string;
+};
+
 /** Hora de Brasília (UTC-3): o "dia" vira à meia-noite daqui, não de Londres. */
 const FUSO_SEG = -3 * 3600;
 
@@ -35,6 +46,28 @@ export class Guarda extends DurableObject {
     ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS cont (chave TEXT PRIMARY KEY, n INTEGER NOT NULL, expira INTEGER NOT NULL)`);
     ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS gasto (mes TEXT PRIMARY KEY, usd REAL NOT NULL)`);
     ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS acesso (produto TEXT PRIMARY KEY, ok INTEGER NOT NULL, ate INTEGER NOT NULL, motivo TEXT)`);
+    ctx.storage.sql.exec(
+      `CREATE TABLE IF NOT EXISTS denuncia (id INTEGER PRIMARY KEY AUTOINCREMENT, quando INTEGER NOT NULL, usuario TEXT NOT NULL, onde TEXT NOT NULL, motivo TEXT NOT NULL, resposta TEXT NOT NULL, pergunta TEXT NOT NULL)`,
+    );
+  }
+
+  /** Guarda uma denúncia de resposta da IA (exigência da Google Play). Mantém as 500 mais novas. */
+  guardarDenuncia(d: Omit<Denuncia, "id" | "quando">) {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO denuncia (quando, usuario, onde, motivo, resposta, pergunta) VALUES (?, ?, ?, ?, ?, ?)`,
+      Date.now(),
+      d.usuario,
+      d.onde,
+      d.motivo,
+      d.resposta,
+      d.pergunta,
+    );
+    this.ctx.storage.sql.exec(`DELETE FROM denuncia WHERE id NOT IN (SELECT id FROM denuncia ORDER BY id DESC LIMIT 500)`);
+  }
+
+  /** As denúncias mais novas primeiro. */
+  listarDenuncias(limite: number): Denuncia[] {
+    return this.ctx.storage.sql.exec<Denuncia>(`SELECT * FROM denuncia ORDER BY id DESC LIMIT ?`, limite).toArray();
   }
 
   private ler(chave: string): number {

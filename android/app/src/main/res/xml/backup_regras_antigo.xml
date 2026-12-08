@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup até o Android 11: as mesmas regras de backup_regras.xml. -->
+<full-backup-content>
+    <exclude domain="root" path="app_flutter/segredos.json"/>
+    <exclude domain="root" path="app_flutter/segredos.json.tmp"/>
+    <exclude domain="root" path="app_flutter/fotos"/>
+</full-backup-content>

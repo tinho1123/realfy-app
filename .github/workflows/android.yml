@@ -46,6 +46,7 @@ jobs:
       # ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
       # Com a mesma chave, cada APK novo instala por cima do anterior sem perder os dados.
       - name: Preparar assinatura
+        id: assinatura
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -57,6 +58,7 @@ jobs:
             exit 0
           fi
           echo "$KS" | base64 -d > android/app/realfy-release.jks
+          echo "assinado=true" >> "$GITHUB_OUTPUT"
           printf 'storeFile=realfy-release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS_PASS" "$ALIAS" "$KEY_PASS" > android/key.properties
           # Impressão digital (SHA-1) do certificado: é pública e vai no cliente Android do login Google.
           SHA1=$(keytool -list -v -keystore android/app/realfy-release.jks -storepass "$KS_PASS" -alias "$ALIAS" | grep -m1 'SHA1:' | sed 's/.*SHA1: *//')
@@ -84,6 +86,31 @@ jobs:
           name: ${{ steps.versao.outputs.arquivo }}
           path: ${{ steps.versao.outputs.arquivo }}.apk
           retention-days: 30
+      # A Play Store só aceita o pacote .aab (Android App Bundle), não o .apk.
+      # Sai junto nos Artifacts da execução da main, assinado com a mesma chave (chave de upload da Play).
+      # Sem a chave nos Secrets não gera: a Play recusaria um pacote assinado com a chave de debug.
+      - name: Compilar pacote da Play Store (.aab)
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.assinatura.outputs.assinado == 'true'
+        run: >
+          flutter build appbundle --release
+          --build-name=${{ steps.versao.outputs.nome }}
+          --build-number=${{ steps.versao.outputs.build }}
+          --dart-define=APP_VERSAO=${{ steps.versao.outputs.nome }}
+          --dart-define=APP_BUILD=${{ steps.versao.outputs.build }}
+          --dart-define=COACH_URL=${{ vars.COACH_URL }}
+          --dart-define=COBRANCA_REAL=${{ vars.COBRANCA_REAL || 'false' }}
+          --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          && mv build/app/outputs/bundle/release/app-release.aab ${{ steps.versao.outputs.arquivo }}.aab
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.assinatura.outputs.assinado == 'true'
+        with:
+          name: ${{ steps.versao.outputs.arquivo }}-playstore
+          path: ${{ steps.versao.outputs.arquivo }}.aab
+          retention-days: 30
+      # Apaga a chave de assinatura do disco do servidor do GitHub assim que os builds terminam.
+      - name: Apagar chave do disco
+        if: always()
+        run: rm -f android/app/realfy-release.jks android/key.properties
       - name: Publicar Release
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:

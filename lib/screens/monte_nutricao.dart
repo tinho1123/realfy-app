@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +11,7 @@ import '../servicos/nutricao_ia.dart';
 import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
+import '../widgets/denuncia.dart';
 import '../widgets/tema.dart';
 import 'coach.dart' show coachUrl;
 import 'premium.dart';
@@ -346,6 +349,16 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
         label: const Text('Gerar um plano novo'),
       ),
       Pequeno('Tem doença, está grávida ou toma remédio? Confirme o plano com um nutricionista ou médico presencial.', muted: true),
+      // Regra da Google Play: o conteúdo gerado pela IA pode ser denunciado sem sair do app.
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          style: TextButton.styleFrom(foregroundColor: c.muted),
+          onPressed: () => denunciarRespostaIA(context, credencial: s.credencial('nutricao'), onde: 'nutricao', resposta: jsonEncode(s.planoNutricao)),
+          icon: const Icon(Icons.flag_outlined, size: 18),
+          label: const Text('Denunciar este plano'),
+        ),
+      ),
     ];
   }
 }

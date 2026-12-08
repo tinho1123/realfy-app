@@ -7,6 +7,7 @@ import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import '../util/versao.dart';
 import 'abertura.dart';
+import 'coach.dart' show coachUrl, paginaDoServidor;
 import 'conta.dart';
 import 'lembretes.dart';
 import 'premium.dart';
@@ -128,6 +129,10 @@ class TelaPerfil extends StatelessWidget {
                   muted: true,
                 ),
                 TextButton(onPressed: () => _reverApresentacao(context), child: const Text('Ver a apresentação de novo')),
+                if (coachUrl.isNotEmpty) ...[
+                  Link('Política de privacidade', paginaDoServidor('privacidade')),
+                  Link('Como excluir a conta', paginaDoServidor('excluir-conta')),
+                ],
               ],
             ),
           ], 14),

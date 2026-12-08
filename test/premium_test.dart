@@ -11,6 +11,7 @@ import 'package:realfy/models/dia.dart';
 import 'package:realfy/models/perfil.dart';
 import 'package:realfy/screens/monte_nutricao.dart';
 import 'package:realfy/screens/premium.dart';
+import 'package:realfy/servicos/cofre.dart';
 import 'package:realfy/servicos/compras.dart';
 import 'package:realfy/state/diario.dart';
 import 'package:realfy/widgets/tema.dart';
@@ -65,7 +66,8 @@ void main() {
   });
 
   test('premium libera tudo e manda o token da assinatura; código de acesso tem prioridade', () async {
-    final repo = _RepoMemoria(), s = Diario(repo);
+    // Os tokens das compras ficam no cofre (fora do backup do Android), não no repositório.
+    final repo = _RepoMemoria(), cofre = Cofre.memoria(), s = Diario(repo, cofre: cofre);
     await s.carregar();
     s.registrarCompra(const Compra(produtoPremium, 'tok-premium-abc'));
     expect(s.premium, isTrue);
@@ -75,9 +77,10 @@ void main() {
     expect(s.credencial('nutricao'), 'Play realfy_premium tok-premium-abc');
 
     // salvo no celular
-    final s2 = Diario(repo);
+    final s2 = Diario(repo, cofre: cofre);
     await s2.carregar();
     expect(s2.credencial('foto'), 'Play realfy_premium tok-premium-abc');
+    expect(repo.cfg.values.any((v) => v.contains('tok-premium-abc')), isFalse);
 
     s2.setCodigoCoach('segredo');
     expect(s2.credencial('coach'), 'Bearer segredo');

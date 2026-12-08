@@ -12,10 +12,11 @@
 //   Premium (assinatura) libera coach, foto e nutrição; "monte_sua_nutricao" libera só a nutrição.
 import Anthropic from "@anthropic-ai/sdk";
 import { custoUSD, filtrarMensagem, Guarda, mesAtual, pareceImagem, type Regra } from "./guarda";
-import { cors, erroIA, IDS_TACO, json, LISTA_TACO, num } from "./comum";
+import { cors, erroIA, IDS_TACO, json, lerJson, LISTA_TACO, num } from "./comum";
 import { conferirCompra, idDoToken, lerConta } from "./play";
 import { gerarNutricao } from "./nutricao";
 import { Nuvem, rotaConta } from "./nuvem";
+import { paginaExcluirConta, paginaPrivacidade } from "./paginas";
 
 export { Guarda, Nuvem };
 
@@ -44,6 +45,8 @@ interface Env {
   // Login com Google e dados na nuvem (rotas /conta/*).
   GOOGLE_CLIENT_ID?: string;
   NUVEM: DurableObjectNamespace<Nuvem>;
+  /** E-mail de contato mostrado na política de privacidade e na página de exclusão de conta. */
+  CONTATO_EMAIL?: string;
 }
 
 type Recurso = "coach" | "foto" | "nutricao";
@@ -176,6 +179,12 @@ async function autenticar(req: Request, env: Env, erroDeCodigo: () => Promise<un
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+    // Páginas públicas exigidas pela Google Play (política de privacidade e exclusão de conta).
+    if (req.method === "GET") {
+      const pagina = new URL(req.url).pathname.replace(/\/+$/, "");
+      if (pagina === "/privacidade") return paginaPrivacidade(env.CONTATO_EMAIL);
+      if (pagina === "/excluir-conta") return paginaExcluirConta(env.CONTATO_EMAIL);
+    }
     if (req.method !== "POST") return json({ erro: "Use POST." }, 405);
 
     const geral = env.GUARDA.get(env.GUARDA.idFromName("geral"));
@@ -199,6 +208,12 @@ export default {
     if (acesso instanceof Response) return acesso;
 
     const rota = new URL(req.url).pathname.replace(/\/+$/, "");
+    // Denúncia de resposta da IA (Google Play exige) e a lista delas para o dono.
+    if (rota.endsWith("/denunciar")) return denunciar(req, env, acesso);
+    if (rota.endsWith("/denuncias")) {
+      if (!acesso.dono) return json({ erro: "Só o dono vê as denúncias." }, 403);
+      return json({ denuncias: await env.GUARDA.get(env.GUARDA.idFromName("denuncias")).listarDenuncias(100) });
+    }
     const recurso: Recurso = rota.endsWith("/foto") ? "foto" : rota.endsWith("/nutricao") ? "nutricao" : "coach";
     if (!acesso.recursos.has(recurso)) return json({ erro: NOME_RECURSO[recurso] + " faz parte do Realfy Premium." }, 403);
     const foto = recurso === "foto";
@@ -241,12 +256,9 @@ export default {
 
     if (foto) return analisarFoto(req, env, client, gastar);
 
-    let body: { contexto?: unknown; messages?: unknown };
-    try {
-      body = await req.json();
-    } catch {
-      return json({ erro: "JSON inválido." }, 400);
-    }
+    const lido = await lerJson<{ contexto?: unknown; messages?: unknown }>(req, MAX_CORPO_CHAT);
+    if (!lido.ok) return json({ erro: lido.grande ? "Mensagem grande demais." : "JSON inválido." }, lido.grande ? 413 : 400);
+    const body = lido.valor ?? {};
     // Validação: só texto, tamanhos limitados, papéis conhecidos.
     const contexto = typeof body.contexto === "string" ? body.contexto.slice(0, 6000) : "";
     const raw = Array.isArray(body.messages) ? body.messages.slice(-16) : [];
@@ -257,7 +269,8 @@ export default {
     }
     while (messages.length && messages[0].role !== "user") messages.shift();
     if (!messages.length || messages[messages.length - 1].role !== "user") return json({ erro: "Mensagem vazia." }, 400);
-    const ultima = raw[raw.length - 1]?.content as string;
+    // Usa a última mensagem já validada (o último item cru pode não ser texto).
+    const ultima = messages[messages.length - 1].content as string;
     if (ultima.length > MAX_MSG) return json({ erro: `Mensagem longa demais (máximo ${MAX_MSG} caracteres).` }, 400);
 
     // 6) Assunto fora do Realfy (programação, tentar mudar as regras): responde sem chamar a IA.
@@ -287,14 +300,34 @@ export default {
   },
 };
 
+const MOTIVOS = ["ofensiva", "perigosa", "errada", "outro"] as const;
+
+/** POST /denunciar  { onde: "coach"|"nutricao", motivo, resposta, pergunta? }  →  { ok: true } */
+async function denunciar(req: Request, env: Env, acesso: Acesso): Promise<Response> {
+  const limite = await env.GUARDA.get(env.GUARDA.idFromName("u:" + acesso.usuario)).consumir([
+    { chave: "denuncia:dia", limite: 20, janela: 86400, aviso: "Você já mandou muitas denúncias hoje. Obrigado! Tente amanhã." },
+  ]);
+  if (limite) return json({ erro: limite }, 429);
+  const lido = await lerJson<{ onde?: unknown; motivo?: unknown; resposta?: unknown; pergunta?: unknown }>(req, 20_000);
+  if (!lido.ok) return json({ erro: lido.grande ? "Denúncia grande demais." : "JSON inválido." }, lido.grande ? 413 : 400);
+  const b = lido.valor ?? {};
+  const resposta = typeof b.resposta === "string" ? b.resposta.trim().slice(0, 4000) : "";
+  if (!resposta) return json({ erro: "Faltou a resposta denunciada." }, 400);
+  await env.GUARDA.get(env.GUARDA.idFromName("denuncias")).guardarDenuncia({
+    usuario: acesso.usuario,
+    onde: b.onde === "nutricao" ? "nutricao" : "coach",
+    motivo: MOTIVOS.find((m) => m === b.motivo) ?? "outro",
+    resposta,
+    pergunta: typeof b.pergunta === "string" ? b.pergunta.trim().slice(0, 1000) : "",
+  });
+  return json({ ok: true });
+}
+
 /** POST /foto  { tipo: "image/jpeg", imagem: "<base64>" }  →  { itens: [...], obs } */
 async function analisarFoto(req: Request, env: Env, client: Anthropic, gastar: (u: Anthropic.Usage) => Promise<unknown>): Promise<Response> {
-  let body: { tipo?: unknown; imagem?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return json({ erro: "JSON inválido." }, 400);
-  }
+  const lido = await lerJson<{ tipo?: unknown; imagem?: unknown }>(req, MAX_CORPO_FOTO);
+  if (!lido.ok) return json({ erro: lido.grande ? "Foto grande demais." : "JSON inválido." }, lido.grande ? 413 : 400);
+  const body = lido.valor ?? {};
   const tipo = TIPOS_IMAGEM.find((t) => t === body.tipo);
   const imagem = typeof body.imagem === "string" ? body.imagem.replace(/\s/g, "") : "";
   if (!tipo || !imagem) return json({ erro: "Mande a foto em JPEG, PNG ou WebP." }, 400);

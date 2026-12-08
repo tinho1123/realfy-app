@@ -13,6 +13,7 @@ import 'screens/nutricao.dart';
 import 'screens/progresso.dart';
 import 'screens/treino.dart';
 import 'screens/triagem.dart';
+import 'servicos/cofre.dart';
 import 'servicos/compras.dart';
 import 'servicos/notificacoes.dart';
 import 'servicos/nuvem.dart';
@@ -27,8 +28,11 @@ Future<void> main() async {
   // Cobrança: modo de teste até a Play Console existir (ligar com --dart-define=COBRANCA_REAL=true).
   final loja = cobrancaRealLigada ? (LojaPlay()..iniciar()) : LojaTeste();
   // Dados no celular + backup na nuvem quando a pessoa entra com a conta Google.
-  final nuvem = Sincronizador(await SharedPreferences.getInstance());
-  final diario = Diario(RepositorioSincronizado(RepositorioLocal(), nuvem.marcar), loja: loja, nuvem: nuvem);
+  final sp = await SharedPreferences.getInstance();
+  // Segredos (sessão, código do dono, tokens de compra) num arquivo fora do backup do Android.
+  final cofre = await Cofre.abrir(sp);
+  final nuvem = Sincronizador(sp, cofre: cofre);
+  final diario = Diario(RepositorioSincronizado(RepositorioLocal(), nuvem.marcar), loja: loja, nuvem: nuvem, cofre: cofre);
   await diario.carregar();
   nuvem.aoReceber = diario.recarregarDaNuvem;
   WidgetsBinding.instance.addObserver(nuvem);

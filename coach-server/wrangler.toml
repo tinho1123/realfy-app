@@ -36,6 +36,10 @@ PRODUTO_NUTRICAO = "monte_sua_nutricao"
 # Google Cloud. Não é segredo (vai dentro do app também). Vazio = login desligado.
 GOOGLE_CLIENT_ID = ""
 
+# E-mail de contato da política de privacidade (/privacidade) e da página de exclusão de conta
+# (/excluir-conta). As duas URLs vão na Play Console. Não é segredo: aparece nas páginas.
+CONTATO_EMAIL = ""
+
 # Contadores das travas (Durable Object com SQLite, incluído no plano grátis).
 [[durable_objects.bindings]]
 name = "GUARDA"

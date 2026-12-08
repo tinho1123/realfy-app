@@ -7,6 +7,7 @@ import '../logic/regras.dart';
 import '../models/dia.dart';
 import '../state/diario.dart';
 import '../widgets/comuns.dart';
+import '../widgets/denuncia.dart';
 import '../widgets/digitando.dart';
 import '../widgets/tema.dart';
 import 'premium.dart';
@@ -15,6 +16,12 @@ import 'premium.dart';
 ///   flutter build apk --dart-define=COACH_URL=https://realfy-coach.SEU-USUARIO.workers.dev
 /// A chave da API da IA fica SÓ no servidor. O app nunca vê a chave.
 const coachUrl = String.fromEnvironment('COACH_URL');
+
+/// Endereço de uma página pública do servidor (ex.: "privacidade", "excluir-conta").
+String paginaDoServidor(String pagina) {
+  final u = Uri.parse(coachUrl);
+  return u.replace(path: '${u.path.replaceAll(RegExp(r'/+$'), '')}/$pagina').toString();
+}
 
 class TelaCoach extends StatefulWidget {
   final Diario s;
@@ -146,7 +153,7 @@ class _TelaCoachState extends State<TelaCoach> {
             ],
           ),
           if (s.chat.isEmpty) Center(child: Pequeno('Nenhuma conversa ainda.', muted: true)),
-          for (final m in s.chat)
+          for (final (i, m) in s.chat.indexed)
             Align(
               alignment: m.role == 'user' ? Alignment.centerRight : (m.role == 'sys' ? Alignment.center : Alignment.centerLeft),
               child: Container(
@@ -159,10 +166,38 @@ class _TelaCoachState extends State<TelaCoach> {
                         border: m.role == 'user' ? null : Border.all(color: c.line),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                child: Text(
-                  m.content,
-                  style: TextStyle(color: m.role == 'user' ? c.accentInk : (m.role == 'sys' ? c.muted : c.ink), fontSize: m.role == 'sys' ? 12 : 15),
-                ),
+                child: m.role != 'assistant'
+                    ? Text(
+                        m.content,
+                        style: TextStyle(color: m.role == 'user' ? c.accentInk : c.muted, fontSize: m.role == 'sys' ? 12 : 15),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(m.content, style: TextStyle(color: c.ink, fontSize: 15)),
+                          // Regra da Google Play: toda resposta da IA pode ser denunciada sem sair do app.
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
+                              style: TextButton.styleFrom(
+                                foregroundColor: c.muted,
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(horizontal: 6),
+                                textStyle: const TextStyle(fontSize: 12),
+                              ),
+                              onPressed: () => denunciarRespostaIA(
+                                context,
+                                credencial: s.credencial('coach'),
+                                onde: 'coach',
+                                resposta: m.content,
+                                pergunta: s.chat.take(i).lastWhere((x) => x.role == 'user', orElse: () => ChatMsg('user', '')).content,
+                              ),
+                              icon: const Icon(Icons.flag_outlined, size: 16),
+                              label: const Text('Denunciar'),
+                            ),
+                          ),
+                        ],
+                      ),
               ),
             ),
           if (_pendente) const BalaoDigitando(),
@@ -182,10 +217,18 @@ class _TelaCoachState extends State<TelaCoach> {
               FilledButton(onPressed: _pendente ? null : _enviar, child: const Text('Enviar')),
             ],
           ),
-          if (s.chat.isNotEmpty)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(onPressed: () => s.setChat([]), child: const Text('Limpar conversa')),
+          if (s.chat.isNotEmpty || s.acessoDono)
+            Wrap(
+              spacing: 8,
+              children: [
+                if (s.chat.isNotEmpty) TextButton(onPressed: () => s.setChat([]), child: const Text('Limpar conversa')),
+                if (s.acessoDono)
+                  TextButton.icon(
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaDenuncias(credencial: s.credencial('coach')!))),
+                    icon: const Icon(Icons.flag_outlined, size: 18),
+                    label: const Text('Denúncias recebidas'),
+                  ),
+              ],
             ),
         ],
       );

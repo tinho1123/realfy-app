@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup do Android 12 em diante (Google Drive e troca de celular).
+     Tudo do app entra, menos os segredos (lib/servicos/cofre.dart).
+     As fotos de progresso ficam fora do backup na nuvem (limite de 25 MB do Google), mas vão na troca de celular. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_flutter/segredos.json"/>
+        <exclude domain="root" path="app_flutter/segredos.json.tmp"/>
+        <exclude domain="root" path="app_flutter/fotos"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_flutter/segredos.json"/>
+        <exclude domain="root" path="app_flutter/segredos.json.tmp"/>
+    </device-transfer>
+</data-extraction-rules>

@@ -9,6 +9,7 @@ import '../logic/regras.dart';
 import '../models/dia.dart';
 import '../models/perfil.dart';
 import '../models/treino_personalizado.dart';
+import '../servicos/cofre.dart';
 import '../servicos/compras.dart';
 import '../servicos/notificacoes.dart';
 import '../servicos/nuvem.dart';
@@ -21,7 +22,10 @@ class Diario extends ChangeNotifier {
 
   /// Backup na nuvem (login com Google). Nulo nos testes que não usam.
   final Sincronizador? nuvem;
-  Diario(this.repo, {Loja? loja, this.nuvem}) : loja = loja ?? LojaTeste();
+
+  /// Segredos (código do dono, tokens das compras): fora do backup do Android.
+  final Cofre cofre;
+  Diario(this.repo, {Loja? loja, this.nuvem, Cofre? cofre}) : loja = loja ?? LojaTeste(), cofre = cofre ?? Cofre.memoria();
 
   Map<String, Dia> dias = {};
   List<ChatMsg> chat = [];
@@ -96,7 +100,7 @@ class Diario extends ChangeNotifier {
   Future<void> carregar() async {
     dias = await repo.carregarDias();
     chat = await repo.carregarChat();
-    codigoCoach = await repo.lerConfig('codigo_coach');
+    codigoCoach = cofre.ler('codigo_coach');
     nome = await repo.lerConfig('nome');
     tema = await repo.lerConfig('tema') ?? 'sistema';
     apresentado = await repo.lerConfig('apresentado') == '1';
@@ -119,7 +123,7 @@ class Diario extends ChangeNotifier {
       compras = ((jsonDecode(await repo.lerConfig('compras') ?? '[]') as List).cast<String>()).toSet();
     } catch (_) {}
     try {
-      tokens = Map<String, String>.from(jsonDecode(await repo.lerConfig('compras_tokens') ?? '{}'));
+      tokens = Map<String, String>.from(jsonDecode(cofre.ler('compras_tokens') ?? '{}'));
     } catch (_) {}
     try {
       final pn = await repo.lerConfig('nutricao_plano');
@@ -188,7 +192,7 @@ class Diario extends ChangeNotifier {
   void _salvarCompras() {
     notifyListeners();
     repo.salvarConfig('compras', jsonEncode(compras.toList()));
-    repo.salvarConfig('compras_tokens', jsonEncode(tokens));
+    cofre.gravar('compras_tokens', jsonEncode(tokens));
   }
 
   /// Guarda o plano alimentar que o servidor gerou.
@@ -323,7 +327,7 @@ class Diario extends ChangeNotifier {
   void setCodigoCoach(String? c) {
     codigoCoach = (c == null || c.isEmpty) ? null : c;
     notifyListeners();
-    repo.salvarConfig('codigo_coach', codigoCoach);
+    cofre.gravar('codigo_coach', codigoCoach);
   }
 
   void setModoRefeicao(String m) {

@@ -27,3 +27,36 @@ export function erroIA(e: unknown): Response {
   return json({ erro: "Falha ao falar com a IA." }, 502);
 }
 
+
+/**
+ * Lê o corpo JSON sem passar de [max] bytes, mesmo quando o app não manda (ou mente no)
+ * "content-length". Devolve null se for grande demais ou não for JSON válido.
+ */
+export async function lerJson<T = unknown>(req: Request, max: number): Promise<{ ok: true; valor: T } | { ok: false; grande: boolean }> {
+  if (Number(req.headers.get("content-length") || "0") > max) return { ok: false, grande: true };
+  if (!req.body) return { ok: false, grande: false };
+  const leitor = req.body.getReader();
+  const partes: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await leitor.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await leitor.cancel();
+      return { ok: false, grande: true };
+    }
+    partes.push(value);
+  }
+  const tudo = new Uint8Array(total);
+  let pos = 0;
+  for (const p of partes) {
+    tudo.set(p, pos);
+    pos += p.byteLength;
+  }
+  try {
+    return { ok: true, valor: JSON.parse(new TextDecoder().decode(tudo)) as T };
+  } catch {
+    return { ok: false, grande: false };
+  }
+}

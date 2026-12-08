@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../screens/coach.dart' show coachUrl;
+import 'cofre.dart';
 
 /// ID do cliente OAuth "Aplicativo da Web" do Google Cloud (o mesmo de GOOGLE_CLIENT_ID no servidor).
 /// Vem na compilação: `--dart-define=GOOGLE_WEB_CLIENT_ID=...`. Vazio = login desligado nesta versão.
@@ -175,8 +176,12 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
 
   final Duration espera;
 
-  Sincronizador(this.sp, {ApiNuvem Function(String sessao)? criarApi, this.espera = const Duration(seconds: 20)})
-    : criarApi = criarApi ?? ((s) => ApiNuvemHttp(s));
+  /// A sessão (segredo) fica no cofre, fora do backup do Android.
+  final Cofre cofre;
+
+  Sincronizador(this.sp, {ApiNuvem Function(String sessao)? criarApi, this.espera = const Duration(seconds: 20), Cofre? cofre})
+    : criarApi = criarApi ?? ((s) => ApiNuvemHttp(s)),
+      cofre = cofre ?? Cofre.memoria();
 
   static const _kSessao = 'nuvem:sessao', _kEmail = 'nuvem:email', _kRev = 'nuvem:rev', _kFeita = 'nuvem:feita';
   static const _kPend = 'nuvem:pend', _kTempos = 'nuvem:tempos', _kUltima = 'nuvem:ultima', _kConectadoEm = 'nuvem:conectado_em', _kConta = 'nuvem:conta';
@@ -187,7 +192,7 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
   Future<int>? _rodando;
 
   String? get email => sp.getString(_kEmail);
-  bool get conectado => sp.getString(_kSessao) != null;
+  bool get conectado => cofre.ler(_kSessao) != null;
   DateTime? get ultima => DateTime.tryParse(sp.getString(_kUltima) ?? '');
   int get pendentes => _pend.length;
 
@@ -227,7 +232,7 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
       await sp.setInt(_kConectadoEm, DateTime.now().millisecondsSinceEpoch);
     }
     await sp.setString(_kConta, conta);
-    await sp.setString(_kSessao, sessao);
+    await cofre.gravar(_kSessao, sessao);
     await sp.setString(_kEmail, email);
     notifyListeners();
     return sincronizar();
@@ -235,14 +240,15 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Sai da conta. Os dados continuam no celular (e a marca de qual conta foi, para voltar sem perder nada).
   Future<void> desconectar({bool avisarServidor = true}) async {
-    final s = sp.getString(_kSessao);
+    final s = cofre.ler(_kSessao);
     _timer?.cancel();
     if (s != null && avisarServidor) {
       try {
         await criarApi(s).sair();
       } catch (_) {}
     }
-    for (final k in [_kSessao, _kEmail, _kUltima]) {
+    await cofre.gravar(_kSessao, null);
+    for (final k in [_kEmail, _kUltima]) {
       await sp.remove(k);
     }
     erro = null;
@@ -251,7 +257,7 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Apaga a conta e tudo o que está na nuvem. O celular continua com os dados.
   Future<void> apagarConta() async {
-    final s = sp.getString(_kSessao);
+    final s = cofre.ler(_kSessao);
     if (s == null) return;
     await criarApi(s).apagarConta();
     await desconectar(avisarServidor: false);
@@ -269,7 +275,7 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<int> _sincronizar() async {
-    final api = criarApi(sp.getString(_kSessao)!);
+    final api = criarApi(cofre.ler(_kSessao)!);
     sincronizando = true;
     notifyListeners();
     var mudou = 0;

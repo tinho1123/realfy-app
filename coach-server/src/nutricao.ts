@@ -2,7 +2,7 @@
 // com trocas e lista de compras), usando alimentos da Tabela TACO para o app fazer as contas.
 // Limite por mês (padrão: 1 plano + 3 ajustes): a vez é reservada antes da IA e devolvida se falhar.
 import Anthropic from "@anthropic-ai/sdk";
-import { erroIA, IDS_TACO, json, LISTA_TACO, num } from "./comum";
+import { erroIA, IDS_TACO, json, LISTA_TACO, num, lerJson } from "./comum";
 import { filtrarMensagem, type Guarda } from "./guarda";
 
 interface EnvNutri {
@@ -132,12 +132,9 @@ export async function gerarNutricao(
   dono: boolean,
   gastar: (u: Anthropic.Usage) => Promise<unknown>,
 ): Promise<Response> {
-  let body: any;
-  try {
-    body = await req.json();
-  } catch {
-    return json({ erro: "JSON inválido." }, 400);
-  }
+  const lido = await lerJson<any>(req, 100_000);
+  if (!lido.ok) return json({ erro: lido.grande ? "Pedido grande demais." : "JSON inválido." }, lido.grande ? 413 : 400);
+  const body = lido.valor;
   const limGerar = dono ? 99 : num(env.NUTRI_GERAR_MES, 1);
   const limAjuste = dono ? 99 : num(env.NUTRI_AJUSTE_MES, 3);
   const [usouGerar, usouAjuste] = await Promise.all([guarda.usoDoMes("nutri:gerar", mes), guarda.usoDoMes("nutri:ajuste", mes)]);

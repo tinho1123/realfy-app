@@ -12,7 +12,7 @@
 //   Premium (assinatura) libera coach, foto e nutrição; "monte_sua_nutricao" libera só a nutrição.
 import Anthropic from "@anthropic-ai/sdk";
 import { custoUSD, filtrarMensagem, Guarda, mesAtual, pareceImagem, type Regra } from "./guarda";
-import { cors, erroIA, IDS_TACO, json, LISTA_TACO, num } from "./comum";
+import { cors, erroIA, IDS_TACO, json, lerJson, LISTA_TACO, num } from "./comum";
 import { conferirCompra, idDoToken, lerConta } from "./play";
 import { gerarNutricao } from "./nutricao";
 import { Nuvem, rotaConta } from "./nuvem";
@@ -241,12 +241,9 @@ export default {
 
     if (foto) return analisarFoto(req, env, client, gastar);
 
-    let body: { contexto?: unknown; messages?: unknown };
-    try {
-      body = await req.json();
-    } catch {
-      return json({ erro: "JSON inválido." }, 400);
-    }
+    const lido = await lerJson<{ contexto?: unknown; messages?: unknown }>(req, MAX_CORPO_CHAT);
+    if (!lido.ok) return json({ erro: lido.grande ? "Mensagem grande demais." : "JSON inválido." }, lido.grande ? 413 : 400);
+    const body = lido.valor ?? {};
     // Validação: só texto, tamanhos limitados, papéis conhecidos.
     const contexto = typeof body.contexto === "string" ? body.contexto.slice(0, 6000) : "";
     const raw = Array.isArray(body.messages) ? body.messages.slice(-16) : [];
@@ -257,7 +254,8 @@ export default {
     }
     while (messages.length && messages[0].role !== "user") messages.shift();
     if (!messages.length || messages[messages.length - 1].role !== "user") return json({ erro: "Mensagem vazia." }, 400);
-    const ultima = raw[raw.length - 1]?.content as string;
+    // Usa a última mensagem já validada (o último item cru pode não ser texto).
+    const ultima = messages[messages.length - 1].content as string;
     if (ultima.length > MAX_MSG) return json({ erro: `Mensagem longa demais (máximo ${MAX_MSG} caracteres).` }, 400);
 
     // 6) Assunto fora do Realfy (programação, tentar mudar as regras): responde sem chamar a IA.
@@ -289,12 +287,9 @@ export default {
 
 /** POST /foto  { tipo: "image/jpeg", imagem: "<base64>" }  →  { itens: [...], obs } */
 async function analisarFoto(req: Request, env: Env, client: Anthropic, gastar: (u: Anthropic.Usage) => Promise<unknown>): Promise<Response> {
-  let body: { tipo?: unknown; imagem?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return json({ erro: "JSON inválido." }, 400);
-  }
+  const lido = await lerJson<{ tipo?: unknown; imagem?: unknown }>(req, MAX_CORPO_FOTO);
+  if (!lido.ok) return json({ erro: lido.grande ? "Foto grande demais." : "JSON inválido." }, lido.grande ? 413 : 400);
+  const body = lido.valor ?? {};
   const tipo = TIPOS_IMAGEM.find((t) => t === body.tipo);
   const imagem = typeof body.imagem === "string" ? body.imagem.replace(/\s/g, "") : "";
   if (!tipo || !imagem) return json({ erro: "Mande a foto em JPEG, PNG ou WebP." }, 400);

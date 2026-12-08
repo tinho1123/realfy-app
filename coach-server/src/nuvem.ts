@@ -12,7 +12,7 @@
 //
 // Tudo fica num Durable Object com SQLite, um por pessoa (incluído no plano grátis da Cloudflare).
 import { DurableObject } from "cloudflare:workers";
-import { json } from "./comum";
+import { json, lerJson } from "./comum";
 
 export interface EnvNuvem {
   /** ID do cliente OAuth do tipo "Aplicativo da Web" no Google Cloud (o mesmo que vai no app). */
@@ -225,14 +225,9 @@ export async function rotaConta(
   limitar: (usuario: string) => Promise<string | null>,
 ): Promise<Response> {
   if (!env.GOOGLE_CLIENT_ID) return json({ erro: "O login ainda não foi ativado no servidor." }, 503);
-  const tamanho = Number(req.headers.get("content-length") || "0");
-  if (tamanho > MAX_CORPO) return json({ erro: "Dados grandes demais para enviar de uma vez." }, 413);
-  let body: Record<string, unknown>;
-  try {
-    body = (await req.json()) as Record<string, unknown>;
-  } catch {
-    return json({ erro: "JSON inválido." }, 400);
-  }
+  const lido = await lerJson<Record<string, unknown>>(req, MAX_CORPO);
+  if (!lido.ok) return json({ erro: lido.grande ? "Dados grandes demais para enviar de uma vez." : "JSON inválido." }, lido.grande ? 413 : 400);
+  const body = lido.valor && typeof lido.valor === "object" ? lido.valor : {};
 
   if (rota === "/conta/entrar") {
     const token = typeof body.idToken === "string" ? body.idToken : "";

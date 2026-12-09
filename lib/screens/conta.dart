@@ -7,6 +7,9 @@ import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import 'abertura.dart' show Logo;
 
+/// Primeiro nome do nome da conta Google ("Wellington Carvalho" vira "Wellington").
+String primeiroNomeGoogle(String nome) => nome.trim().split(RegExp(r'\s+')).first;
+
 /// Entra com a conta Google e faz a primeira troca com a nuvem. Devolve a mensagem para mostrar (ou null se cancelou).
 Future<String?> entrarComGoogle(Diario s) async {
   final nuvem = s.nuvem;
@@ -16,9 +19,10 @@ Future<String?> entrarComGoogle(Diario s) async {
     if (token == null) return null;
     final (sessao, email, nomeGoogle) = await ApiNuvemHttp.entrar(token);
     final trouxe = await nuvem.conectar(sessao, email);
+    // Conta nova: já preenche o nome com o primeiro nome da conta Google (dá para trocar na apresentação ou no Perfil).
+    final primeiro = primeiroNomeGoogle(nomeGoogle.trim().isNotEmpty ? nomeGoogle : LoginGoogle.ultimoNome);
+    if ((s.nome ?? '').trim().isEmpty && primeiro.isNotEmpty) s.setNome(primeiro);
     if (nuvem.erro != null) return nuvem.erro;
-    // Conta nova: já preenche o nome com o da conta Google (dá para trocar na apresentação ou no Perfil).
-    if ((s.nome ?? '').trim().isEmpty && nomeGoogle.trim().isNotEmpty) s.setNome(nomeGoogle.trim());
     return trouxe > 0 ? 'Pronto! Seus dados da nuvem voltaram para este celular.' : 'Pronto! O backup automático está ligado.';
   } on ErroNuvem catch (e) {
     return e.msg;

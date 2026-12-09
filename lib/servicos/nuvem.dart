@@ -151,6 +151,9 @@ class ApiNuvemHttp implements ApiNuvem {
 class LoginGoogle {
   static Future<void>? _iniciado;
 
+  /// Nome que aparece na conta Google escolhida no último login (reserva, se o servidor não mandar o nome).
+  static String ultimoNome = '';
+
   static Future<void> _iniciar() => _iniciado ??= GoogleSignIn.instance.initialize(serverClientId: googleWebClientId);
 
   /// Abre a escolha de conta e devolve o ID token. Null = a pessoa cancelou.
@@ -158,6 +161,7 @@ class LoginGoogle {
     await _iniciar();
     try {
       final conta = await GoogleSignIn.instance.authenticate();
+      ultimoNome = conta.displayName ?? '';
       return conta.authentication.idToken;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) return null;

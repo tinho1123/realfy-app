@@ -4,6 +4,7 @@ import 'package:realfy/data/plano.dart';
 import 'package:realfy/data/repositorio.dart';
 import 'package:realfy/logic/regras.dart';
 import 'package:realfy/models/dia.dart';
+import 'package:realfy/screens/conta.dart';
 import 'package:realfy/screens/inicio.dart';
 import 'package:realfy/screens/nutricao.dart';
 import 'package:realfy/screens/progresso.dart';
@@ -105,5 +106,19 @@ void main() {
     expect(find.text('Registrar refeição'), findsOneWidget);
     await t.pumpWidget(_app(s, () => TelaProgresso(s: s, k: quarta)));
     expect(find.text('Recordes e histórico'), findsOneWidget);
+  });
+
+  testWidgets('tela de login obrigatório mostra o botão Entrar com Google', (t) async {
+    final s = await _diario();
+    await t.pumpWidget(
+      MaterialApp(
+        theme: temaRealfy(Cores.claro, Brightness.light),
+        home: TelaLogin(s: s),
+      ),
+    );
+    expect(find.text('Bem-vindo ao Realfy'), findsOneWidget);
+    expect(find.text('Entrar com Google'), findsOneWidget);
+    // Sem login ativado nesta compilação de teste, ninguém fica preso na tela de entrada.
+    expect(s.precisaLogin, isFalse);
   });
 }

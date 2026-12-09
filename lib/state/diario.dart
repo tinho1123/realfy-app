@@ -77,6 +77,9 @@ class Diario extends ChangeNotifier {
   /// Quantos planos e ajustes ainda restam no mês, segundo o servidor (nulo = ainda não perguntou).
   Map<String, int>? restantesNutricao;
 
+  /// Login obrigatório: com o login ativado nesta versão, ninguém passa da tela de entrada sem a conta Google.
+  bool get precisaLogin => nuvem != null && loginDisponivel && !nuvem!.conectado;
+
   /// Quem tem o código de acesso do servidor (o dono do app, para testes) usa tudo.
   bool get acessoDono => codigoCoach != null;
 

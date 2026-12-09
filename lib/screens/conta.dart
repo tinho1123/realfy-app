@@ -5,6 +5,7 @@ import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
+import 'abertura.dart' show Logo;
 
 /// Entra com a conta Google e faz a primeira troca com a nuvem. Devolve a mensagem para mostrar (ou null se cancelou).
 Future<String?> entrarComGoogle(Diario s) async {
@@ -13,14 +14,89 @@ Future<String?> entrarComGoogle(Diario s) async {
   try {
     final token = await LoginGoogle.idToken();
     if (token == null) return null;
-    final (sessao, email) = await ApiNuvemHttp.entrar(token);
+    final (sessao, email, nomeGoogle) = await ApiNuvemHttp.entrar(token);
     final trouxe = await nuvem.conectar(sessao, email);
     if (nuvem.erro != null) return nuvem.erro;
+    // Conta nova: já preenche o nome com o da conta Google (dá para trocar na apresentação ou no Perfil).
+    if ((s.nome ?? '').trim().isEmpty && nomeGoogle.trim().isNotEmpty) s.setNome(nomeGoogle.trim());
     return trouxe > 0 ? 'Pronto! Seus dados da nuvem voltaram para este celular.' : 'Pronto! O backup automático está ligado.';
   } on ErroNuvem catch (e) {
     return e.msg;
   } catch (e) {
     return 'Não deu para entrar agora. Tente de novo.';
+  }
+}
+
+/// Login obrigatório: primeira tela depois da abertura, enquanto a pessoa não entrar com a conta Google.
+/// Ao entrar, os dados da nuvem voltam (celular novo) e o app segue para a apresentação/triagem ou direto para o início.
+class TelaLogin extends StatefulWidget {
+  final Diario s;
+  const TelaLogin({super.key, required this.s});
+  @override
+  State<TelaLogin> createState() => _TelaLoginState();
+}
+
+class _TelaLoginState extends State<TelaLogin> {
+  bool _entrando = false;
+  String? _erro;
+
+  Future<void> _entrar() async {
+    setState(() {
+      _entrando = true;
+      _erro = null;
+    });
+    final msg = await entrarComGoogle(widget.s);
+    if (!mounted) return;
+    // Se entrou, a tela some sozinha (a raiz do app escuta a conta). Se não, mostra o motivo aqui.
+    setState(() {
+      _entrando = false;
+      if (widget.s.nuvem?.conectado != true) _erro = msg;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    return Scaffold(
+      backgroundColor: c.surface,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Spacer(),
+              const Center(child: Logo(tam: 96)),
+              const SizedBox(height: 28),
+              const Center(child: Titulo('Bem-vindo ao Realfy', size: 28)),
+              const SizedBox(height: 12),
+              Text(
+                'Entre com a sua conta Google para começar. Seus treinos, refeições e evolução ficam guardados '
+                'na sua conta: se trocar de celular, é só entrar de novo.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16, height: 1.5, color: c.muted),
+              ),
+              const Spacer(),
+              if (_erro != null) ...[Nota(_erro!, aviso: true), const SizedBox(height: 14)],
+              SizedBox(
+                height: 54,
+                child: FilledButton.icon(
+                  onPressed: _entrando ? null : _entrar,
+                  icon: _entrando ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.login_rounded),
+                  label: Text(_entrando ? 'Entrando…' : 'Entrar com Google', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Usamos só o seu nome e e-mail para identificar a conta. As fotos de progresso ficam só no celular.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, height: 1.4, color: c.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -47,12 +123,17 @@ class _CartaoContaState extends State<CartaoConta> {
     _aviso(msg);
   }
 
+  /// Com login obrigatório, sem conta o app volta para a tela de entrada (fecha o Perfil e o que estiver aberto).
+  void _voltarAoLogin() {
+    if (mounted && widget.s.precisaLogin) Navigator.of(context).popUntil((r) => r.isFirst);
+  }
+
   Future<void> _sair() async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Sair da conta?'),
-        content: const Text('Seus dados continuam neste celular. O backup automático para até você entrar de novo.'),
+        content: const Text('Seus dados continuam neste celular. Para usar o app de novo, entre com a sua conta Google.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sair')),
@@ -64,6 +145,7 @@ class _CartaoContaState extends State<CartaoConta> {
     await widget.s.nuvem?.desconectar();
     await LoginGoogle.esquecer();
     _aviso('Você saiu da conta.');
+    _voltarAoLogin();
   }
 
   Future<void> _apagar() async {
@@ -90,6 +172,7 @@ class _CartaoContaState extends State<CartaoConta> {
       await widget.s.nuvem?.apagarConta();
       await LoginGoogle.esquecer();
       _aviso('Conta e dados da nuvem apagados.');
+      _voltarAoLogin();
     } on ErroNuvem catch (e) {
       _aviso(e.msg);
     } catch (_) {

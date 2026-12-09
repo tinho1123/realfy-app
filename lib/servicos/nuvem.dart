@@ -109,10 +109,10 @@ class ApiNuvemHttp implements ApiNuvem {
     return j;
   }
 
-  /// Troca o ID token da Google por uma sessão do Realfy: (sessão, e-mail).
-  static Future<(String, String)> entrar(String idToken, {http.Client? cliente}) async {
+  /// Troca o ID token da Google por uma sessão do Realfy: (sessão, e-mail, nome da conta Google).
+  static Future<(String, String, String)> entrar(String idToken, {http.Client? cliente}) async {
     final j = await post(cliente ?? http.Client(), 'entrar', {'idToken': idToken});
-    return ('${j['sessao']}', '${j['email']}');
+    return ('${j['sessao']}', '${j['email']}', '${j['nome'] ?? ''}');
   }
 
   @override

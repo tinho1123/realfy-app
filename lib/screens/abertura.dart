@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../servicos/nuvem.dart';
 import '../state/diario.dart';
-import 'conta.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
 import '../widgets/tema.dart';
@@ -255,29 +253,7 @@ class _ApresentacaoState extends State<Apresentacao> {
           decoration: const InputDecoration(hintText: 'Seu nome', prefixIcon: Icon(Icons.person_outline)),
           onSubmitted: (_) => _avancar(),
         ),
-        if (loginDisponivel && widget.s.nuvem?.conectado == false) ...[
-          const SizedBox(height: 22),
-          Center(
-            child: TextButton.icon(
-              onPressed: _entrando ? null : _entrar,
-              icon: const Icon(Icons.cloud_download_outlined),
-              label: Text(_entrando ? 'Entrando…' : 'Já uso o Realfy: entrar com Google'),
-            ),
-          ),
-        ],
       ],
     ),
   );
-
-  bool _entrando = false;
-
-  /// Celular novo: entra com a conta e traz os dados. Se a apresentação já tinha sido feita, o app segue direto.
-  Future<void> _entrar() async {
-    setState(() => _entrando = true);
-    final msg = await entrarComGoogle(widget.s);
-    if (!mounted) return;
-    setState(() => _entrando = false);
-    if ((widget.s.nome ?? '').isNotEmpty) _nome.text = widget.s.nome!;
-    if (msg != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-  }
 }

@@ -13,9 +13,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { custoUSD, filtrarMensagem, Guarda, mesAtual, pareceImagem, type Regra } from "./guarda";
 import { cors, erroIA, IDS_TACO, json, lerJson, LISTA_TACO, num } from "./comum";
-import { conferirCompra, idDoToken, lerConta } from "./play";
+import { type Conferencia, conferirCompra, idDoToken, lerConta } from "./play";
 import { gerarNutricao } from "./nutricao";
-import { Nuvem, rotaConta } from "./nuvem";
+import { type ComprasDaConta, contaDaSessao, Nuvem, rotaConta } from "./nuvem";
 import { paginaExcluirConta, paginaPrivacidade, paginaTermos } from "./paginas";
 
 export { Guarda, Nuvem };
@@ -142,38 +142,96 @@ async function autenticar(req: Request, env: Env, erroDeCodigo: () => Promise<un
     await erroDeCodigo();
     return json({ erro: "Código de acesso inválido." }, 401);
   }
+  // Conta Google logada: vale a compra da Play ligada a ela (assinatura primeiro).
+  if (/^Conta\s/i.test(cab)) {
+    const conta = await contaDaSessao(cab, env);
+    if (!conta) {
+      await erroDeCodigo();
+      return json({ erro: "Sua sessão terminou. Entre com a sua conta Google de novo." }, 401);
+    }
+    const ativos = await produtosAtivos(env, conta);
+    const recursos = recursosDe(env, ativos);
+    if (!recursos.length) return json({ erro: "Esta conta não tem o Realfy Premium." }, 403);
+    return { usuario: "c:" + conta, dono: false, recursos: new Set(recursos) };
+  }
   const play = cab.match(/^Play\s+([a-z0-9_.]{1,64})\s+([A-Za-z0-9._\-]{10,600})$/);
   if (!play) {
     await erroDeCodigo();
-    return json({ erro: "Entre com a sua assinatura ou código de acesso." }, 401);
+    return json({ erro: "Entre com a sua conta Google ou código de acesso." }, 401);
   }
   const [, produto, token] = play;
-  const premium = env.PRODUTO_PREMIUM || "realfy_premium";
-  const nutricao = env.PRODUTO_NUTRICAO || "monte_sua_nutricao";
-  const recursos: Recurso[] = produto === premium ? TODOS : produto === nutricao ? ["nutricao"] : [];
+  const recursos = recursosDe(env, [produto]);
   if (!recursos.length) return json({ erro: "Produto desconhecido." }, 403);
-
-  const usuario = "p:" + (await idDoToken(token));
-  const guarda = env.GUARDA.get(env.GUARDA.idFromName("u:" + usuario));
-  const guardado = await guarda.acessoGuardado(produto);
-  let r: { ok: boolean; motivo: string | null } | null = guardado ? { ok: guardado.ok, motivo: guardado.motivo } : null;
-  if (!r) {
-    const conta = lerConta(env.GOOGLE_PLAY_CONTA);
-    if (!conta) return json({ erro: "As assinaturas ainda não foram ativadas no servidor." }, 503);
-    try {
-      const c = await conferirCompra(conta, env.PACOTE_ANDROID || "com.realfyfit.app", produto, token, produto === premium);
-      await guarda.guardarAcesso(produto, c.ok, c.validoAte, c.motivo);
-      r = { ok: c.ok, motivo: c.motivo ?? null };
-    } catch {
-      return json({ erro: "Não consegui conferir a sua compra na Google Play agora. Tente de novo em instantes." }, 503);
-    }
-  }
-  if (!r?.ok) {
+  const r = await conferirPlay(env, produto, token);
+  if (r instanceof Response) return r;
+  if (!r.ok) {
     // Token que a Google não conhece conta como tentativa errada (força bruta); assinatura vencida não.
-    if (!r || (r.motivo || "").startsWith("Compra não encontrada")) await erroDeCodigo();
-    return json({ erro: r?.motivo || "Compra não encontrada." }, 403);
+    if ((r.motivo || "").startsWith("Compra não encontrada")) await erroDeCodigo();
+    return json({ erro: r.motivo || "Compra não encontrada." }, 403);
   }
-  return { usuario, dono: false, recursos: new Set(recursos) };
+  return { usuario: "p:" + (await idDoToken(token)), dono: false, recursos: new Set(recursos) };
+}
+
+/** O que cada produto libera na IA. */
+function recursosDe(env: Env, produtos: string[]): Recurso[] {
+  if (produtos.includes(env.PRODUTO_PREMIUM || "realfy_premium")) return TODOS;
+  if (produtos.includes(env.PRODUTO_NUTRICAO || "monte_sua_nutricao")) return ["nutricao"];
+  return [];
+}
+
+const PRODUTOS_CONHECIDOS = (env: Env) => [env.PRODUTO_PREMIUM || "realfy_premium", env.PRODUTO_NUTRICAO || "monte_sua_nutricao", "monte_seu_treino"];
+
+/**
+ * Pergunta à Google se a compra vale. O resultado fica guardado no objeto do token por um tempo
+ * (até 1 h na assinatura), para não perguntar a cada mensagem. [semCache] força perguntar de novo.
+ */
+async function conferirPlay(env: Env, produto: string, token: string, semCache = false): Promise<Conferencia | Response> {
+  const guarda = env.GUARDA.get(env.GUARDA.idFromName("u:p:" + (await idDoToken(token))));
+  if (!semCache) {
+    const g = await guarda.acessoGuardado(produto);
+    if (g) return { ok: g.ok, motivo: g.motivo ?? undefined, validoAte: 0 };
+  }
+  const conta = lerConta(env.GOOGLE_PLAY_CONTA);
+  if (!conta) return json({ erro: "As assinaturas ainda não foram ativadas no servidor." }, 503);
+  try {
+    const premium = env.PRODUTO_PREMIUM || "realfy_premium";
+    const c = await conferirCompra(conta, env.PACOTE_ANDROID || "com.realfyfit.app", produto, token, produto === premium);
+    await guarda.guardarAcesso(produto, c.ok, c.validoAte, c.motivo);
+    return c;
+  } catch {
+    return json({ erro: "Não consegui conferir a sua compra na Google Play agora. Tente de novo em instantes." }, 503);
+  }
+}
+
+/** Produtos ligados à conta que valem agora (cada um conferido com a Google, com o resultado guardado). */
+async function produtosAtivos(env: Env, conta: string): Promise<string[]> {
+  const ligados = await env.NUVEM.get(env.NUVEM.idFromName(conta)).comprasDaConta();
+  const out: string[] = [];
+  for (const { produto, token } of ligados) {
+    const r = await conferirPlay(env, produto, token);
+    if (!(r instanceof Response) && r.ok) out.push(produto);
+  }
+  return out;
+}
+
+/** Compras ligadas à conta, para as rotas /conta/*. */
+function comprasDaConta(env: Env): ComprasDaConta {
+  return {
+    ativos: (conta) => produtosAtivos(env, conta),
+    async vincular(conta, produto, token) {
+      if (!PRODUTOS_CONHECIDOS(env).includes(produto)) return { ok: false, erro: "Produto desconhecido.", status: 400 };
+      const c = await conferirPlay(env, produto, token, true);
+      if (c instanceof Response) return { ok: false, erro: "Não consegui conferir a compra agora. Tente de novo.", status: 503 };
+      if (!c.ok) return { ok: false, erro: c.motivo || "Compra não encontrada.", status: 403 };
+      // A compra feita pelo app já vem marcada com a conta; se for de outra conta, recusa.
+      if (c.contaDaCompra && c.contaDaCompra !== conta) return { ok: false, erro: "Esta compra pertence a outra conta do Realfy.", status: 409 };
+      // Sem a marca (compra antiga): vale a primeira conta que ligar.
+      const dona = await env.NUVEM.get(env.NUVEM.idFromName("tok:" + (await idDoToken(token)))).reivindicar(conta);
+      if (dona !== conta) return { ok: false, erro: "Esta compra já está ligada a outra conta Google.", status: 409 };
+      await env.NUVEM.get(env.NUVEM.idFromName(conta)).vincularCompra(produto, token);
+      return { ok: true };
+    },
+  };
 }
 
 export default {
@@ -203,6 +261,7 @@ export default {
           { chave: "nuvem:min", limite: 30, janela: 60, aviso: "Muitas sincronizações seguidas. Tente daqui a um minuto." },
           { chave: "nuvem:dia", limite: 2000, janela: 86400, aviso: "Limite de sincronizações de hoje atingido. Volta amanhã." },
         ]),
+        comprasDaConta(env),
       );
     }
     const acesso = await autenticar(req, env, erroDeCodigo);

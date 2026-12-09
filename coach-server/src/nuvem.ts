@@ -20,6 +20,22 @@ export interface EnvNuvem {
   NUVEM: DurableObjectNamespace<Nuvem>;
 }
 
+/** Confere uma sessão ("Conta <usuario>.<segredo>") e devolve o id da conta, ou null. */
+export async function contaDaSessao(cabecalho: string, env: EnvNuvem): Promise<string | null> {
+  const m = cabecalho.trim().match(/^Conta\s+([0-9a-f]{32})\.([A-Za-z0-9_-]{20,100})$/);
+  if (!m) return null;
+  const ok = await env.NUVEM.get(env.NUVEM.idFromName(m[1])).sessaoValida(await sha256hex(m[2]));
+  return ok ? m[1] : null;
+}
+
+/** Compras da Play ligadas à conta (a conferência com a Google fica em index.ts). */
+export interface ComprasDaConta {
+  /** Produtos ligados à conta que estão valendo agora. */
+  ativos(conta: string): Promise<string[]>;
+  /** Liga uma compra à conta, conferindo com a Google e que não é de outra conta. */
+  vincular(conta: string, produto: string, token: string): Promise<{ ok: true } | { ok: false; erro: string; status: number }>;
+}
+
 export interface Registro {
   chave: string;
   valor: string | null; // null = apagado
@@ -44,6 +60,8 @@ export class Nuvem extends DurableObject {
     ctx.storage.sql.exec(`CREATE INDEX IF NOT EXISTS reg_rev ON reg (rev)`);
     ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS sessao (hash TEXT PRIMARY KEY, criada INTEGER NOT NULL)`);
     ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS info (k TEXT PRIMARY KEY, v TEXT NOT NULL)`);
+    // Compras da Google Play ligadas a esta conta (produto → token).
+    ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS compra (produto TEXT PRIMARY KEY, token TEXT NOT NULL)`);
   }
 
   private info(k: string): string | null {
@@ -82,6 +100,30 @@ export class Nuvem extends DurableObject {
     }
     if (agora - r[0].criada > 86_400_000) this.ctx.storage.sql.exec(`UPDATE sessao SET criada = ? WHERE hash = ?`, agora, hash);
     return true;
+  }
+
+  /** Liga uma compra da Play a esta conta (a mais nova do mesmo produto vale). */
+  vincularCompra(produto: string, token: string) {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO compra (produto, token) VALUES (?, ?) ON CONFLICT(produto) DO UPDATE SET token = excluded.token`,
+      produto,
+      token,
+    );
+  }
+
+  comprasDaConta(): { produto: string; token: string }[] {
+    return this.ctx.storage.sql.exec<{ produto: string; token: string }>(`SELECT produto, token FROM compra`).toArray();
+  }
+
+  /**
+   * Usado no objeto de um TOKEN de compra (não de uma pessoa): marca a primeira conta que ligou
+   * esta compra e devolve quem é a dona. Assim uma compra não vira Premium em duas contas.
+   */
+  reivindicar(conta: string): string {
+    const dona = this.info("dona");
+    if (dona) return dona;
+    this.setInfo("dona", conta);
+    return conta;
   }
 
   fecharSessao(hash: string) {
@@ -236,6 +278,7 @@ export async function rotaConta(
   env: EnvNuvem,
   erroDeLogin: () => Promise<unknown>,
   limitar: (usuario: string) => Promise<string | null>,
+  compras: ComprasDaConta,
 ): Promise<Response> {
   if (!env.GOOGLE_CLIENT_ID) return json({ erro: "O login ainda não foi ativado no servidor." }, 503);
   const lido = await lerJson<Record<string, unknown>>(req, MAX_CORPO);
@@ -278,7 +321,15 @@ export async function rotaConta(
   switch (rota) {
     case "/conta/baixar": {
       const desde = Math.max(0, Math.trunc(Number(body.desde) || 0));
-      return json(await nuvem.baixar(desde));
+      // Junto vão os produtos comprados que estão ligados a esta conta e valem agora.
+      return json({ ...(await nuvem.baixar(desde)), produtos: await compras.ativos(m[1]) });
+    }
+    case "/conta/vincular": {
+      const produto = typeof body.produto === "string" ? body.produto : "";
+      const token = typeof body.token === "string" ? body.token : "";
+      if (!/^[a-z0-9_.]{1,64}$/.test(produto) || !/^[A-Za-z0-9._\-]{10,600}$/.test(token)) return json({ erro: "Compra inválida." }, 400);
+      const r = await compras.vincular(m[1], produto, token);
+      return r.ok ? json({ ok: true, produtos: await compras.ativos(m[1]) }) : json({ erro: r.erro }, r.status);
     }
     case "/conta/enviar": {
       const regs = validarRegistros(body.registros);

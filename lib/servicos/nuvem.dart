@@ -55,8 +55,13 @@ class RespostaBaixar {
   final List<RegistroNuvem> registros;
   final int rev;
   final bool mais;
-  const RespostaBaixar(this.registros, this.rev, this.mais);
+
+  /// Produtos comprados ligados a esta conta que valem agora (nulo = servidor antigo, não informou).
+  final List<String>? produtos;
+  const RespostaBaixar(this.registros, this.rev, this.mais, {this.produtos});
 }
+
+List<String>? _produtos(Object? v) => v is List ? [for (final x in v) '$x'] : null;
 
 /// Conversa com o servidor (rotas /conta/*). Separado para dar para testar sem internet.
 abstract class ApiNuvem {
@@ -65,6 +70,9 @@ abstract class ApiNuvem {
   /// Devolve (revisão atual do servidor, quantos registros foram aceitos).
   Future<(int, int)> enviar(List<RegistroNuvem> regs);
   Future<void> sair();
+
+  /// Liga uma compra da Play a esta conta. Devolve os produtos ligados que valem agora.
+  Future<List<String>> vincular(String produto, String token);
   Future<void> apagarConta();
 }
 
@@ -119,7 +127,7 @@ class ApiNuvemHttp implements ApiNuvem {
   Future<RespostaBaixar> baixar(int desde) async {
     final j = await post(_c, 'baixar', {'desde': desde}, sessao: sessao);
     final regs = [for (final x in (j['registros'] as List? ?? [])) RegistroNuvem.fromJson(x as Map)];
-    return RespostaBaixar(regs, (j['rev'] as num?)?.toInt() ?? desde, j['mais'] == true);
+    return RespostaBaixar(regs, (j['rev'] as num?)?.toInt() ?? desde, j['mais'] == true, produtos: _produtos(j['produtos']));
   }
 
   @override
@@ -130,6 +138,10 @@ class ApiNuvemHttp implements ApiNuvem {
 
   @override
   Future<void> sair() => post(_c, 'sair', {}, sessao: sessao);
+
+  @override
+  Future<List<String>> vincular(String produto, String token) async =>
+      _produtos((await post(_c, 'vincular', {'produto': produto, 'token': token}, sessao: sessao))['produtos']) ?? [];
 
   @override
   Future<void> apagarConta() => post(_c, 'apagar', {}, sessao: sessao);
@@ -188,6 +200,7 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
 
   static const _kSessao = 'nuvem:sessao', _kEmail = 'nuvem:email', _kRev = 'nuvem:rev', _kFeita = 'nuvem:feita';
   static const _kPend = 'nuvem:pend', _kTempos = 'nuvem:tempos', _kUltima = 'nuvem:ultima', _kConectadoEm = 'nuvem:conectado_em', _kConta = 'nuvem:conta';
+  static const _kProdutos = 'nuvem:produtos';
 
   bool sincronizando = false;
   String? erro;
@@ -196,6 +209,36 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
 
   String? get email => sp.getString(_kEmail);
   bool get conectado => cofre.ler(_kSessao) != null;
+
+  /// Sessão da conta logada (vai no "Authorization: Conta ..." das rotas da IA).
+  String? get sessao => cofre.ler(_kSessao);
+
+  /// Id da conta logada (vai gravado nas compras da Play).
+  String? get contaId => sessao?.split('.').first;
+
+  /// Produtos comprados ligados à conta logada que valem agora (o servidor confere com a Google).
+  Set<String> get produtosConta => conectado ? (sp.getStringList(_kProdutos) ?? const []).toSet() : const {};
+
+  Future<void> _guardarProdutos(List<String> ps) async {
+    if ((sp.getStringList(_kProdutos) ?? const []).toSet().containsAll(ps) && ps.toSet().containsAll(produtosConta)) return;
+    await sp.setStringList(_kProdutos, ps);
+    notifyListeners();
+  }
+
+  /// Liga uma compra da Play à conta logada. Devolve uma mensagem de erro, ou null se deu certo.
+  Future<String?> vincular(String produto, String token) async {
+    final s = sessao;
+    if (s == null || token.isEmpty) return null;
+    try {
+      await _guardarProdutos(await criarApi(s).vincular(produto, token));
+      return null;
+    } on ErroNuvem catch (e) {
+      return e.msg;
+    } catch (_) {
+      return 'Não consegui ligar a compra à sua conta agora. Abra o app de novo com internet.';
+    }
+  }
+
   DateTime? get ultima => DateTime.tryParse(sp.getString(_kUltima) ?? '');
   int get pendentes => _pend.length;
 
@@ -251,7 +294,7 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
       } catch (_) {}
     }
     await cofre.gravar(_kSessao, null);
-    for (final k in [_kEmail, _kUltima]) {
+    for (final k in [_kEmail, _kUltima, _kProdutos]) {
       await sp.remove(k);
     }
     erro = null;
@@ -292,6 +335,7 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
       final daNuvem = <String>{};
       while (true) {
         final r = await api.baixar(rev);
+        if (r.produtos != null) await _guardarProdutos(r.produtos!);
         final pend = _pend, tempos = _tempos;
         final aplicados = <String, int>{};
         for (final reg in r.registros) {

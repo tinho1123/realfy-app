@@ -40,7 +40,7 @@ Future<void> main() async {
   unawaited(nuvem.sincronizar());
   if (loja is LojaPlay) {
     // Pagamento pendente aprovado depois (ex.: boleto) chega por aqui.
-    loja.aoComprar = diario.registrarCompra;
+    loja.aoComprar = (c) => diario.registrarCompra(c);
     // Assinatura renovada, vencida ou compra reembolsada: acerta ao abrir o app, sem travar a abertura.
     unawaited(loja.restaurar().then((ativas) => ativas == null ? null : diario.sincronizarCompras(ativas)));
   }

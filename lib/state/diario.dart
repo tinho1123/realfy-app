@@ -25,7 +25,33 @@ class Diario extends ChangeNotifier {
 
   /// Segredos (código do dono, tokens das compras): fora do backup do Android.
   final Cofre cofre;
-  Diario(this.repo, {Loja? loja, this.nuvem, Cofre? cofre}) : loja = loja ?? LojaTeste(), cofre = cofre ?? Cofre.memoria();
+  Diario(this.repo, {Loja? loja, this.nuvem, Cofre? cofre}) : loja = loja ?? LojaTeste(), cofre = cofre ?? Cofre.memoria() {
+    // Os produtos ligados à conta mudam numa sincronização (comprou em outro celular, assinatura venceu).
+    nuvem?.addListener(_contaMudou);
+  }
+
+  String _produtosVistos = '';
+  void _contaMudou() {
+    final agora = '${nuvem?.conectado}${nuvem?.produtosConta}';
+    if (agora != _produtosVistos) {
+      _produtosVistos = agora;
+      notifyListeners();
+    }
+  }
+
+  /// Com login (nuvem), as compras valem pela conta Google logada (ligadas no servidor), não pelo celular:
+  /// fora da conta, nada de compra vale. Sem nuvem (testes, versões sem login), vale o celular.
+  bool get _pelaConta => nuvem != null;
+
+  /// O que está liberado por compra: pela conta logada, ou pelo celular sem login (versões antigas e testes).
+  /// Liberações do modo de teste (sem token da Play) continuam valendo neste celular.
+  Set<String> get _direitos => _pelaConta
+      ? {
+          ...nuvem!.produtosConta,
+          for (final p in compras)
+            if ((tokens[p] ?? '').isEmpty) p,
+        }
+      : compras;
 
   Map<String, Dia> dias = {};
   List<ChatMsg> chat = [];
@@ -84,15 +110,23 @@ class Diario extends ChangeNotifier {
   bool get acessoDono => codigoCoach != null;
 
   /// Assinatura premium ativa (ou código de acesso).
-  bool get premium => acessoDono || compras.contains(produtoPremium);
+  bool get premium => acessoDono || _direitos.contains(produtoPremium);
+
+  /// Premium por compra (não pelo código de acesso).
+  bool get premiumComprado => _direitos.contains(produtoPremium);
 
   /// O premium inclui as compras únicas.
-  bool liberado(String produto) => premium || compras.contains(produto);
+  bool liberado(String produto) => premium || _direitos.contains(produto);
 
   /// Como se identificar no servidor para usar a IA ([recurso]: coach, foto ou nutricao).
   /// Nulo = esta pessoa não tem direito (mostra a tela do Premium).
   String? credencial(String recurso) {
     if (codigoCoach != null) return 'Bearer $codigoCoach';
+    if (_pelaConta) {
+      final ps = nuvem!.produtosConta, sessao = nuvem!.sessao;
+      final ok = ps.contains(produtoPremium) || (recurso == 'nutricao' && ps.contains(produtoMonteSuaNutricao));
+      return ok && sessao != null ? 'Conta $sessao' : null;
+    }
     final premiumToken = tokens[produtoPremium] ?? '';
     if (compras.contains(produtoPremium) && premiumToken.isNotEmpty) return 'Play $produtoPremium $premiumToken';
     final nutri = tokens[produtoMonteSuaNutricao] ?? '';
@@ -167,11 +201,22 @@ class Diario extends ChangeNotifier {
   String get _treinosJson => jsonEncode(treinos.values.map((t) => t.toJson()).toList());
   String? get _semanaJson => semana == null ? null : jsonEncode(semana!.map((k, v) => MapEntry('$k', v)));
 
-  /// Marca o produto como comprado (depois do pagamento ou da restauração).
-  void registrarCompra(Compra c) {
+  /// Marca o produto como comprado (depois do pagamento ou da restauração) e liga a compra
+  /// à conta Google logada. Devolve uma mensagem se não deu para ligar, ou null.
+  Future<String?> registrarCompra(Compra c) async {
     compras = {...compras, c.produto};
     if (c.token.isNotEmpty) tokens = {...tokens, c.produto: c.token};
     _salvarCompras();
+    return nuvem?.vincular(c.produto, c.token);
+  }
+
+  /// Liga à conta logada as compras da Play deste celular que ela ainda não tem (ao abrir o app).
+  Future<void> vincularCompras() async {
+    final n = nuvem;
+    if (n == null || !n.conectado) return;
+    for (final e in tokens.entries) {
+      if (e.value.isNotEmpty && !n.produtosConta.contains(e.key)) await n.vincular(e.key, e.value);
+    }
   }
 
   /// Acerta as compras com o que a Google Play diz que está ativo agora (ao abrir o app).
@@ -190,6 +235,7 @@ class Diario extends ChangeNotifier {
       ...porProduto,
     };
     if (antes != '$compras$tokens') _salvarCompras();
+    vincularCompras();
   }
 
   void _salvarCompras() {

@@ -29,10 +29,10 @@ Future<bool> comprarProduto(BuildContext context, Diario s, String produto) asyn
     );
     if (ok != true) return false;
   }
-  final r = await loja.comprar(produto);
-  if (r.compra != null) s.registrarCompra(r.compra!);
-  if (context.mounted && r.aviso != null) _aviso(context, r.aviso!);
-  return r.compra != null;
+  final r = await loja.comprar(produto, conta: s.nuvem?.contaId);
+  final erroConta = r.compra != null ? await s.registrarCompra(r.compra!) : null;
+  if (context.mounted && (erroConta ?? r.aviso) != null) _aviso(context, erroConta ?? r.aviso!);
+  return r.compra != null && erroConta == null;
 }
 
 /// Busca na Google Play as compras desta conta. Retorna true se [produto] (ou o premium) ficou liberado.
@@ -44,6 +44,8 @@ Future<bool> restaurarCompras(BuildContext context, Diario s, {String? produto})
     return false;
   }
   s.sincronizarCompras(ativas);
+  await s.vincularCompras();
+  if (!context.mounted) return false;
   final ok = produto == null ? ativas.isNotEmpty : s.liberado(produto);
   _aviso(context, ok ? 'Compras restauradas.' : 'Nenhuma compra encontrada nesta conta Google.');
   return ok;
@@ -177,7 +179,7 @@ class _TelaPremiumState extends State<TelaPremium> {
             ),
             if (s.premium)
               Nota(
-                s.acessoDono && !s.compras.contains(produtoPremium)
+                s.acessoDono && !s.premiumComprado
                     ? 'Tudo liberado pelo código de acesso deste celular.'
                     : 'Sua assinatura Premium está ativa. Para cancelar, use a Google Play > Pagamentos e assinaturas.',
                 icone: Icons.verified_rounded,

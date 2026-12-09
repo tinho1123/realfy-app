@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:realfy/data/repositorio.dart';
 import 'package:realfy/models/dia.dart';
+import 'package:realfy/servicos/compras.dart';
 import 'package:realfy/servicos/nuvem.dart';
+import 'package:realfy/state/diario.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Servidor de mentira com as mesmas regras do coach-server (mais novo ganha, revisão por gravação).
@@ -9,6 +11,15 @@ class NuvemFalsa {
   final regs = <String, (String?, int, int)>{}; // chave → (valor, t, rev)
   int rev = 0;
   bool apagada = false;
+
+  /// Compras ligadas à conta (produto → token) e tokens que já são de outra conta.
+  final compras = <String, String>{};
+  final deOutraConta = <String>{};
+  final vencidos = <String>{};
+  List<String> get produtos => [
+    for (final e in compras.entries)
+      if (!vencidos.contains(e.value)) e.key,
+  ];
 
   ApiNuvem api(String sessao) => _Api(this);
 }
@@ -20,7 +31,7 @@ class _Api implements ApiNuvem {
   @override
   Future<RespostaBaixar> baixar(int desde) async {
     final l = n.regs.entries.where((e) => e.value.$3 > desde).toList()..sort((a, b) => a.value.$3.compareTo(b.value.$3));
-    return RespostaBaixar([for (final e in l) RegistroNuvem(e.key, e.value.$1, e.value.$2)], n.rev, false);
+    return RespostaBaixar([for (final e in l) RegistroNuvem(e.key, e.value.$1, e.value.$2)], n.rev, false, produtos: n.produtos);
   }
 
   @override
@@ -37,6 +48,13 @@ class _Api implements ApiNuvem {
 
   @override
   Future<void> sair() async {}
+
+  @override
+  Future<List<String>> vincular(String produto, String token) async {
+    if (n.deOutraConta.contains(token)) throw const ErroNuvem('Esta compra pertence a outra conta do Realfy.');
+    n.compras[produto] = token;
+    return n.produtos;
+  }
 
   @override
   Future<void> apagarConta() async {
@@ -163,5 +181,50 @@ void main() {
     await sync.conectar('abc.s2', 'eu@gmail.com');
     expect(sp.getString('cfg:nome'), 'Well');
     expect(servidor.regs['cfg:nome']!.$1, 'Well');
+  });
+
+  test('compra ligada à conta: vale pela conta logada, em outro celular, e some ao vencer ou sair', () async {
+    final servidor = NuvemFalsa();
+    final sp = await _celular({});
+    final sync = Sincronizador(sp, criarApi: servidor.api, espera: const Duration(hours: 1));
+    final s = Diario(RepositorioLocal(), nuvem: sync);
+    await sync.conectar('a1b2c3.segredo', 'eu@gmail.com');
+    expect(sync.contaId, 'a1b2c3');
+    expect(s.premium, isFalse);
+
+    expect(await s.registrarCompra(const Compra(produtoPremium, 'tok-premium')), isNull);
+    expect(servidor.compras, {produtoPremium: 'tok-premium'});
+    expect(s.premium, isTrue);
+    expect(s.liberado(produtoMonteSuaNutricao), isTrue);
+    expect(s.credencial('coach'), 'Conta a1b2c3.segredo');
+
+    // Outro celular, mesma conta, sem compra na Play dele: o premium vem da conta.
+    final sp2 = await _celular({});
+    final sync2 = Sincronizador(sp2, criarApi: servidor.api, espera: const Duration(hours: 1));
+    final s2 = Diario(RepositorioLocal(), nuvem: sync2);
+    await sync2.conectar('a1b2c3.outro', 'eu@gmail.com');
+    expect(s2.premium, isTrue);
+
+    // Assinatura venceu: some na próxima sincronização.
+    servidor.vencidos.add('tok-premium');
+    await sync2.sincronizar();
+    expect(s2.premium, isFalse);
+    expect(s2.credencial('coach'), isNull);
+
+    await sync.desconectar(avisarServidor: false);
+    expect(s.premiumComprado, isFalse);
+  });
+
+  test('compra de outra conta não libera nesta', () async {
+    final servidor = NuvemFalsa()..deOutraConta.add('tok-alheio');
+    final sp = await _celular({});
+    final sync = Sincronizador(sp, criarApi: servidor.api, espera: const Duration(hours: 1));
+    final s = Diario(RepositorioLocal(), nuvem: sync);
+    await sync.conectar('ffff.segredo', 'outro@gmail.com');
+    expect(await s.registrarCompra(const Compra(produtoPremium, 'tok-alheio')), contains('outra conta'));
+    expect(s.premium, isFalse);
+    // Liberação do modo de teste (sem token) continua valendo no celular.
+    await s.registrarCompra(const Compra(produtoMonteSeuTreino, ''));
+    expect(s.liberado(produtoMonteSeuTreino), isTrue);
   });
 }

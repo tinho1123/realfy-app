@@ -133,7 +133,29 @@ class _ApresentacaoState extends State<Apresentacao> {
   final _pg = PageController();
   late final _nome = TextEditingController(text: widget.s.nome ?? '');
   int _i = 0;
+  bool _editou = false;
   int get _total => _slides.length + 1;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.s.addListener(_nomeDaConta);
+  }
+
+  @override
+  void dispose() {
+    widget.s.removeListener(_nomeDaConta);
+    _nome.dispose();
+    _pg.dispose();
+    super.dispose();
+  }
+
+  /// O nome da conta Google chega logo depois do login (às vezes com esta tela já aberta):
+  /// se a pessoa ainda não digitou nada, preenche o campo com ele. Dá para apagar e trocar.
+  void _nomeDaConta() {
+    final n = (widget.s.nome ?? '').trim();
+    if (!_editou && _nome.text.trim().isEmpty && n.isNotEmpty) _nome.text = n;
+  }
 
   void _avancar() {
     FocusScope.of(context).unfocus();
@@ -251,6 +273,7 @@ class _ApresentacaoState extends State<Apresentacao> {
           textCapitalization: TextCapitalization.words,
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
           decoration: const InputDecoration(hintText: 'Seu nome', prefixIcon: Icon(Icons.person_outline)),
+          onChanged: (_) => _editou = true,
           onSubmitted: (_) => _avancar(),
         ),
       ],

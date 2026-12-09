@@ -50,3 +50,6 @@ app.*.map.json
 # Servidor do coach
 coach-server/node_modules/
 coach-server/.wrangler/
+
+# graphify: grafo do código gerado localmente (graphify update .)
+graphify-out/

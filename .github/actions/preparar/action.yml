@@ -1,4 +1,4 @@
-# Instala Java e Flutter (com cache) e baixa as dependências do app.
+# Instala Java e Flutter (com cache, inclusive das dependências do Gradle) e baixa as dependências do app.
 name: Preparar Flutter
 description: Java 21 + Flutter 3.50.1 + flutter pub get
 runs:
@@ -8,6 +8,9 @@ runs:
       with:
         distribution: temurin
         java-version: "21"
+        # Guarda as bibliotecas do Gradle entre execuções: menos downloads do Maven Central,
+        # que às vezes recusa com "429 Too Many Requests" e derruba o build.
+        cache: gradle
     - uses: subosito/flutter-action@v2
       with:
         flutter-version: "3.50.1"

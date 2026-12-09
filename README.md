@@ -157,6 +157,6 @@ e voltam ao entrar num celular novo. Fotos de progresso, código de acesso e com
 4. Crie outro do tipo **Android**: pacote `com.realfyfit.app` e o **SHA-1** que aparece no resumo de qualquer execução do
    GitHub Actions ("SHA-1 do certificado (login Google)"). Quando o app estiver na Play Store, crie mais um cliente
    Android com o SHA-1 da "chave de assinatura do app" da Play Console (a Play assina de novo o app).
-5. No GitHub, em Settings > Secrets and variables > Actions > **Variables**, crie `GOOGLE_WEB_CLIENT_ID` com o Client ID do passo 3.
+5. O Client ID do passo 3 já está no app (`lib/servicos/nuvem.dart`). Para trocar sem mexer no código, crie a variável `GOOGLE_WEB_CLIENT_ID` no GitHub (Settings > Secrets and variables > Actions > **Variables**).
 6. Em `coach-server/wrangler.toml`, ponha o mesmo Client ID em `GOOGLE_CLIENT_ID` e publique: `npx.cmd wrangler deploy`.
 7. Instale o APK novo e entre em Perfil > Seus dados > **Entrar com Google**.

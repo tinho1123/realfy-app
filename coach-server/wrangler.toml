@@ -38,6 +38,8 @@ GOOGLE_CLIENT_ID = "162220225027-4m11dv8e29nnafgff2or2odk6dkaef1o.apps.googleuse
 
 # E-mail de contato da política de privacidade (/privacidade) e da página de exclusão de conta
 # (/excluir-conta). As duas URLs vão na Play Console. Não é segredo: aparece nas páginas.
+# Deixe vazio aqui: o valor de verdade fica no Secret CONTATO_EMAIL do GitHub e entra na publicação
+# automática (.github/workflows/servidor.yml). Publicando à mão: npx.cmd wrangler deploy --var CONTATO_EMAIL:seu@email
 CONTATO_EMAIL = ""
 
 # Contadores das travas (Durable Object com SQLite, incluído no plano grátis).

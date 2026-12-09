@@ -19,6 +19,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      nome: ${{ steps.versao.outputs.nome }}
+      build: ${{ steps.versao.outputs.build }}
+      arquivo: ${{ steps.versao.outputs.arquivo }}
+      aab: ${{ steps.assinatura.outputs.assinado }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -111,15 +116,35 @@ jobs:
       - name: Apagar chave do disco
         if: always()
         run: rm -f android/app/realfy-release.jks android/key.properties
-      # Envio automático do .aab para a Play Console (opcional).
-      # Precisa do Secret PLAY_CONTA_SERVICO (JSON da conta de serviço com permissão de lançar versões no app;
-      # pode ser a mesma do segredo GOOGLE_PLAY_CONTA do servidor). Sem ele, este passo é pulado.
-      # Variáveis opcionais (Settings > Secrets and variables > Actions > Variables):
-      #   PLAY_TRILHA  alpha (teste fechado, padrão), internal (teste interno), beta (teste aberto) ou production
-      #   PLAY_STATUS  completed (padrão: sai direto para os testadores) ou draft (fica como rascunho para você revisar)
+      - name: Publicar Release
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.versao.outputs.nome }}-build${{ steps.versao.outputs.build }}" \
+            "${{ steps.versao.outputs.arquivo }}.apk" \
+            --title "Realfy ${{ steps.versao.outputs.nome }} (build ${{ steps.versao.outputs.build }})" \
+            --target "${{ github.sha }}" \
+            --generate-notes
+
+  # Envio automático do .aab para a Play Console (opcional), num job separado:
+  # se falhar, "Re-run failed jobs" refaz só o envio, sem compilar o app de novo.
+  # Precisa do Secret PLAY_CONTA_SERVICO (JSON da conta de serviço com permissão de lançar versões no app).
+  # Sem ele, o job termina com um aviso e não envia nada.
+  # Variáveis opcionais (Settings > Secrets and variables > Actions > Variables):
+  #   PLAY_TRILHA  alpha (teste fechado, padrão), internal (teste interno), beta (teste aberto) ou production
+  #   PLAY_STATUS  completed (padrão: sai direto para os testadores) ou draft (fica como rascunho para você revisar)
+  play:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.build.outputs.aab == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
       - name: Preparar novidades da versão
         id: play
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.assinatura.outputs.assinado == 'true'
         env:
           CONTA: ${{ secrets.PLAY_CONTA_SERVICO }}
         run: |
@@ -132,29 +157,23 @@ jobs:
           # Num merge de PR, o título do PR fica no corpo do commit; senão usa o assunto do commit.
           TEXTO=$(git log -1 --pretty=%b | sed '/^$/d' | head -1)
           [ -z "$TEXTO" ] && TEXTO=$(git log -1 --pretty=%s)
-          printf 'Versão %s (build %s)\n%s\n' "${{ steps.versao.outputs.nome }}" "${{ steps.versao.outputs.build }}" "$TEXTO" | head -c 480 > novidades/whatsnew-pt-BR
+          printf 'Versão %s (build %s)\n%s\n' "${{ needs.build.outputs.nome }}" "${{ needs.build.outputs.build }}" "$TEXTO" | head -c 480 > novidades/whatsnew-pt-BR
           cat novidades/whatsnew-pt-BR
+      - uses: actions/download-artifact@v4
+        if: steps.play.outputs.enviar == 'true'
+        with:
+          name: ${{ needs.build.outputs.arquivo }}-playstore
       - name: Enviar para a Play Console
         if: steps.play.outputs.enviar == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_CONTA_SERVICO }}
           packageName: com.realfyfit.app
-          releaseFiles: ${{ steps.versao.outputs.arquivo }}.aab
-          releaseName: ${{ steps.versao.outputs.nome }} (${{ steps.versao.outputs.build }})
-          track: ${{ vars.PLAY_TRILHA || 'alpha' }}
+          releaseFiles: ${{ needs.build.outputs.arquivo }}.aab
+          releaseName: ${{ needs.build.outputs.nome }} (${{ needs.build.outputs.build }})
+          tracks: ${{ vars.PLAY_TRILHA || 'alpha' }}
           status: ${{ vars.PLAY_STATUS || 'completed' }}
           whatsNewDirectory: novidades
       - name: Resumo do envio
         if: steps.play.outputs.enviar == 'true'
         run: echo "Enviado para a Play Console na trilha ${{ vars.PLAY_TRILHA || 'alpha' }} (${{ vars.PLAY_STATUS || 'completed' }})." >> "$GITHUB_STEP_SUMMARY"
-      - name: Publicar Release
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "v${{ steps.versao.outputs.nome }}-build${{ steps.versao.outputs.build }}" \
-            "${{ steps.versao.outputs.arquivo }}.apk" \
-            --title "Realfy ${{ steps.versao.outputs.nome }} (build ${{ steps.versao.outputs.build }})" \
-            --target "${{ github.sha }}" \
-            --generate-notes

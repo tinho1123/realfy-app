@@ -203,6 +203,7 @@ Com isso, cada merge na main já manda a versão nova para os testadores sozinho
 5. Opcional, em **Variables**: `PLAY_TRILHA` (`alpha` = teste fechado, padrão; `internal`; `beta`; `production`)
    e `PLAY_STATUS` (`completed` = sai direto, padrão; `draft` = fica como rascunho para você revisar e lançar).
 
+O envio roda num job separado ("play"): se ele falhar, **Re-run failed jobs** refaz só o envio, sem compilar de novo.
 O texto de "novidades" da versão é o título do PR mergeado. O número da versão (build) é o número da execução do
 Actions, que sempre aumenta, como a Play exige. Se o envio falhar com "Only releases with status draft may be
 created on draft app", o app ainda não teve a primeira versão revisada: crie `PLAY_STATUS` = `draft` até lá.

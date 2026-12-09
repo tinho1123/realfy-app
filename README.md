@@ -135,6 +135,8 @@ O mesmo servidor atende a **análise de foto de refeição** (rota `/foto`): rec
 
 ## Login com Google e backup na nuvem
 
+O login é **obrigatório**: no primeiro acesso, depois da abertura, vem a tela "Entrar com Google" e o app só segue (apresentação, triagem, abas) com a conta. Sair da conta volta para essa tela. Compilações sem `COACH_URL` não pedem login.
+
 Com login, os registros (dias, treinos montados, perfil, plano, lembretes, chat) vão para a nuvem sozinhos
 e voltam ao entrar num celular novo. Fotos de progresso, código de acesso e compras não sobem
 (as compras a Google Play devolve sozinha). Tudo grátis:

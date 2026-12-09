@@ -8,6 +8,7 @@ import 'data/plano.dart';
 import 'data/repositorio.dart';
 import 'screens/abertura.dart';
 import 'screens/coach.dart';
+import 'screens/conta.dart';
 import 'screens/inicio.dart';
 import 'screens/nutricao.dart';
 import 'screens/progresso.dart';
@@ -52,7 +53,7 @@ class RealfyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: diario,
+    listenable: Listenable.merge([diario, ?diario.nuvem]),
     builder: (context, _) => MaterialApp(
       title: 'Realfy',
       debugShowCheckedModeBanner: false,
@@ -87,6 +88,8 @@ class _RaizState extends State<Raiz> {
     final s = widget.diario;
     final Widget tela = _splash
         ? Splash(key: const ValueKey('splash'), fim: () => setState(() => _splash = false))
+        : s.precisaLogin
+        ? TelaLogin(key: const ValueKey('login'), s: s)
         : !s.apresentado
         ? Apresentacao(key: const ValueKey('apresentacao'), s: s)
         : s.perfil == null

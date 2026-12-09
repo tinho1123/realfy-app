@@ -34,7 +34,7 @@ PRODUTO_NUTRICAO = "monte_sua_nutricao"
 
 # Login com Google (dados na nuvem): ID do cliente OAuth do tipo "Aplicativo da Web" criado no
 # Google Cloud. Não é segredo (vai dentro do app também). Vazio = login desligado.
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "162220225027-4m11dv8e29nnafgff2or2odk6dkaef1o.apps.googleusercontent.com"
 
 # E-mail de contato da política de privacidade (/privacidade) e da página de exclusão de conta
 # (/excluir-conta). As duas URLs vão na Play Console. Não é segredo: aparece nas páginas.

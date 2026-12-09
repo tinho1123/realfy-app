@@ -10,8 +10,11 @@ import '../screens/coach.dart' show coachUrl;
 import 'cofre.dart';
 
 /// ID do cliente OAuth "Aplicativo da Web" do Google Cloud (o mesmo de GOOGLE_CLIENT_ID no servidor).
-/// Vem na compilação: `--dart-define=GOOGLE_WEB_CLIENT_ID=...`. Vazio = login desligado nesta versão.
-const googleWebClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+/// Não é segredo (a Google o mostra a qualquer app que pede login). Dá para trocar na compilação
+/// com `--dart-define=GOOGLE_WEB_CLIENT_ID=...` (variável de mesmo nome no GitHub Actions).
+const _clienteWebPadrao = '162220225027-4m11dv8e29nnafgff2or2odk6dkaef1o.apps.googleusercontent.com';
+const _clienteWebDefinido = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+const googleWebClientId = _clienteWebDefinido == '' ? _clienteWebPadrao : _clienteWebDefinido;
 
 /// O login só aparece com o servidor e o cliente Google configurados nesta versão.
 bool get loginDisponivel => coachUrl.isNotEmpty && googleWebClientId.isNotEmpty;

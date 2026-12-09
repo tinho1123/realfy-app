@@ -1,10 +1,17 @@
-# Compila o APK do Realfy a cada push e em cada pull request.
+# Compila o Realfy a cada push na main e em cada pull request, em jobs separados:
+#
+#   versao   calcula a versão e o nome dos arquivos (segundos)
+#   testes   flutter analyze + flutter test
+#   apk      compila o APK (em paralelo com os testes)
+#   aab      compila o pacote da Play Store (.aab), só na main e com a chave nos Secrets (em paralelo)
+#   release  publica a Release no GitHub com o APK, só na main e se os testes passaram
+#   play     envia o .aab para a Play Console, só na main, se os testes passaram e com o Secret PLAY_CONTA_SERVICO
+#
+# Se um job falhar, "Re-run failed jobs" refaz só ele (e os que dependem dele), sem recompilar o resto.
+#
 # Versão: o nome (ex.: 1.2.0) vem de "version:" no pubspec.yaml e o número do build
-# é o número da execução do GitHub Actions, que sempre aumenta (o Android exige isso
-# para instalar uma atualização por cima).
-# O APK sai como "realfy-v<versão>-build<n>.apk" nos Artifacts da execução.
-# Em push na main (ou ao rodar o workflow manualmente na main) também vira uma Release
-# com a tag v<versão>-build<n>.
+# é o número da execução do GitHub Actions, que sempre aumenta (o Android e a Play exigem isso).
+# O APK sai como "realfy-v<versão>-build<n>.apk" nos Artifacts da execução; o .aab como "...-playstore".
 name: Android APK
 
 on:
@@ -14,147 +21,183 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
+  versao:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      nome: ${{ steps.versao.outputs.nome }}
+      build: ${{ steps.versao.outputs.build }}
+      arquivo: ${{ steps.versao.outputs.arquivo }}
+      assinado: ${{ steps.versao.outputs.assinado }}
+      play: ${{ steps.versao.outputs.play }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.50.1"
-          channel: stable
-          cache: true
-
       - name: Definir versão
         id: versao
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PLAY: ${{ secrets.PLAY_CONTA_SERVICO }}
         run: |
           NOME=$(grep -m1 '^version:' pubspec.yaml | sed -E 's/version:[[:space:]]*//; s/\+.*//')
           BUILD=${{ github.run_number }}
           echo "nome=$NOME" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
           echo "arquivo=realfy-v$NOME-build$BUILD" >> "$GITHUB_OUTPUT"
+          [ -n "$KS" ] && echo "assinado=true" >> "$GITHUB_OUTPUT"
+          [ -n "$PLAY" ] && echo "play=true" >> "$GITHUB_OUTPUT"
           echo "Versão $NOME (build $BUILD)" >> "$GITHUB_STEP_SUMMARY"
 
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/preparar
+      - run: flutter analyze
+      - run: flutter test
+
+  apk:
+    needs: versao
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/preparar
       # Chave de assinatura (Settings > Secrets and variables > Actions > Secrets):
       # ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
       # Com a mesma chave, cada APK novo instala por cima do anterior sem perder os dados.
-      - name: Preparar assinatura
-        id: assinatura
-        env:
-          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          if [ -z "$KS" ]; then
-            echo "::warning::Sem chave de assinatura nos Secrets: o APK sai com chave de debug e não atualiza por cima de outro."
-            exit 0
-          fi
-          echo "$KS" | base64 -d > android/app/realfy-release.jks
-          echo "assinado=true" >> "$GITHUB_OUTPUT"
-          printf 'storeFile=realfy-release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS_PASS" "$ALIAS" "$KEY_PASS" > android/key.properties
-          # Impressão digital (SHA-1) do certificado: é pública e vai no cliente Android do login Google.
-          SHA1=$(keytool -list -v -keystore android/app/realfy-release.jks -storepass "$KS_PASS" -alias "$ALIAS" | grep -m1 'SHA1:' | sed 's/.*SHA1: *//')
-          echo "SHA-1 do certificado (login Google): $SHA1" >> "$GITHUB_STEP_SUMMARY"
-
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
+      - uses: ./.github/actions/assinatura
+        with:
+          keystore: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore-senha: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          chave-senha: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          mostrar-sha1: "true"
       # COACH_URL é opcional: configure em Settings > Secrets and variables > Actions > Variables.
       # COBRANCA_REAL=true (mesma tela de Variables) liga a cobrança pela Google Play; sem ela, modo de teste.
       # GOOGLE_WEB_CLIENT_ID (mesma tela) liga o login com Google e o backup na nuvem.
       - name: Compilar APK
         run: >
           flutter build apk --release
-          --build-name=${{ steps.versao.outputs.nome }}
-          --build-number=${{ steps.versao.outputs.build }}
-          --dart-define=APP_VERSAO=${{ steps.versao.outputs.nome }}
-          --dart-define=APP_BUILD=${{ steps.versao.outputs.build }}
+          --build-name=${{ needs.versao.outputs.nome }}
+          --build-number=${{ needs.versao.outputs.build }}
+          --dart-define=APP_VERSAO=${{ needs.versao.outputs.nome }}
+          --dart-define=APP_BUILD=${{ needs.versao.outputs.build }}
           --dart-define=COACH_URL=${{ vars.COACH_URL }}
           --dart-define=COBRANCA_REAL=${{ vars.COBRANCA_REAL || 'false' }}
           --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
-      - run: mv build/app/outputs/flutter-apk/app-release.apk ${{ steps.versao.outputs.arquivo }}.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.versao.outputs.arquivo }}
-          path: ${{ steps.versao.outputs.arquivo }}.apk
-          retention-days: 30
-      # A Play Store só aceita o pacote .aab (Android App Bundle), não o .apk.
-      # Sai junto nos Artifacts da execução da main, assinado com a mesma chave (chave de upload da Play).
-      # Sem a chave nos Secrets não gera: a Play recusaria um pacote assinado com a chave de debug.
-      - name: Compilar pacote da Play Store (.aab)
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.assinatura.outputs.assinado == 'true'
-        run: >
-          flutter build appbundle --release
-          --build-name=${{ steps.versao.outputs.nome }}
-          --build-number=${{ steps.versao.outputs.build }}
-          --dart-define=APP_VERSAO=${{ steps.versao.outputs.nome }}
-          --dart-define=APP_BUILD=${{ steps.versao.outputs.build }}
-          --dart-define=COACH_URL=${{ vars.COACH_URL }}
-          --dart-define=COBRANCA_REAL=${{ vars.COBRANCA_REAL || 'false' }}
-          --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
-          && mv build/app/outputs/bundle/release/app-release.aab ${{ steps.versao.outputs.arquivo }}.aab
-      - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.assinatura.outputs.assinado == 'true'
-        with:
-          name: ${{ steps.versao.outputs.arquivo }}-playstore
-          path: ${{ steps.versao.outputs.arquivo }}.aab
-          retention-days: 30
-      # Apaga a chave de assinatura do disco do servidor do GitHub assim que os builds terminam.
+      # Apaga a chave de assinatura do disco do servidor do GitHub assim que o build termina.
       - name: Apagar chave do disco
         if: always()
         run: rm -f android/app/realfy-release.jks android/key.properties
-      # Envio automático do .aab para a Play Console (opcional).
-      # Precisa do Secret PLAY_CONTA_SERVICO (JSON da conta de serviço com permissão de lançar versões no app;
-      # pode ser a mesma do segredo GOOGLE_PLAY_CONTA do servidor). Sem ele, este passo é pulado.
-      # Variáveis opcionais (Settings > Secrets and variables > Actions > Variables):
-      #   PLAY_TRILHA  alpha (teste fechado, padrão), internal (teste interno), beta (teste aberto) ou production
-      #   PLAY_STATUS  completed (padrão: sai direto para os testadores) ou draft (fica como rascunho para você revisar)
-      - name: Preparar novidades da versão
-        id: play
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.assinatura.outputs.assinado == 'true'
+      - run: mv build/app/outputs/flutter-apk/app-release.apk ${{ needs.versao.outputs.arquivo }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.versao.outputs.arquivo }}
+          path: ${{ needs.versao.outputs.arquivo }}.apk
+          retention-days: 30
+
+  # A Play Store só aceita o pacote .aab (Android App Bundle), não o .apk.
+  # Assinado com a mesma chave (chave de upload da Play). Sem a chave nos Secrets não gera:
+  # a Play recusaria um pacote assinado com a chave de debug.
+  aab:
+    needs: versao
+    if: needs.versao.outputs.assinado == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/preparar
+      - uses: ./.github/actions/assinatura
+        with:
+          keystore: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore-senha: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          chave-senha: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Compilar pacote da Play Store (.aab)
+        run: >
+          flutter build appbundle --release
+          --build-name=${{ needs.versao.outputs.nome }}
+          --build-number=${{ needs.versao.outputs.build }}
+          --dart-define=APP_VERSAO=${{ needs.versao.outputs.nome }}
+          --dart-define=APP_BUILD=${{ needs.versao.outputs.build }}
+          --dart-define=COACH_URL=${{ vars.COACH_URL }}
+          --dart-define=COBRANCA_REAL=${{ vars.COBRANCA_REAL || 'false' }}
+          --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+      - name: Apagar chave do disco
+        if: always()
+        run: rm -f android/app/realfy-release.jks android/key.properties
+      - run: mv build/app/outputs/bundle/release/app-release.aab ${{ needs.versao.outputs.arquivo }}.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.versao.outputs.arquivo }}-playstore
+          path: ${{ needs.versao.outputs.arquivo }}.aab
+          retention-days: 30
+
+  # Release no GitHub com o APK (tag v<versão>-build<n>), só depois dos testes passarem.
+  release:
+    needs: [versao, testes, apk]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.versao.outputs.arquivo }}
+      - name: Publicar Release
         env:
-          CONTA: ${{ secrets.PLAY_CONTA_SERVICO }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.versao.outputs.nome }}-build${{ needs.versao.outputs.build }}
         run: |
-          if [ -z "$CONTA" ]; then
-            echo "::notice::Sem o Secret PLAY_CONTA_SERVICO: o .aab não foi enviado para a Play Console (envie na mão)."
-            exit 0
+          # Num re-run, a Release pode já existir: aí só reenvia o APK.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${{ needs.versao.outputs.arquivo }}.apk" --clobber
+          else
+            gh release create "$TAG" "${{ needs.versao.outputs.arquivo }}.apk" \
+              --title "Realfy ${{ needs.versao.outputs.nome }} (build ${{ needs.versao.outputs.build }})" \
+              --target "${{ github.sha }}" \
+              --generate-notes
           fi
-          echo "enviar=true" >> "$GITHUB_OUTPUT"
+
+  # Envio automático do .aab para a Play Console (opcional), só depois dos testes passarem.
+  # Precisa do Secret PLAY_CONTA_SERVICO (JSON da conta de serviço com permissão de lançar versões no app).
+  # Sem ele, este job é pulado.
+  # Variáveis opcionais (Settings > Secrets and variables > Actions > Variables):
+  #   PLAY_TRILHA  alpha (teste fechado, padrão), internal (teste interno), beta (teste aberto) ou production
+  #   PLAY_STATUS  completed (padrão: sai direto para os testadores) ou draft (fica como rascunho para você revisar)
+  play:
+    needs: [versao, testes, aab]
+    if: needs.versao.outputs.play == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar novidades da versão
+        run: |
           mkdir -p novidades
           # Num merge de PR, o título do PR fica no corpo do commit; senão usa o assunto do commit.
           TEXTO=$(git log -1 --pretty=%b | sed '/^$/d' | head -1)
           [ -z "$TEXTO" ] && TEXTO=$(git log -1 --pretty=%s)
-          printf 'Versão %s (build %s)\n%s\n' "${{ steps.versao.outputs.nome }}" "${{ steps.versao.outputs.build }}" "$TEXTO" | head -c 480 > novidades/whatsnew-pt-BR
+          printf 'Versão %s (build %s)\n%s\n' "${{ needs.versao.outputs.nome }}" "${{ needs.versao.outputs.build }}" "$TEXTO" | head -c 480 > novidades/whatsnew-pt-BR
           cat novidades/whatsnew-pt-BR
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.versao.outputs.arquivo }}-playstore
       - name: Enviar para a Play Console
-        if: steps.play.outputs.enviar == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_CONTA_SERVICO }}
           packageName: com.realfyfit.app
-          releaseFiles: ${{ steps.versao.outputs.arquivo }}.aab
-          releaseName: ${{ steps.versao.outputs.nome }} (${{ steps.versao.outputs.build }})
-          track: ${{ vars.PLAY_TRILHA || 'alpha' }}
+          releaseFiles: ${{ needs.versao.outputs.arquivo }}.aab
+          releaseName: ${{ needs.versao.outputs.nome }} (${{ needs.versao.outputs.build }})
+          tracks: ${{ vars.PLAY_TRILHA || 'alpha' }}
           status: ${{ vars.PLAY_STATUS || 'completed' }}
           whatsNewDirectory: novidades
       - name: Resumo do envio
-        if: steps.play.outputs.enviar == 'true'
         run: echo "Enviado para a Play Console na trilha ${{ vars.PLAY_TRILHA || 'alpha' }} (${{ vars.PLAY_STATUS || 'completed' }})." >> "$GITHUB_STEP_SUMMARY"
-      - name: Publicar Release
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "v${{ steps.versao.outputs.nome }}-build${{ steps.versao.outputs.build }}" \
-            "${{ steps.versao.outputs.arquivo }}.apk" \
-            --title "Realfy ${{ steps.versao.outputs.nome }} (build ${{ steps.versao.outputs.build }})" \
-            --target "${{ github.sha }}" \
-            --generate-notes

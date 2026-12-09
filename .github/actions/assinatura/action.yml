@@ -1,0 +1,44 @@
+# Coloca a chave de assinatura (vinda dos Secrets) no disco para o build de release.
+# Sem chave, não faz nada e o build usa a chave de debug.
+# O job que usa esta ação deve apagar android/app/realfy-release.jks e android/key.properties no fim.
+name: Preparar assinatura
+description: Cria android/key.properties a partir dos Secrets
+inputs:
+  keystore:
+    description: ANDROID_KEYSTORE_BASE64
+    required: false
+  keystore-senha:
+    description: ANDROID_KEYSTORE_PASSWORD
+    required: false
+  alias:
+    description: ANDROID_KEY_ALIAS
+    required: false
+  chave-senha:
+    description: ANDROID_KEY_PASSWORD
+    required: false
+  mostrar-sha1:
+    description: "true para escrever o SHA-1 do certificado no resumo"
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        KS: ${{ inputs.keystore }}
+        KS_PASS: ${{ inputs.keystore-senha }}
+        ALIAS: ${{ inputs.alias }}
+        KEY_PASS: ${{ inputs.chave-senha }}
+        MOSTRAR: ${{ inputs.mostrar-sha1 }}
+      run: |
+        if [ -z "$KS" ]; then
+          echo "::warning::Sem chave de assinatura nos Secrets: o APK sai com chave de debug e não atualiza por cima de outro."
+          exit 0
+        fi
+        echo "$KS" | base64 -d > android/app/realfy-release.jks
+        printf 'storeFile=realfy-release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS_PASS" "$ALIAS" "$KEY_PASS" > android/key.properties
+        if [ "$MOSTRAR" = "true" ]; then
+          # Impressão digital (SHA-1) do certificado: é pública e vai no cliente Android do login Google.
+          SHA1=$(keytool -list -v -keystore android/app/realfy-release.jks -storepass "$KS_PASS" -alias "$ALIAS" | grep -m1 'SHA1:' | sed 's/.*SHA1: *//')
+          echo "SHA-1 do certificado (login Google): $SHA1" >> "$GITHUB_STEP_SUMMARY"
+        fi

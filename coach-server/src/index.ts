@@ -209,7 +209,9 @@ async function produtosAtivos(env: Env, conta: string): Promise<string[]> {
   const out: string[] = [];
   for (const { produto, token } of ligados) {
     const r = await conferirPlay(env, produto, token);
-    if (!(r instanceof Response) && r.ok) out.push(produto);
+    // Google fora do ar (erro passageiro): mantém o produto, que já foi conferido ao ser ligado,
+    // em vez de tratar a falha como compra cancelada e travar quem pagou.
+    if (r instanceof Response || r.ok) out.push(produto);
   }
   return out;
 }

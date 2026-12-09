@@ -31,7 +31,12 @@ class Diario extends ChangeNotifier {
   }
 
   String _produtosVistos = '';
+  bool _conectadoVisto = false;
   void _contaMudou() {
+    // Acabou de entrar na conta: liga as compras da Play que já estavam neste celular.
+    final conectado = nuvem?.conectado == true;
+    if (conectado && !_conectadoVisto) vincularCompras();
+    _conectadoVisto = conectado;
     final agora = '${nuvem?.conectado}${nuvem?.produtosConta}';
     if (agora != _produtosVistos) {
       _produtosVistos = agora;

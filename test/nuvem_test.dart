@@ -227,4 +227,18 @@ void main() {
     await s.registrarCompra(const Compra(produtoMonteSeuTreino, ''));
     expect(s.liberado(produtoMonteSeuTreino), isTrue);
   });
+
+  test('compra feita antes de entrar na conta é ligada quando a pessoa entra', () async {
+    final servidor = NuvemFalsa();
+    final sp = await _celular({});
+    final sync = Sincronizador(sp, criarApi: servidor.api, espera: const Duration(hours: 1));
+    final s = Diario(RepositorioLocal(), nuvem: sync);
+    expect(await s.registrarCompra(const Compra(produtoPremium, 'tok-antes')), isNull); // sem conta: só guarda
+    expect(servidor.compras, isEmpty);
+    await sync.conectar('abcd.segredo', 'eu@gmail.com');
+    await Future<void>.delayed(Duration.zero);
+    expect(servidor.compras, {produtoPremium: 'tok-antes'});
+    await sync.sincronizar();
+    expect(s.premium, isTrue);
+  });
 }

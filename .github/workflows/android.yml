@@ -111,6 +111,43 @@ jobs:
       - name: Apagar chave do disco
         if: always()
         run: rm -f android/app/realfy-release.jks android/key.properties
+      # Envio automático do .aab para a Play Console (opcional).
+      # Precisa do Secret PLAY_CONTA_SERVICO (JSON da conta de serviço com permissão de lançar versões no app;
+      # pode ser a mesma do segredo GOOGLE_PLAY_CONTA do servidor). Sem ele, este passo é pulado.
+      # Variáveis opcionais (Settings > Secrets and variables > Actions > Variables):
+      #   PLAY_TRILHA  alpha (teste fechado, padrão), internal (teste interno), beta (teste aberto) ou production
+      #   PLAY_STATUS  completed (padrão: sai direto para os testadores) ou draft (fica como rascunho para você revisar)
+      - name: Preparar novidades da versão
+        id: play
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.assinatura.outputs.assinado == 'true'
+        env:
+          CONTA: ${{ secrets.PLAY_CONTA_SERVICO }}
+        run: |
+          if [ -z "$CONTA" ]; then
+            echo "::notice::Sem o Secret PLAY_CONTA_SERVICO: o .aab não foi enviado para a Play Console (envie na mão)."
+            exit 0
+          fi
+          echo "enviar=true" >> "$GITHUB_OUTPUT"
+          mkdir -p novidades
+          # Num merge de PR, o título do PR fica no corpo do commit; senão usa o assunto do commit.
+          TEXTO=$(git log -1 --pretty=%b | sed '/^$/d' | head -1)
+          [ -z "$TEXTO" ] && TEXTO=$(git log -1 --pretty=%s)
+          printf 'Versão %s (build %s)\n%s\n' "${{ steps.versao.outputs.nome }}" "${{ steps.versao.outputs.build }}" "$TEXTO" | head -c 480 > novidades/whatsnew-pt-BR
+          cat novidades/whatsnew-pt-BR
+      - name: Enviar para a Play Console
+        if: steps.play.outputs.enviar == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_CONTA_SERVICO }}
+          packageName: com.realfyfit.app
+          releaseFiles: ${{ steps.versao.outputs.arquivo }}.aab
+          releaseName: ${{ steps.versao.outputs.nome }} (${{ steps.versao.outputs.build }})
+          track: ${{ vars.PLAY_TRILHA || 'alpha' }}
+          status: ${{ vars.PLAY_STATUS || 'completed' }}
+          whatsNewDirectory: novidades
+      - name: Resumo do envio
+        if: steps.play.outputs.enviar == 'true'
+        run: echo "Enviado para a Play Console na trilha ${{ vars.PLAY_TRILHA || 'alpha' }} (${{ vars.PLAY_STATUS || 'completed' }})." >> "$GITHUB_STEP_SUMMARY"
       - name: Publicar Release
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:

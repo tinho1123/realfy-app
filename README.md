@@ -176,3 +176,33 @@ Precisa de três Secrets (Settings > Secrets and variables > Actions > **Secrets
 3. `CONTATO_EMAIL`: o e-mail das páginas de privacidade, termos e exclusão de conta.
 
 Os segredos do Worker (ANTHROPIC_API_KEY, ACCESS_CODE, GOOGLE_PLAY_CONTA) ficam na Cloudflare e não mudam com a publicação.
+
+## Publicar na Play Store
+
+O que já está pronto:
+
+- ID do app: `com.realfyfit.app` (não muda mais depois de publicado).
+- A cada merge na main, o GitHub Actions gera o pacote `.aab` assinado com a chave de upload
+  (Artifacts da execução, item `...-playstore`).
+- Páginas obrigatórias no servidor: `/privacidade`, `/termos` e `/excluir-conta`.
+- Textos e imagens da página da loja ficam na pasta do projeto (`realfy-loja/`).
+
+### Envio automático para a Play Console (opcional)
+
+Sem isso, você baixa o `.aab` do Actions e envia na mão em **Testar e lançar > Teste fechado > Criar versão**.
+Com isso, cada merge na main já manda a versão nova para os testadores sozinho:
+
+1. Em <https://console.cloud.google.com> (projeto "realfy-app"), **IAM e administrador > Contas de serviço**.
+   Se já existe a conta de serviço usada no segredo `GOOGLE_PLAY_CONTA` do servidor, use a mesma; senão,
+   **Criar conta de serviço** (nome "realfy-play", sem papéis) e depois **Chaves > Adicionar chave > JSON**.
+2. Ative a **Google Play Android Developer API** no mesmo projeto (APIs e serviços > Biblioteca).
+3. Na Play Console, **Usuários e permissões > Convidar novos usuários**: cole o e-mail da conta de serviço
+   (termina em `iam.gserviceaccount.com`), em **Permissões do app** adicione o Realfy e marque
+   **Lançar apps em faixas de teste** (para produção, também "Lançar em produção"). Salve.
+4. No GitHub: Settings > Secrets and variables > Actions > **Secrets** > `PLAY_CONTA_SERVICO` = o conteúdo inteiro do JSON.
+5. Opcional, em **Variables**: `PLAY_TRILHA` (`alpha` = teste fechado, padrão; `internal`; `beta`; `production`)
+   e `PLAY_STATUS` (`completed` = sai direto, padrão; `draft` = fica como rascunho para você revisar e lançar).
+
+O texto de "novidades" da versão é o título do PR mergeado. O número da versão (build) é o número da execução do
+Actions, que sempre aumenta, como a Play exige. Se o envio falhar com "Only releases with status draft may be
+created on draft app", o app ainda não teve a primeira versão revisada: crie `PLAY_STATUS` = `draft` até lá.

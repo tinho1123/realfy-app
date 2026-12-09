@@ -51,8 +51,9 @@ abstract class Loja {
   /// Preço para mostrar na tela (vem da Play Store quando a cobrança for real).
   Future<String?> preco(String produto);
 
-  /// Abre o pagamento.
-  Future<ResultadoCompra> comprar(String produto);
+  /// Abre o pagamento. [conta] (id da conta do app) vai gravado na compra da Play
+  /// (obfuscatedAccountId), para o servidor saber de qual conta ela é.
+  Future<ResultadoCompra> comprar(String produto, {String? conta});
 
   /// Compras ativas nesta conta Google (reinstalar, trocar de celular, assinatura renovada).
   /// Retorna null se não deu para perguntar (sem internet, Play indisponível): aí nada muda no app.
@@ -70,7 +71,7 @@ class LojaTeste implements Loja {
   Future<String?> preco(String produto) async => null;
 
   @override
-  Future<ResultadoCompra> comprar(String produto) async => produto == produtoPremium
+  Future<ResultadoCompra> comprar(String produto, {String? conta}) async => produto == produtoPremium
       ? const ResultadoCompra(aviso: 'A assinatura ainda não está ligada nesta versão do app.')
       : ResultadoCompra(compra: Compra(produto, ''));
 
@@ -150,7 +151,7 @@ class LojaPlay implements Loja {
   }
 
   @override
-  Future<ResultadoCompra> comprar(String produto) async {
+  Future<ResultadoCompra> comprar(String produto, {String? conta}) async {
     iniciar();
     try {
       if (!await _carregar()) return const ResultadoCompra(aviso: 'A Google Play não está disponível neste celular.');
@@ -160,7 +161,9 @@ class LojaPlay implements Loja {
       _produtoPedido = produto;
       final pedido = _pedido = Completer<ResultadoCompra>();
       // Assinaturas também usam buyNonConsumable no in_app_purchase.
-      final abriu = await _iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: d));
+      final abriu = await _iap.buyNonConsumable(
+        purchaseParam: PurchaseParam(productDetails: d, applicationUserName: conta),
+      );
       if (!abriu) _fechar(const ResultadoCompra(aviso: 'Não consegui abrir o pagamento.'));
       return await pedido.future.timeout(
         const Duration(minutes: 10),

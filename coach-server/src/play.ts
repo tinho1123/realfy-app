@@ -19,6 +19,8 @@ export interface Conferencia {
   validoAte: number;
   /** Motivo curto quando não vale (para mostrar no app). */
   motivo?: string;
+  /** Conta do app gravada na compra (obfuscatedExternalAccountId), quando o app mandou. */
+  contaDaCompra?: string;
 }
 
 const ESCOPO = "https://www.googleapis.com/auth/androidpublisher";
@@ -100,10 +102,14 @@ export async function conferirCompra(
       return { ok: false, validoAte: agora + 10 * 60_000, motivo };
     }
     // Guarda por até 1 hora, nunca além do vencimento (+ 5 min de folga para a renovação aparecer).
-    return { ok: true, validoAte: Math.min(agora + 3600_000, (expira || agora + 3600_000) + 5 * 60_000) };
+    return {
+      ok: true,
+      validoAte: Math.min(agora + 3600_000, (expira || agora + 3600_000) + 5 * 60_000),
+      contaDaCompra: j.externalAccountIdentifiers?.obfuscatedExternalAccountId || undefined,
+    };
   }
 
-  if (j.purchaseState === 0) return { ok: true, validoAte: agora + 24 * 3600_000 };
+  if (j.purchaseState === 0) return { ok: true, validoAte: agora + 24 * 3600_000, contaDaCompra: j.obfuscatedExternalAccountId || undefined };
   return { ok: false, validoAte: agora + 10 * 60_000, motivo: j.purchaseState === 2 ? "Pagamento ainda pendente." : "Compra cancelada ou reembolsada." };
 }
 

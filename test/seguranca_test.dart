@@ -92,4 +92,6 @@ class _ApiSemRede implements ApiNuvem {
   Future<void> sair() async {}
   @override
   Future<void> apagarConta() async {}
+  @override
+  Future<List<String>> vincular(String produto, String token) => throw const ErroNuvem('sem rede');
 }

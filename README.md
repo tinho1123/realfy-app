@@ -160,3 +160,19 @@ e voltam ao entrar num celular novo. Fotos de progresso, código de acesso e com
 5. O Client ID do passo 3 já está no app (`lib/servicos/nuvem.dart`). Para trocar sem mexer no código, crie a variável `GOOGLE_WEB_CLIENT_ID` no GitHub (Settings > Secrets and variables > Actions > **Variables**).
 6. Em `coach-server/wrangler.toml`, ponha o mesmo Client ID em `GOOGLE_CLIENT_ID` e publique: `npx.cmd wrangler deploy`.
 7. Instale o APK novo e entre em Perfil > Seus dados > **Entrar com Google**.
+
+## Publicação automática do servidor
+
+A cada merge na main que mexe em `coach-server/` (ou em `assets/taco.json`), o GitHub Actions publica o servidor
+na Cloudflare sozinho (`.github/workflows/servidor.yml`). Merges que só mexem no app não publicam nada.
+Para publicar na mão pelo GitHub: Actions > **Servidor (Cloudflare)** > **Run workflow**.
+
+Precisa de três Secrets (Settings > Secrets and variables > Actions > **Secrets**), criados uma vez:
+
+1. `CLOUDFLARE_API_TOKEN`: no painel da Cloudflare, ícone do perfil > **Perfil** > **Tokens de API** > **Criar token** >
+   modelo **Editar Cloudflare Workers** (Edit Cloudflare Workers) > em "Recursos da conta" escolha a sua conta >
+   **Continuar** > **Criar token**. Copie o token (ele só aparece uma vez).
+2. `CLOUDFLARE_ACCOUNT_ID`: na página inicial do painel (Workers e Pages), à direita, "ID da conta".
+3. `CONTATO_EMAIL`: o e-mail das páginas de privacidade, termos e exclusão de conta.
+
+Os segredos do Worker (ANTHROPIC_API_KEY, ACCESS_CODE, GOOGLE_PLAY_CONTA) ficam na Cloudflare e não mudam com a publicação.

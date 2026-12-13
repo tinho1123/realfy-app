@@ -22,6 +22,7 @@ import 'state/diario.dart';
 import 'util/datas.dart';
 import 'widgets/desenhos.dart';
 import 'widgets/tema.dart';
+import 'l10n/tr.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -148,7 +149,7 @@ class _InicioState extends State<Inicio> {
       ),
       // Coach em todas as abas, sem ocupar uma aba inteira.
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Falar com o coach',
+        tooltip: tr('Falar com o coach'),
         heroTag: 'coach',
         onPressed: () => Navigator.push(
           context,
@@ -170,11 +171,11 @@ class _InicioState extends State<Inicio> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _aba,
         onDestinationSelected: _ir,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today_rounded), label: 'Hoje'),
-          NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center_rounded), label: 'Treino'),
-          NavigationDestination(icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant_rounded), label: 'Comida'),
-          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights_rounded), label: 'Progresso'),
+        destinations: [
+          NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today_rounded), label: tr('Hoje')),
+          NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center_rounded), label: tr('Treino')),
+          NavigationDestination(icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant_rounded), label: tr('Comida')),
+          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights_rounded), label: tr('Progresso')),
         ],
       ),
     );

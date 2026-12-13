@@ -12,6 +12,7 @@ import '../servicos/compras.dart';
 import 'sessao_alongamento.dart';
 import 'sessao_cardio.dart';
 import 'sessao_treino.dart';
+import '../l10n/tr.dart';
 
 class InfoTipo {
   final String nome, sub;
@@ -20,15 +21,15 @@ class InfoTipo {
 }
 
 InfoTipo infoTipo(String t) => isPersonalizado(t)
-    ? InfoTipo(nomeTipo(t), treinoDe(t)?.sub ?? 'Este treino foi apagado', Icons.edit_note_rounded)
+    ? InfoTipo(nomeTipo(t), treinoDe(t)?.sub ?? tr('Este treino foi apagado'), Icons.edit_note_rounded)
     : switch (t) {
-        'A' => InfoTipo('Treino A', plano.treinos['A']!.sub, Icons.fitness_center_rounded),
-        'B' => InfoTipo('Treino B', plano.treinos['B']!.sub, Icons.directions_run_rounded),
-        'C' => InfoTipo('Treino C', plano.treinos['C']!.sub, Icons.sports_gymnastics_rounded),
+        'A' => InfoTipo(tr('Treino A'), plano.treinos['A']!.sub, Icons.fitness_center_rounded),
+        'B' => InfoTipo(tr('Treino B'), plano.treinos['B']!.sub, Icons.directions_run_rounded),
+        'C' => InfoTipo(tr('Treino C'), plano.treinos['C']!.sub, Icons.sports_gymnastics_rounded),
         'CA' || 'CB' || 'CC' => InfoTipo(nomeTipo(t), plano.treinos[t]!.sub, Icons.home_rounded),
-        'cardio' => const InfoTipo('Cardio leve', '20–30 min + alongar', Icons.favorite_rounded),
-        'alongamento' => const InfoTipo('Alongamento', '10 minutos, 7 posições', Icons.self_improvement_rounded),
-        _ => const InfoTipo('Descanso', 'Recuperação: o músculo cresce aqui', Icons.spa_rounded),
+        'cardio' => InfoTipo(tr('Cardio leve'), tr('20–30 min + alongar'), Icons.favorite_rounded),
+        'alongamento' => InfoTipo(tr('Alongamento'), tr('10 minutos, 7 posições'), Icons.self_improvement_rounded),
+        _ => InfoTipo(tr('Descanso'), tr('Recuperação: o músculo cresce aqui'), Icons.spa_rounded),
       };
 
 /// Último dia (antes de hoje ou hoje) em que esse treino foi concluído.
@@ -44,7 +45,7 @@ String? ultimoFeito(Diario s, String tipo) {
 /// Abre a sessão do treino (musculação, cardio ou alongamento) direto.
 void abrirTreino(BuildContext context, Diario s, String k, String tipo) {
   if (isMusc(tipo) && (treinoDe(tipo)?.ex.isEmpty ?? true)) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Este treino não tem exercícios. Edite e adicione pelo menos 1.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Este treino não tem exercícios. Edite e adicione pelo menos 1.'))));
     return;
   }
   final rota = switch (tipo) {
@@ -152,28 +153,28 @@ class CartaoDestaque extends StatelessWidget {
 }
 
 /// Destaque do treino de hoje (usado no Hoje e no Treino).
-Widget cartaoTreinoHoje(BuildContext context, Diario s, String k, {String rotulo = 'Treino de hoje'}) {
+Widget cartaoTreinoHoje(BuildContext context, Diario s, String k, {String? rotulo}) {
   final d = s.dia(k), tipo = tipoDo(s.dias, k), info = infoTipo(tipo), feito = d.status == 'feito';
   if (tipo == 'descanso') {
-    return CartaoDestaque(rotulo: 'Hoje', titulo: 'Descanso', sub: 'Recuperação: o músculo cresce aqui. Caminhada leve está liberada.', icone: info.icone);
+    return CartaoDestaque(rotulo: tr('Hoje'), titulo: tr('Descanso'), sub: tr('Recuperação: o músculo cresce aqui. Caminhada leve está liberada.'), icone: info.icone);
   }
-  final tr = isMusc(tipo) ? treinoDe(tipo) : null;
-  final sub = tr != null ? '${info.sub} · ${tr.ex.length} exercícios · ~${tr.ex.length * 8} min' : info.sub;
+  final trn = isMusc(tipo) ? treinoDe(tipo) : null;
+  final sub = trn != null ? tr('{0} · {1} exercícios · ~{2} min', [info.sub, trn.ex.length, trn.ex.length * 8]) : info.sub;
   final previsto = semanaPadrao[diaSemana(k)] ?? 'descanso';
   final String? alternativa = feito
       ? null
       : (isMusc(tipo) && !isCasa(tipo))
-      ? 'Não vai dar para ir? Treinar em casa hoje'
+      ? tr('Não vai dar para ir? Treinar em casa hoje')
       : (isCasa(tipo) && isMusc(previsto) && !isCasa(previsto))
-      ? 'Voltar para o ${nomeTipo(previsto)}'
+      ? tr('Voltar para o {0}', [nomeTipo(previsto)])
       : null;
   return CartaoDestaque(
-    rotulo: feito ? 'Treino concluído${d.fim != null ? ' às ${d.fim}' : ''}' : rotulo,
+    rotulo: feito ? tr('Treino concluído{0}', [d.fim != null ? tr(' às {0}', [d.fim]) : '']) : rotulo ?? tr('Treino de hoje'),
     titulo: info.nome,
     sub: sub,
     icone: info.icone,
     apagado: feito,
-    botao: feito ? 'Ver treino' : (d.status == 'comecou' ? 'Continuar treino' : 'Começar treino'),
+    botao: feito ? tr('Ver treino') : (d.status == 'comecou' ? tr('Continuar treino') : tr('Começar treino')),
     iconeBotao: feito ? Icons.check_circle : Icons.play_arrow_rounded,
     onPressed: () => abrirTreino(context, s, k, tipo),
     botao2: alternativa,
@@ -201,17 +202,17 @@ Future<void> escolherTreinoEmCasa(BuildContext context, Diario s, String k) asyn
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           children: [
-            const Titulo('Treinar em casa hoje', size: 20),
+            Titulo(tr('Treinar em casa hoje'), size: 20),
             const SizedBox(height: 4),
-            const Pequeno(
-              'Sem equipamento: peso do corpo, uma mochila com livros e garrafas de água. Mesmo passo a passo, com vídeo, séries e descanso. O treino de hoje passa a ser o de casa.',
+            Pequeno(
+              tr('Sem equipamento: peso do corpo, uma mochila com livros e garrafas de água. Mesmo passo a passo, com vídeo, séries e descanso. O treino de hoje passa a ser o de casa.'),
               muted: true,
             ),
             const SizedBox(height: 12),
             for (final t in opcoes)
               Builder(
                 builder: (_) {
-                  final tr = treinoDe(t), sel = t == sugerido;
+                  final trn = treinoDe(t), sel = t == sugerido;
                   return Card(
                     elevation: 0,
                     color: sel ? c.accent.withValues(alpha: .12) : c.surface2,
@@ -230,7 +231,7 @@ Future<void> escolherTreinoEmCasa(BuildContext context, Diario s, String k) asyn
                           if (sel) ...[const SizedBox(width: 8), const Pill('sugerido', tom: TomPill.cheio)],
                         ],
                       ),
-                      subtitle: Text('${infoTipo(t).sub} · ${tr?.ex.length ?? 0} exercícios'),
+                      subtitle: Text(tr('{0} · {1} exercícios', [infoTipo(t).sub, trn?.ex.length ?? 0])),
                       onTap: () => Navigator.pop(ctx, t),
                     ),
                   );
@@ -271,20 +272,20 @@ class TelaTreino extends StatelessWidget {
       for (final t in s.treinos.values)
         if (t.local == 'casa' && t.tipo != hojeT) t.tipo,
     ];
-    final secaoAcademia = [Secao(emCasa ? 'Treinos na academia' : 'Outros treinos'), for (final t in academia) _opcao(context, c, t, false)];
+    final secaoAcademia = [Secao(emCasa ? tr('Treinos na academia') : tr('Outros treinos')), for (final t in academia) _opcao(context, c, t, false)];
     final secaoCasa = [
-      const Secao('Treinos em casa (sem equipamento)'),
-      if (!emCasa) const Pequeno('Para os dias em que não dá para ir à academia. Também dá para trocar pelo cartão de hoje.', muted: true),
+      Secao(tr('Treinos em casa (sem equipamento)')),
+      if (!emCasa) Pequeno(tr('Para os dias em que não dá para ir à academia. Também dá para trocar pelo cartão de hoje.'), muted: true),
       for (final t in casa) _opcao(context, c, t, false),
     ];
     final liberado = s.liberado(produtoMonteSeuTreino);
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
       children: espacar([
-        const Titulo('Treino', size: 30),
-        Pequeno('Semana ${semanaCiclo(k).clamp(1, 99)} de 8 do seu plano · ${rirTexto(k)}.', muted: true),
+        Titulo(tr('Treino'), size: 30),
+        Pequeno(tr('Semana {0} de 8 do seu plano · {1}.', [semanaCiclo(k).clamp(1, 99), rirTexto(k)]), muted: true),
         _semanaCompacta(context, c),
-        cartaoTreinoHoje(context, s, k, rotulo: 'Hoje'),
+        cartaoTreinoHoje(context, s, k, rotulo: tr('Hoje')),
         if (emCasa) ...[...secaoCasa, ...secaoAcademia] else ...[...secaoAcademia, ...secaoCasa],
         Row(
           children: [
@@ -293,18 +294,18 @@ class TelaTreino extends StatelessWidget {
             Expanded(child: _opcaoPequena(context, c, 'alongamento', false)),
           ],
         ),
-        const Secao('Organizar'),
+        Secao(tr('Organizar')),
         _cartaoSemana(context, c),
         if (liberado && s.treinos.isNotEmpty)
-          _linkCartao(context, c, Icons.add_rounded, 'Montar outro treino', 'Escolha exercícios, séries e descanso', () => abrirMonteSeuTreino(context, s, k))
+          _linkCartao(context, c, Icons.add_rounded, tr('Montar outro treino'), tr('Escolha exercícios, séries e descanso'), () => abrirMonteSeuTreino(context, s, k))
         else
           _cartaoMonte(context, c),
         _linkCartao(
           context,
           c,
           Icons.menu_book_rounded,
-          'Catálogo de exercícios',
-          'Todos os exercícios, com vídeo e músculos trabalhados',
+          tr('Catálogo de exercícios'),
+          tr('Todos os exercícios, com vídeo e músculos trabalhados'),
           () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -372,8 +373,8 @@ class TelaTreino extends StatelessWidget {
     context,
     c,
     Icons.calendar_month_rounded,
-    'Minha semana',
-    s.semana == null ? 'Escolha em que dia faz cada treino' : 'Configurada por você · toque para mudar',
+    tr('Minha semana'),
+    s.semana == null ? tr('Escolha em que dia faz cada treino') : tr('Configurada por você · toque para mudar'),
     () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaMinhaSemana(s: s))),
   );
 
@@ -393,12 +394,12 @@ class TelaTreino extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Flexible(child: Titulo('Monte seu treino', size: 16)),
-                      if (!liberado) ...[const SizedBox(width: 8), const Pill('Premium', icone: Icons.lock_outline_rounded)],
+                      Flexible(child: Titulo(tr('Monte seu treino'), size: 16)),
+                      if (!liberado) ...[const SizedBox(width: 8), Pill(tr('Premium'), icone: Icons.lock_outline_rounded)],
                     ],
                   ),
                   Pequeno(
-                    liberado ? 'Crie o seu primeiro treino com os exercícios do catálogo' : 'Escolha exercícios, séries, repetições e descanso do seu jeito',
+                    liberado ? tr('Crie o seu primeiro treino com os exercícios do catálogo') : tr('Escolha exercícios, séries, repetições e descanso do seu jeito'),
                     muted: true,
                   ),
                 ],
@@ -412,8 +413,8 @@ class TelaTreino extends StatelessWidget {
   }
 
   Widget _opcao(BuildContext context, Cores c, String t, bool sugerido) {
-    final info = infoTipo(t), tr = treinoDe(t)!, ult = ultimoFeito(s, t), tp = personalizadoDe(t);
-    final minutos = tr.ex.length * 8;
+    final info = infoTipo(t), trn = treinoDe(t)!, ult = ultimoFeito(s, t), tp = personalizadoDe(t);
+    final minutos = trn.ex.length * 8;
     return Cartao(
       onTap: () => abrir(context, t),
       cor: sugerido ? c.surface : null,
@@ -438,8 +439,8 @@ class TelaTreino extends StatelessWidget {
                   Wrap(
                     spacing: 12,
                     children: [
-                      _meta(c, Icons.list_alt_rounded, '${tr.ex.length} exercícios'),
-                      _meta(c, Icons.timer_outlined, '~$minutos min'),
+                      _meta(c, Icons.list_alt_rounded, tr('{0} exercícios', [trn.ex.length])),
+                      _meta(c, Icons.timer_outlined, tr('~{0} min', [minutos])),
                       if (ult != null) _meta(c, Icons.history_rounded, fmtData(ult)),
                     ],
                   ),
@@ -448,7 +449,7 @@ class TelaTreino extends StatelessWidget {
             ),
             if (tp != null)
               IconButton(
-                tooltip: 'Editar treino',
+                tooltip: tr('Editar treino'),
                 icon: Icon(Icons.edit_outlined, color: c.muted),
                 onPressed: () => abrirMonteSeuTreino(context, s, k, editar: tp),
               )
@@ -474,7 +475,7 @@ class TelaTreino extends StatelessWidget {
           ],
         ),
         Titulo(info.nome, size: 16),
-        Pequeno(t == 'alongamento' ? '${alongamentos.length} posições · 10 min' : info.sub, muted: true),
+        Pequeno(t == 'alongamento' ? tr('{0} posições · 10 min', [alongamentos.length]) : info.sub, muted: true),
         if (ult != null) _meta(c, Icons.history_rounded, fmtData(ult)),
       ],
     );

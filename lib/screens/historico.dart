@@ -8,6 +8,7 @@ import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
+import '../l10n/tr.dart';
 
 class TelaHistorico extends StatefulWidget {
   final Diario s;
@@ -46,59 +47,59 @@ class _TelaHistoricoState extends State<TelaHistorico> {
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Histórico e evolução', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(tr('Histórico e evolução'), style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: espacar([
           Cartao(
             children: [
-              const Titulo('Evolução das cargas'),
+              Titulo(tr('Evolução das cargas')),
               DropdownButtonFormField<String>(
                 key: ValueKey(cur.$2.id),
                 initialValue: cur.$2.id,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Exercício'),
+                decoration: InputDecoration(labelText: tr('Exercício')),
                 items: [
                   for (final x in [...comDado, ...vs.where((v) => !comDado.contains(v))])
                     DropdownMenuItem(
                       value: x.$2.id,
-                      child: Text('${x.$1} · ${x.$2.nome}${hist[x.$2.id]!.isEmpty ? ' (sem registro)' : ''}', overflow: TextOverflow.ellipsis),
+                      child: Text('${x.$1} · ${x.$2.nome}${hist[x.$2.id]!.isEmpty ? tr(' (sem registro)') : ''}', overflow: TextOverflow.ellipsis),
                     ),
                 ],
                 onChanged: (v) => setState(() => _sel = v ?? _sel),
               ),
               if (rec == null)
-                const Pequeno('Ainda sem registro deste exercício. As séries contam quando você marca como feitas.', muted: true)
+                Pequeno(tr('Ainda sem registro deste exercício. As séries contam quando você marca como feitas.'), muted: true)
               else ...[
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    Pill('recorde ${fmtKg(rec.carga.maxKg)} kg × ${rec.carga.repsNoMax}', tom: TomPill.ok, icone: Icons.emoji_events_outlined),
+                    Pill(tr('recorde {0} kg × {1}', [fmtKg(rec.carga.maxKg), rec.carga.repsNoMax]), tom: TomPill.ok, icone: Icons.emoji_events_outlined),
                     if (ss.length >= 2) Pill(_variacao(rec)),
                   ],
                 ),
                 Segmentos<_Metrica>(
-                  opcoes: const [(_Metrica.carga, 'Carga'), (_Metrica.forca, 'Força est.'), (_Metrica.volume, 'Volume')],
+                  opcoes: [(_Metrica.carga, tr('Carga')), (_Metrica.forca, tr('Força est.')), (_Metrica.volume, tr('Volume'))],
                   valor: _m,
                   onChanged: (v) => setState(() => _m = v),
                 ),
                 if (ss.length > 1)
                   GraficoLinha([for (final x in ss) (x.data, valor(x), false)], porIndice: true)
                 else
-                  const Pequeno('O gráfico aparece a partir do segundo treino deste exercício.', muted: true),
+                  Pequeno(tr('O gráfico aparece a partir do segundo treino deste exercício.'), muted: true),
                 Pequeno(switch (_m) {
-                  _Metrica.carga => 'Maior carga usada em cada treino.',
-                  _Metrica.forca => 'Quanto você levantaria em 1 repetição, estimado pelas suas séries. Sobe quando você faz mais repetições com o mesmo peso.',
-                  _Metrica.volume => 'Carga × repetições somadas no treino, em kg.',
+                  _Metrica.carga => tr('Maior carga usada em cada treino.'),
+                  _Metrica.forca => tr('Quanto você levantaria em 1 repetição, estimado pelas suas séries. Sobe quando você faz mais repetições com o mesmo peso.'),
+                  _Metrica.volume => tr('Carga × repetições somadas no treino, em kg.'),
                 }, muted: true),
                 for (final x in ss.reversed.take(8)) LinhaEntre(Text(fmtData(x.data)), Pequeno(fmtSets(x.series))),
               ],
             ],
           ),
           if (comDado.isNotEmpty) _cartaoRecordes(hist, comDado, k),
-          Cartao(children: [const Titulo('Últimos dias'), for (final x in ks) _linha(dias, x, k)]),
+          Cartao(children: [Titulo(tr('Últimos dias')), for (final x in ks) _linha(dias, x, k)]),
         ], 14),
       ),
     );
@@ -106,16 +107,16 @@ class _TelaHistoricoState extends State<TelaHistorico> {
 
   String _variacao(Recordes r) {
     final dif = r.ultima.maxKg - r.primeira.maxKg;
-    if (dif == 0) return 'mesma carga desde ${fmtData(r.primeira.data)}';
-    return '${dif > 0 ? '+' : ''}${fmtKg(double.parse(dif.toStringAsFixed(1)))} kg desde ${fmtData(r.primeira.data)}';
+    if (dif == 0) return tr('mesma carga desde {0}', [fmtData(r.primeira.data)]);
+    return tr('{0}{1} kg desde {2}', [dif > 0 ? '+' : '', fmtKg(double.parse(dif.toStringAsFixed(1))), fmtData(r.primeira.data)]);
   }
 
   Widget _cartaoRecordes(Map<String, List<SessaoEx>> hist, List<(String, Variante)> comDado, String k) {
     final semana = addDays(k, -6);
     return Cartao(
       children: [
-        const Titulo('Seus recordes'),
-        const Pequeno('Maior carga em cada exercício. Mesmo peso com mais repetições também conta.', muted: true),
+        Titulo(tr('Seus recordes')),
+        Pequeno(tr('Maior carga em cada exercício. Mesmo peso com mais repetições também conta.'), muted: true),
         for (final x in comDado)
           Builder(
             builder: (_) {
@@ -128,14 +129,14 @@ class _TelaHistoricoState extends State<TelaHistorico> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(x.$2.nome, style: const TextStyle(fontWeight: FontWeight.w700)),
-                      Pequeno('em ${fmtData(r.carga.data)} · ${r.sessoes} ${r.sessoes == 1 ? 'treino' : 'treinos'}', muted: true),
+                      Pequeno(tr('em {0} · {1} {2}', [fmtData(r.carga.data), r.sessoes, r.sessoes == 1 ? 'treino' : 'treinos']), muted: true),
                     ],
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (novo) ...[const Pill('novo', tom: TomPill.ok), const SizedBox(width: 6)],
-                      Text('${fmtKg(r.carga.maxKg)} kg × ${r.carga.repsNoMax}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                      Text(tr('{0} kg × {1}', [fmtKg(r.carga.maxKg), r.carga.repsNoMax]), style: const TextStyle(fontWeight: FontWeight.w800)),
                     ],
                   ),
                 ),
@@ -150,9 +151,9 @@ class _TelaHistoricoState extends State<TelaHistorico> {
     final d = dias[x] ?? Dia(x), t = tipoDo(dias, x);
     final st = switch (d.status) {
       'feito' => const Pill('feito', tom: TomPill.ok),
-      'pulou' => const Pill('não treinou', tom: TomPill.warn),
-      'comecou' => const Pill('começou'),
-      _ => t == 'descanso' ? const Pill('descanso') : (x.compareTo(k) < 0 ? const Pill('sem registro', tom: TomPill.warn) : const Pill('pendente')),
+      'pulou' => Pill(tr('não treinou'), tom: TomPill.warn),
+      'comecou' => Pill(tr('começou')),
+      _ => t == 'descanso' ? const Pill('descanso') : (x.compareTo(k) < 0 ? Pill(tr('sem registro'), tom: TomPill.warn) : const Pill('pendente')),
     };
     return LinhaEntre(
       Column(
@@ -170,7 +171,7 @@ class _TelaHistoricoState extends State<TelaHistorico> {
             ),
           ),
           Pequeno(
-            '${d.proteina > 0 ? '${d.proteina} g proteína' : 'proteína —'} · sono ${fmtH(d.sonoHoras)}${d.pesoKg != null ? ' · ${fmtKg(d.pesoKg)} kg' : ''}${d.obsHist != null ? ' · ${d.obsHist}' : ''}',
+            tr('{0} · sono {1}{2}{3}', [d.proteina > 0 ? tr('{0} g proteína', [d.proteina]) : tr('proteína —'), fmtH(d.sonoHoras), d.pesoKg != null ? tr(' · {0} kg', [fmtKg(d.pesoKg)]) : '', d.obsHist != null ? ' · ${d.obsHist}' : '']),
             muted: true,
           ),
         ],

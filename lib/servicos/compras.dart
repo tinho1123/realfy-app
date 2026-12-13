@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import '../l10n/tr.dart';
 
 /// Produtos do Realfy. Os mesmos ids precisam ser cadastrados na Play Console.
 ///
@@ -72,7 +73,7 @@ class LojaTeste implements Loja {
 
   @override
   Future<ResultadoCompra> comprar(String produto, {String? conta}) async => produto == produtoPremium
-      ? const ResultadoCompra(aviso: 'A assinatura ainda não está ligada nesta versão do app.')
+      ? ResultadoCompra(aviso: tr('A assinatura ainda não está ligada nesta versão do app.'))
       : ResultadoCompra(compra: Compra(produto, ''));
 
   @override
@@ -94,7 +95,7 @@ class LojaPlay implements Loja {
   bool get cobrancaReal => true;
 
   void iniciar() {
-    _escuta ??= _iap.purchaseStream.listen(_tratar, onError: (_) => _fechar(const ResultadoCompra(aviso: 'A compra não foi concluída.')));
+    _escuta ??= _iap.purchaseStream.listen(_tratar, onError: (_) => _fechar(ResultadoCompra(aviso: tr('A compra não foi concluída.'))));
   }
 
   void _fechar(ResultadoCompra r) {
@@ -119,11 +120,11 @@ class LojaPlay implements Loja {
           }
         case PurchaseStatus.pending:
           if (_produtoPedido == p.productID) {
-            _fechar(const ResultadoCompra(aviso: 'Pagamento pendente. Assim que a Google Play confirmar, o Realfy libera sozinho.'));
+            _fechar(ResultadoCompra(aviso: tr('Pagamento pendente. Assim que a Google Play confirmar, o Realfy libera sozinho.')));
           }
         case PurchaseStatus.error:
           if (p.pendingCompletePurchase) await _iap.completePurchase(p);
-          if (_produtoPedido == p.productID) _fechar(const ResultadoCompra(aviso: 'A compra não foi concluída. Tente de novo.'));
+          if (_produtoPedido == p.productID) _fechar(ResultadoCompra(aviso: tr('A compra não foi concluída. Tente de novo.')));
         case PurchaseStatus.canceled:
           if (p.pendingCompletePurchase) await _iap.completePurchase(p);
           if (_produtoPedido == p.productID) _fechar(const ResultadoCompra());
@@ -154,9 +155,9 @@ class LojaPlay implements Loja {
   Future<ResultadoCompra> comprar(String produto, {String? conta}) async {
     iniciar();
     try {
-      if (!await _carregar()) return const ResultadoCompra(aviso: 'A Google Play não está disponível neste celular.');
+      if (!await _carregar()) return ResultadoCompra(aviso: tr('A Google Play não está disponível neste celular.'));
       final d = _detalhes[produto];
-      if (d == null) return const ResultadoCompra(aviso: 'Produto ainda não disponível na Google Play.');
+      if (d == null) return ResultadoCompra(aviso: tr('Produto ainda não disponível na Google Play.'));
       _fechar(const ResultadoCompra());
       _produtoPedido = produto;
       final pedido = _pedido = Completer<ResultadoCompra>();
@@ -164,14 +165,14 @@ class LojaPlay implements Loja {
       final abriu = await _iap.buyNonConsumable(
         purchaseParam: PurchaseParam(productDetails: d, applicationUserName: conta),
       );
-      if (!abriu) _fechar(const ResultadoCompra(aviso: 'Não consegui abrir o pagamento.'));
+      if (!abriu) _fechar(ResultadoCompra(aviso: tr('Não consegui abrir o pagamento.')));
       return await pedido.future.timeout(
         const Duration(minutes: 10),
-        onTimeout: () => const ResultadoCompra(aviso: 'A compra demorou demais. Toque em restaurar.'),
+        onTimeout: () => ResultadoCompra(aviso: tr('A compra demorou demais. Toque em restaurar.')),
       );
     } catch (_) {
       _fechar(const ResultadoCompra());
-      return const ResultadoCompra(aviso: 'A compra não foi concluída. Tente de novo.');
+      return ResultadoCompra(aviso: tr('A compra não foi concluída. Tente de novo.'));
     }
   }
 

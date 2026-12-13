@@ -7,6 +7,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../logic/treinos.dart';
+import '../l10n/tr.dart';
 
 /// Preferências de lembretes (salvas no celular).
 class Lembretes {
@@ -75,17 +76,17 @@ class Notificacoes {
 
   static const _idDescansoContagem = 900, _idDescansoFim = 901;
 
-  static const _canalLembretes = AndroidNotificationDetails(
+  static AndroidNotificationDetails get _canalLembretes => AndroidNotificationDetails(
     'lembretes',
-    'Lembretes',
-    channelDescription: 'Academia, sono, pesagem, água, fotos e medidas',
+    tr('Lembretes'),
+    channelDescription: tr('Academia, sono, pesagem, água, fotos e medidas'),
     importance: Importance.high,
     priority: Priority.high,
   );
-  static const _canalDescanso = AndroidNotificationDetails(
+  static AndroidNotificationDetails get _canalDescanso => AndroidNotificationDetails(
     'descanso',
-    'Fim do descanso',
-    channelDescription: 'Avisa quando o descanso entre as séries termina',
+    tr('Fim do descanso'),
+    channelDescription: tr('Avisa quando o descanso entre as séries termina'),
     importance: Importance.max,
     priority: Priority.max,
     enableVibration: true,
@@ -148,7 +149,7 @@ class Notificacoes {
     }
     if (!l.ativo) return;
     final modo = await _modo();
-    const det = NotificationDetails(android: _canalLembretes);
+    final det = NotificationDetails(android: _canalLembretes);
 
     Future<void> semanal(int id, int dia, String hora, String titulo, String texto) => _p.zonedSchedule(
       id: id,
@@ -168,29 +169,29 @@ class Notificacoes {
             10 + d,
             dia,
             l.horaAcademia,
-            'Hora do ${isPersonalizado(t) || isCasa(t) ? nomeTipo(t) : 'Treino $t'} 💪',
-            'Abra o Realfy e siga o passo a passo.',
+            tr('Hora do {0} 💪', [isPersonalizado(t) || isCasa(t) ? nomeTipo(t) : tr('Treino {0}', [t])]),
+            tr('Abra o Realfy e siga o passo a passo.'),
           );
         } else if (t == 'cardio') {
-          await semanal(10 + d, dia, l.horaAcademia, 'Hora do cardio ❤️', 'Cardio leve e depois o alongamento.');
+          await semanal(10 + d, dia, l.horaAcademia, tr('Hora do cardio ❤️'), tr('Cardio leve e depois o alongamento.'));
         }
       }
     }
     if (l.dormir) {
       for (var d = 1; d <= 7; d++) {
-        await semanal(20 + d, d, l.horaDormir, 'Hora de desacelerar 😴', 'Desligue as telas e vá para a cama. O músculo cresce no sono.');
+        await semanal(20 + d, d, l.horaDormir, tr('Hora de desacelerar 😴'), tr('Desligue as telas e vá para a cama. O músculo cresce no sono.'));
       }
     }
     if (l.pesagem) {
-      await semanal(30, 1, l.horaPesagem, 'Pesagem de segunda ⚖️', 'Em jejum, depois do banheiro. Anote na aba Progresso.');
+      await semanal(30, 1, l.horaPesagem, tr('Pesagem de segunda ⚖️'), tr('Em jejum, depois do banheiro. Anote na aba Progresso.'));
     }
     if (l.agua) {
-      const avisos = [
-        ('10:00', 'Hora da água 💧', 'Um copo agora. Registre no Realfy com +1 copo.'),
-        ('12:00', 'Água com o almoço 💧', 'Beba um copo junto com a refeição.'),
-        ('14:00', 'Pausa para a água 💧', 'Sentado o dia todo? Levante e beba um copo.'),
-        ('16:00', 'Hora da água 💧', 'Mais um copo para chegar bem hidratado no treino.'),
-        ('18:00', 'Água antes do treino 💧', 'Um copo agora e leve a garrafa para a academia.'),
+      final avisos = [
+        ('10:00', tr('Hora da água 💧'), tr('Um copo agora. Registre no Realfy com +1 copo.')),
+        ('12:00', tr('Água com o almoço 💧'), tr('Beba um copo junto com a refeição.')),
+        ('14:00', tr('Pausa para a água 💧'), tr('Sentado o dia todo? Levante e beba um copo.')),
+        ('16:00', tr('Hora da água 💧'), tr('Mais um copo para chegar bem hidratado no treino.')),
+        ('18:00', tr('Água antes do treino 💧'), tr('Um copo agora e leve a garrafa para a academia.')),
       ];
       for (var i = 0; i < avisos.length; i++) {
         final (hora, titulo, texto) = avisos[i];
@@ -221,8 +222,8 @@ class Notificacoes {
           scheduledDate: quando,
           notificationDetails: det,
           androidScheduleMode: modo,
-          title: 'Dia das fotos de progresso 📸',
-          body: 'Frente, lado e costas, mesma luz e mesmo lugar. Tire pelo app na aba Progresso.',
+          title: tr('Dia das fotos de progresso 📸'),
+          body: tr('Frente, lado e costas, mesma luz e mesmo lugar. Tire pelo app na aba Progresso.'),
         );
         if (id >= 46) break;
       }
@@ -239,8 +240,8 @@ class Notificacoes {
           scheduledDate: quando,
           notificationDetails: det,
           androidScheduleMode: modo,
-          title: 'Dia de medir 📏',
-          body: 'Cintura, peito, braço, coxa e quadril com a fita métrica. Anote na aba Progresso.',
+          title: tr('Dia de medir 📏'),
+          body: tr('Cintura, peito, braço, coxa e quadril com a fita métrica. Anote na aba Progresso.'),
         );
         if (id >= 66) break;
       }
@@ -253,13 +254,13 @@ class Notificacoes {
     await descansoCancelar();
     await _p.show(
       id: _idDescansoContagem,
-      title: 'Descansando',
-      body: 'Próxima série: $exercicio',
+      title: tr('Descansando'),
+      body: tr('Próxima série: {0}', [exercicio]),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'descanso_contagem',
-          'Contagem do descanso',
-          channelDescription: 'Mostra o tempo de descanso restante',
+          tr('Contagem do descanso'),
+          channelDescription: tr('Mostra o tempo de descanso restante'),
           importance: Importance.low,
           priority: Priority.low,
           ongoing: true,
@@ -275,10 +276,10 @@ class Notificacoes {
     await _p.zonedSchedule(
       id: _idDescansoFim,
       scheduledDate: tz.TZDateTime.from(fim, tz.local),
-      notificationDetails: const NotificationDetails(android: _canalDescanso),
+      notificationDetails: NotificationDetails(android: _canalDescanso),
       androidScheduleMode: await _modo(),
-      title: 'Descanso acabou ⏱️',
-      body: 'Bora para a próxima série de $exercicio!',
+      title: tr('Descanso acabou ⏱️'),
+      body: tr('Bora para a próxima série de {0}!', [exercicio]),
     );
   }
 

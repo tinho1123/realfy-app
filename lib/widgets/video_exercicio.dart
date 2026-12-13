@@ -8,6 +8,7 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 import '../state/diario.dart';
 import 'comuns.dart';
 import 'tema.dart';
+import '../l10n/tr.dart';
 
 /// Vídeo do exercício pelo player oficial do YouTube. A pessoa escolhe um vídeo
 /// (de preferência animado) e cola o link; o app guarda e passa a tocar aqui.
@@ -36,7 +37,7 @@ class CartaoVideo extends StatelessWidget {
   }
 
   Future<void> _procurar() => launchUrl(
-    Uri.parse('https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent('$nome animação 3D')}'),
+    Uri.parse('https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent(tr('{0} animação 3D', [nome]))}'),
     mode: LaunchMode.externalApplication,
   );
 
@@ -47,12 +48,12 @@ class CartaoVideo extends StatelessWidget {
     final valor = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Link do vídeo'),
+        title: Text(tr('Link do vídeo')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('No YouTube, toque em Compartilhar > Copiar link e cole aqui.'),
+            Text(tr('No YouTube, toque em Compartilhar > Copiar link e cole aqui.')),
             const SizedBox(height: 12),
             TextField(
               controller: ctrl,
@@ -62,8 +63,8 @@ class CartaoVideo extends StatelessWidget {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Salvar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(tr('Salvar'))),
         ],
       ),
     );
@@ -71,7 +72,7 @@ class CartaoVideo extends StatelessWidget {
     if (valor == null || !context.mounted) return;
     final v = deLink(valor);
     if (v == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Esse link não parece ser de um vídeo do YouTube.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Esse link não parece ser de um vídeo do YouTube.'))));
       return;
     }
     s.setVideo(varianteId, v);
@@ -87,14 +88,14 @@ class CartaoVideo extends StatelessWidget {
           children: [
             Icon(Icons.play_circle_outline_rounded, size: 20, color: c.accentDeep),
             const SizedBox(width: 8),
-            const Expanded(child: Titulo('Vídeo do exercício', size: 16)),
+            Expanded(child: Titulo(tr('Vídeo do exercício'), size: 16)),
             if (atual != null)
               PopupMenuButton<int>(
                 icon: Icon(Icons.more_vert_rounded, color: c.muted),
                 onSelected: (i) => i == 0 ? _colar(context) : s.setVideo(varianteId, null),
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: 0, child: Text('Trocar vídeo')),
-                  if (escolhido != null) PopupMenuItem(value: 1, child: Text(padrao != null ? 'Voltar ao vídeo do app' : 'Remover vídeo')),
+                  PopupMenuItem(value: 0, child: Text(tr('Trocar vídeo'))),
+                  if (escolhido != null) PopupMenuItem(value: 1, child: Text(padrao != null ? tr('Voltar ao vídeo do app') : tr('Remover vídeo'))),
                 ],
               ),
           ],
@@ -102,21 +103,21 @@ class CartaoVideo extends StatelessWidget {
         if (atual != null)
           _Miniatura(key: ValueKey(atual.$1), id: atual.$1, vertical: atual.$2, nome: nome)
         else ...[
-          const Pequeno(
-            'Escolha um vídeo no YouTube, de preferência animado, que mostre bem o movimento. Copie o link e cole aqui: ele fica salvo e passa a tocar nesta tela.',
+          Pequeno(
+            tr('Escolha um vídeo no YouTube, de preferência animado, que mostre bem o movimento. Copie o link e cole aqui: ele fica salvo e passa a tocar nesta tela.'),
             muted: true,
           ),
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(onPressed: _procurar, icon: const Icon(Icons.search_rounded, size: 18), label: const Text('Procurar')),
+                child: OutlinedButton.icon(onPressed: _procurar, icon: const Icon(Icons.search_rounded, size: 18), label: Text(tr('Procurar'))),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: FilledButton.icon(
                   onPressed: () => _colar(context),
                   icon: const Icon(Icons.content_paste_rounded, size: 18),
-                  label: const Text('Colar link'),
+                  label: Text(tr('Colar link')),
                 ),
               ),
             ],
@@ -149,7 +150,7 @@ class _Miniatura extends StatelessWidget {
           TextButton.icon(
             onPressed: () => Navigator.of(ctx).pop(),
             icon: const Icon(Icons.close_rounded, color: Colors.white),
-            label: const Text('Fechar', style: TextStyle(color: Colors.white)),
+            label: Text(tr('Fechar'), style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -161,7 +162,7 @@ class _Miniatura extends StatelessWidget {
     final c = context.cores;
     return Semantics(
       button: true,
-      label: 'Ver vídeo de $nome',
+      label: tr('Ver vídeo de {0}', [nome]),
       child: GestureDetector(
         onTap: () => _abrir(context),
         child: ClipRRect(

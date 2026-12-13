@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../screens/coach.dart' show coachUrl;
+import '../l10n/tr.dart';
 
 /// Resposta do servidor do "Monte sua nutrição".
 class RespostaNutricao {
@@ -24,7 +25,7 @@ class NutricaoIA {
     if (coachUrl.isEmpty) return null;
     try {
       final r = await (cliente ?? http.Client())
-          .post(_url, headers: {'content-type': 'application/json', 'authorization': 'Bearer $codigo'}, body: jsonEncode({'tipo': 'saldo'}))
+          .post(_url, headers: {'content-type': 'application/json', 'authorization': tr('Bearer {0}', [codigo])}, body: jsonEncode({'tipo': 'saldo'}))
           .timeout(const Duration(seconds: 20));
       if (r.statusCode == 200) return true;
       if (r.statusCode == 401) return false;
@@ -45,7 +46,7 @@ class NutricaoIA {
           .post(_url, headers: {'content-type': 'application/json', 'authorization': credencial}, body: jsonEncode(corpo))
           .timeout(const Duration(seconds: 90));
     } catch (_) {
-      throw 'Sem conexão com o servidor do Realfy. Tente de novo.';
+      throw tr('Sem conexão com o servidor do Realfy. Tente de novo.');
     }
     Map<String, dynamic> j;
     try {
@@ -53,9 +54,9 @@ class NutricaoIA {
     } catch (_) {
       j = {};
     }
-    if (r.statusCode == 401) throw 'Código de acesso errado. Confira na aba Coach.';
+    if (r.statusCode == 401) throw tr('Código de acesso errado. Confira na aba Coach.');
     if (r.statusCode != 200) {
-      throw RespostaNutricaoErro('${j['erro'] ?? 'Não consegui montar o plano agora. Tente de novo.'}', _restantes(j['restantes']));
+      throw RespostaNutricaoErro('${j['erro'] ?? tr('Não consegui montar o plano agora. Tente de novo.')}', _restantes(j['restantes']));
     }
     return RespostaNutricao(j['plano'] is Map ? Map<String, dynamic>.from(j['plano']) : null, _restantes(j['restantes']));
   }

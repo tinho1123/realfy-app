@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../widgets/comuns.dart';
+import '../l10n/tr.dart';
 
 /// Lê o código de barras de um produto com a câmera (ou deixa digitar). Devolve os números.
 class TelaScanner extends StatefulWidget {
@@ -32,16 +33,16 @@ class _TelaScannerState extends State<TelaScanner> {
     final c = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Digitar o código'),
+        title: Text(tr('Digitar o código')),
         content: TextField(
           controller: t,
           autofocus: true,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(hintText: 'Números embaixo das barras'),
+          decoration: InputDecoration(hintText: tr('Números embaixo das barras')),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, t.text), child: const Text('Buscar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, t.text), child: Text(tr('Buscar'))),
         ],
       ),
     );
@@ -51,7 +52,7 @@ class _TelaScannerState extends State<TelaScanner> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Código de barras', style: TextStyle(fontWeight: FontWeight.w800)),
+      title: Text(tr('Código de barras'), style: TextStyle(fontWeight: FontWeight.w800)),
     ),
     body: Column(
       children: [
@@ -64,8 +65,8 @@ class _TelaScannerState extends State<TelaScanner> {
                 padding: const EdgeInsets.all(24),
                 child: Text(
                   erro.errorCode == MobileScannerErrorCode.permissionDenied
-                      ? 'Sem permissão para usar a câmera. Libere nas configurações do celular ou digite o código.'
-                      : 'Não consegui abrir a câmera. Digite o código.',
+                      ? tr('Sem permissão para usar a câmera. Libere nas configurações do celular ou digite o código.')
+                      : tr('Não consegui abrir a câmera. Digite o código.'),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -78,11 +79,11 @@ class _TelaScannerState extends State<TelaScanner> {
             child: Column(
               spacing: 10,
               children: [
-                const Pequeno(
-                  'Aponte para o código de barras da embalagem. Os dados vêm do Open Food Facts (gratuito, precisa de internet).',
+                Pequeno(
+                  tr('Aponte para o código de barras da embalagem. Os dados vêm do Open Food Facts (gratuito, precisa de internet).'),
                   muted: true,
                 ),
-                OutlinedButton.icon(onPressed: _digitar, icon: const Icon(Icons.keyboard_rounded), label: const Text('Digitar o código')),
+                OutlinedButton.icon(onPressed: _digitar, icon: const Icon(Icons.keyboard_rounded), label: Text(tr('Digitar o código'))),
               ],
             ),
           ),

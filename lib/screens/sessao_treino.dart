@@ -17,6 +17,7 @@ import '../widgets/musculos.dart';
 import '../widgets/video_exercicio.dart';
 import '../widgets/tema.dart';
 import 'treino.dart';
+import '../l10n/tr.dart';
 
 /// Quebra a explicação do exercício em passos curtos e numerados.
 List<String> passosDe(String tec) {
@@ -158,7 +159,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
       final prox = [for (var i = atual; i < fila.length; i++) i].firstWhere((i) => !concluido(fila[i]) && fila[i] != chave, orElse: () => atual);
       atual = prox;
     });
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${variante(s.dias, ex(chave), k).nome} ficou para o final.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('{0} ficou para o final.', [variante(s.dias, ex(chave), k).nome]))));
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
@@ -186,13 +187,13 @@ class _SessaoTreinoState extends State<SessaoTreino> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Titulo('Finalizar com exercícios pendentes?', size: 20),
+              Titulo(tr('Finalizar com exercícios pendentes?'), size: 20),
               const SizedBox(height: 8),
-              Pequeno('Ainda faltam: ${nomes.join(', ')}. O que você já fez fica salvo e os pendentes ficam marcados como não feitos.', muted: true),
+              Pequeno(tr('Ainda faltam: {0}. O que você já fez fica salvo e os pendentes ficam marcados como não feitos.', [nomes.join(', ')]), muted: true),
               const SizedBox(height: 18),
-              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Finalizar mesmo assim')),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Finalizar mesmo assim'))),
               const SizedBox(height: 8),
-              OutlinedButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Voltar ao treino')),
+              OutlinedButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Voltar ao treino'))),
             ],
           ),
         ),
@@ -226,10 +227,10 @@ class _SessaoTreinoState extends State<SessaoTreino> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           children: [
-            const Titulo('Fazer de outro jeito', size: 20),
+            Titulo(tr('Fazer de outro jeito'), size: 20),
             const SizedBox(height: 4),
-            const Pequeno(
-              'Mesmo músculo, outro equipamento. O app lembra a escolha nos próximos treinos e guarda as cargas de cada opção separadas.',
+            Pequeno(
+              tr('Mesmo músculo, outro equipamento. O app lembra a escolha nos próximos treinos e guarda as cargas de cada opção separadas.'),
               muted: true,
             ),
             const SizedBox(height: 12),
@@ -249,7 +250,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
                       leading: Icon(_iconeEquip(x), color: c.accentDeep),
                       title: Text(x.nome, style: const TextStyle(fontWeight: FontWeight.w700)),
                       subtitle: Text(
-                        '${equipamento(x)} · ${uv != null ? 'última vez ${fmtData(uv.k)}: ${fmtSets(uv.sets, tempo: x.tempo)}' : (temCargaAcademia(x) ? 'primeira vez: o app pede um teste de carga' : 'primeira vez')}',
+                        '${equipamento(x)} · ${uv != null ? tr('última vez {0}: {1}', [fmtData(uv.k), fmtSets(uv.sets, tempo: x.tempo)]) : (temCargaAcademia(x) ? tr('primeira vez: o app pede um teste de carga') : tr('primeira vez'))}',
                       ),
                       trailing: sel ? Icon(Icons.check_circle_rounded, color: c.accent) : null,
                       onTap: () {
@@ -282,7 +283,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
       children: [
-        const Padding(padding: EdgeInsets.fromLTRB(12, 0, 12, 8), child: Titulo('Exercícios de hoje')),
+        Padding(padding: EdgeInsets.fromLTRB(12, 0, 12, 8), child: Titulo(tr('Exercícios de hoje'))),
         for (var i = 0; i < fila.length; i++) _itemVisao(ctx, i),
       ],
     ),
@@ -304,7 +305,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
               ),
       ),
       title: Text(v.nome, style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle: Text(deixadoPraDepois(chave) && !feito ? 'Deixado para depois · $f de $n séries' : '$f de $n séries'),
+      subtitle: Text(deixadoPraDepois(chave) && !feito ? tr('Deixado para depois · {0} de {1} séries', [f, n]) : tr('{0} de {1} séries', [f, n])),
       onTap: () {
         Navigator.pop(ctx);
         _irPara(i);
@@ -328,15 +329,15 @@ class _SessaoTreinoState extends State<SessaoTreino> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.close), tooltip: 'Sair (o progresso fica salvo)', onPressed: () => Navigator.pop(context)),
+        leading: IconButton(icon: const Icon(Icons.close), tooltip: tr('Sair (o progresso fica salvo)'), onPressed: () => Navigator.pop(context)),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(infoTipo(widget.tipo).nome, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-            Text('Exercício ${atual + 1} de ${fila.length} · $feitos concluídos', style: TextStyle(fontSize: 12.5, color: c.muted)),
+            Text(tr('Exercício {0} de {1} · {2} concluídos', [atual + 1, fila.length, feitos]), style: TextStyle(fontSize: 12.5, color: c.muted)),
           ],
         ),
-        actions: [IconButton(icon: const Icon(Icons.format_list_numbered_rounded), tooltip: 'Ver todos', onPressed: _visaoGeral)],
+        actions: [IconButton(icon: const Icon(Icons.format_list_numbered_rounded), tooltip: tr('Ver todos'), onPressed: _visaoGeral)],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(6),
           child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Barra(feitos / fila.length, altura: 6)),
@@ -349,15 +350,15 @@ class _SessaoTreinoState extends State<SessaoTreino> {
           Row(
             children: [
               Expanded(child: Titulo(v.nome, size: 24)),
-              if (deixadoPraDepois(chave)) const Pill('voltou da fila', tom: TomPill.warn, icone: Icons.replay_rounded),
+              if (deixadoPraDepois(chave)) Pill(tr('voltou da fila'), tom: TomPill.warn, icone: Icons.replay_rounded),
             ],
           ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              Pill('$n séries', tom: TomPill.ok, icone: Icons.repeat_rounded),
-              Pill('${r[0]}–${r[1]} ${v.tempo ? 'segundos' : 'repetições'}', tom: TomPill.ok, icone: Icons.tag_rounded),
+              Pill(tr('{0} séries', [n]), tom: TomPill.ok, icone: Icons.repeat_rounded),
+              Pill('${r[0]}–${r[1]} ${v.tempo ? 'segundos' : tr('repetições')}', tom: TomPill.ok, icone: Icons.tag_rounded),
               Pill('descanso ${descansoDe(e)}', icone: Icons.timer_outlined),
             ],
           ),
@@ -371,11 +372,11 @@ class _SessaoTreinoState extends State<SessaoTreino> {
                 TextButton.icon(
                   onPressed: () => _trocarVariante(e, v),
                   icon: const Icon(Icons.swap_horiz_rounded, size: 20),
-                  label: Text('Fazer de outro jeito (${e.v.length - 1})'),
+                  label: Text(tr('Fazer de outro jeito ({0})', [e.v.length - 1])),
                 ),
               ],
             ),
-          ParPoses(poses[0], 'Início', poses[1], poses[1] == 'plankBad' ? 'Errado: quadril caído' : 'Fim'),
+          ParPoses(poses[0], tr('Início'), poses[1], poses[1] == 'plankBad' ? tr('Errado: quadril caído') : tr('Fim')),
           CartaoVideo(s: s, varianteId: v.id, nome: v.nome, padrao: v.yt),
           _comoFazer(c, v.tec ?? e.tec, e),
           if (v.musculos ?? e.musculos case final m?)
@@ -386,14 +387,14 @@ class _SessaoTreinoState extends State<SessaoTreino> {
                   children: [
                     Icon(Icons.accessibility_new_rounded, size: 20, color: c.accentDeep),
                     const SizedBox(width: 8),
-                    const Titulo('Músculos trabalhados', size: 16),
+                    Titulo(tr('Músculos trabalhados'), size: 16),
                   ],
                 ),
                 MapaMusculos(principais: m.p, secundarios: m.s),
               ],
             ),
           if (sg.isNotEmpty) Nota(sg, icone: Icons.trending_up_rounded),
-          if (uv != null) Pequeno('Última vez (${fmtData(uv.k)}): ${fmtSets(uv.sets, tempo: v.tempo)}', muted: true),
+          if (uv != null) Pequeno(tr('Última vez ({0}): {1}', [fmtData(uv.k), fmtSets(uv.sets, tempo: v.tempo)]), muted: true),
           if (uv == null && temCargaAcademia(v) && !sets.any((x) => x != null && x.temDado)) _TesteCarga(s: s, k: k, v: v, r: r, n: n),
           _tabelaSeries(c, v, r, total, sets, defKg, e),
         ], 16),
@@ -415,7 +416,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
                     child: OutlinedButton.icon(
                       onPressed: concluido(chave) || fila.length < 2 ? null : _maquinaOcupada,
                       icon: const Icon(Icons.swap_horiz_rounded),
-                      label: Text(isCasa(widget.tipo) ? 'Deixar para depois' : 'Máquina ocupada'),
+                      label: Text(isCasa(widget.tipo) ? tr('Deixar para depois') : tr('Máquina ocupada')),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -423,7 +424,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
                     child: FilledButton.icon(
                       onPressed: ultimoPendente ? _finalizar : _proximo,
                       icon: Icon(ultimoPendente ? Icons.flag_rounded : Icons.arrow_forward_rounded),
-                      label: Text(ultimoPendente ? 'Finalizar' : 'Próximo'),
+                      label: Text(ultimoPendente ? tr('Finalizar') : tr('Próximo')),
                     ),
                   ),
                 ],
@@ -444,7 +445,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
           children: [
             Icon(Icons.menu_book_rounded, size: 20, color: c.accentDeep),
             const SizedBox(width: 8),
-            const Titulo('Como fazer', size: 16),
+            Titulo(tr('Como fazer'), size: 16),
           ],
         ),
         for (var i = 0; i < passos.length; i++)
@@ -470,8 +471,8 @@ class _SessaoTreinoState extends State<SessaoTreino> {
               ),
             ],
           ),
-        Pequeno('Intensidade: ${rirTexto(k)}.', muted: true),
-        if (e.guia != null) Link('Ver no guia completo', '${plano.guia}#${e.guia}'),
+        Pequeno(tr('Intensidade: {0}.', [rirTexto(k)]), muted: true),
+        if (e.guia != null) Link(tr('Ver no guia completo'), '${plano.guia}#${e.guia}'),
       ],
     );
   }
@@ -490,14 +491,14 @@ class _SessaoTreinoState extends State<SessaoTreino> {
       children: [
         Row(
           children: [
-            SizedBox(width: 46, child: Text('SÉRIE', style: cab)),
+            SizedBox(width: 46, child: Text(tr('SÉRIE'), style: cab)),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(soPesoDoCorpo(v) ? '' : (temCargaAcademia(v) ? 'CARGA (KG)' : 'KG (OPCIONAL)'), textAlign: TextAlign.center, style: cab),
+              child: Text(soPesoDoCorpo(v) ? '' : (temCargaAcademia(v) ? tr('CARGA (KG)') : tr('KG (OPCIONAL)')), textAlign: TextAlign.center, style: cab),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(v.tempo ? 'SEGUNDOS' : 'REPETIÇÕES', textAlign: TextAlign.center, style: cab),
+              child: Text(v.tempo ? 'SEGUNDOS' : tr('REPETIÇÕES'), textAlign: TextAlign.center, style: cab),
             ),
             const SizedBox(width: 8),
             const SizedBox(width: 52),
@@ -506,7 +507,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
         for (var i = 0; i < total; i++) _linhaSerie(c, i, i < sets.length ? sets[i] : null, v, r, defKg, e, mexe),
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(onPressed: () => mexe(total, (_) {}), icon: const Icon(Icons.add, size: 18), label: const Text('Adicionar série')),
+          child: TextButton.icon(onPressed: () => mexe(total, (_) {}), icon: const Icon(Icons.add, size: 18), label: Text(tr('Adicionar série'))),
         ),
       ],
     );
@@ -532,7 +533,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
           Expanded(
             child: soPesoDoCorpo(v)
                 ? Text(
-                    'peso do corpo',
+                    tr('peso do corpo'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12.5, color: c.muted),
                   )
@@ -566,7 +567,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
                 foregroundColor: ok ? c.accentInk : c.muted,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              tooltip: ok ? 'Desmarcar série' : 'Série feita',
+              tooltip: ok ? tr('Desmarcar série') : tr('Série feita'),
               icon: const Icon(Icons.check_rounded, size: 26),
               onPressed: () {
                 FocusScope.of(context).unfocus();
@@ -583,7 +584,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
                 // Descansa se ainda faltam séries deste exercício
                 _iniciarDescanso(segundosDe(descansoDe(e)));
                 if (nSeries(e.s, k) - seriesFeitas(e.k) <= 0) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Exercício concluído! Descanse e toque em Próximo.')));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Exercício concluído! Descanse e toque em Próximo.'))));
                 }
               },
             ),
@@ -618,11 +619,11 @@ class _SessaoTreinoState extends State<SessaoTreino> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  acabou ? 'Descanso concluído' : 'Descanso',
+                  acabou ? tr('Descanso concluído') : tr('Descanso'),
                   style: TextStyle(color: acabou ? c.accentInk : Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  acabou ? 'Bora para a próxima série!' : '$m:${pad(sg)}',
+                  acabou ? tr('Bora para a próxima série!') : '$m:${pad(sg)}',
                   style: TextStyle(color: acabou ? c.accentInk : Colors.white, fontSize: acabou ? 16 : 24, fontWeight: FontWeight.w900),
                 ),
               ],
@@ -639,7 +640,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
               setState(() => descansoTotal = 0);
             },
             child: Text(
-              acabou ? 'OK' : 'Pular',
+              acabou ? 'OK' : tr('Pular'),
               style: TextStyle(color: acabou ? c.accentInk : Colors.white, fontWeight: FontWeight.w800),
             ),
           ),
@@ -657,10 +658,10 @@ class _Resumo extends StatelessWidget {
   const _Resumo({required this.s, required this.k, required this.tipo, required this.fila});
   @override
   Widget build(BuildContext context) {
-    final c = context.cores, d = s.dia(k), tr = treinoDe(tipo)!;
+    final c = context.cores, d = s.dia(k), trn = treinoDe(tipo)!;
     var series = 0, reps = 0;
     var volume = 0.0;
-    for (final e in tr.ex) {
+    for (final e in trn.ex) {
       final v = variante(s.dias, e, k);
       for (final x in (d.ex[v.id] ?? []).whereType<Serie>().where((x) => x.ok)) {
         series++;
@@ -678,20 +679,20 @@ class _Resumo extends StatelessWidget {
             Center(
               child: IconeQuadro(Icons.emoji_events_rounded, tam: 88, fundo: c.accent, cor: c.accentInk),
             ),
-            Center(child: Titulo('Treino concluído${s.primeiroNome.isNotEmpty ? ', ${s.primeiroNome}' : ''}!', size: 26)),
+            Center(child: Titulo(tr('Treino concluído{0}!', [s.primeiroNome.isNotEmpty ? ', ${s.primeiroNome}' : '']), size: 26)),
             Center(child: Pequeno('${infoTipo(tipo).nome} · ${fmtDiaLongo(k)}', muted: true)),
             Linha3([
-              Metrica(icone: Icons.timer_outlined, valor: dur != null ? '$dur min' : '—', rotulo: 'duração'),
-              Metrica(icone: Icons.repeat_rounded, valor: '$series', rotulo: 'séries feitas'),
+              Metrica(icone: Icons.timer_outlined, valor: dur != null ? '$dur min' : '—', rotulo: tr('duração')),
+              Metrica(icone: Icons.repeat_rounded, valor: '$series', rotulo: tr('séries feitas')),
               if (volume > 0 || !isCasa(tipo))
-                Metrica(icone: Icons.scale_outlined, valor: '${(volume / 1000).toStringAsFixed(1).replaceAll('.', ',')} t', rotulo: 'carga total')
+                Metrica(icone: Icons.scale_outlined, valor: '${(volume / 1000).toStringAsFixed(1).replaceAll('.', ',')} t', rotulo: tr('carga total'))
               else
-                Metrica(icone: Icons.tag_rounded, valor: '$reps', rotulo: 'repetições'),
+                Metrica(icone: Icons.tag_rounded, valor: '$reps', rotulo: tr('repetições')),
             ]),
             Cartao(
               children: [
-                const Titulo('Exercícios', size: 17),
-                for (final e in tr.ex)
+                Titulo(tr('Exercícios'), size: 17),
+                for (final e in trn.ex)
                   Builder(
                     builder: (_) {
                       final v = variante(s.dias, e, k), st = (d.ex[v.id] ?? []).whereType<Serie>().where((x) => x.ok).toList();
@@ -704,7 +705,7 @@ class _Resumo extends StatelessWidget {
                             child: Text(v.nome, style: const TextStyle(fontWeight: FontWeight.w600)),
                           ),
                           Text(
-                            pulado ? 'não feito' : fmtSets(st, tempo: v.tempo),
+                            pulado ? tr('não feito') : fmtSets(st, tempo: v.tempo),
                             style: TextStyle(fontSize: 12.5, color: c.muted),
                           ),
                         ],
@@ -720,7 +721,7 @@ class _Resumo extends StatelessWidget {
                     children: [
                       Icon(Icons.emoji_events_rounded, color: c.accentDeep),
                       const SizedBox(width: 8),
-                      Titulo(novos.length == 1 ? 'Novo recorde!' : '${novos.length} recordes novos!', size: 17),
+                      Titulo(novos.length == 1 ? tr('Novo recorde!') : tr('{0} recordes novos!', [novos.length]), size: 17),
                     ],
                   ),
                   for (final r in novos)
@@ -730,19 +731,19 @@ class _Resumo extends StatelessWidget {
                         Text(nomeVariante(r.id), style: const TextStyle(fontWeight: FontWeight.w600)),
                         Pequeno(
                           r.carga
-                              ? '${fmtKg(r.hoje.maxKg)} kg × ${r.hoje.repsNoMax}, antes ${fmtKg(r.antes.maxKg)} kg × ${r.antes.repsNoMax}'
-                              : 'Mais repetições: força estimada ${fmtKg(r.hoje.forca.round())} kg, antes ${fmtKg(r.antes.forca.round())} kg',
+                              ? tr('{0} kg × {1}, antes {2} kg × {3}', [fmtKg(r.hoje.maxKg), r.hoje.repsNoMax, fmtKg(r.antes.maxKg), r.antes.repsNoMax])
+                              : tr('Mais repetições: força estimada {0} kg, antes {1} kg', [fmtKg(r.hoje.forca.round()), fmtKg(r.antes.forca.round())]),
                           muted: true,
                         ),
                       ],
                     ),
                 ],
               ),
-            const Nota(
-              'Agora: refeição com proteína nas próximas 2 horas (ex.: 150 g de frango ou 3 ovos) e boa noite de sono.',
+            Nota(
+              tr('Agora: refeição com proteína nas próximas 2 horas (ex.: 150 g de frango ou 3 ovos) e boa noite de sono.'),
               icone: Icons.restaurant_rounded,
             ),
-            FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Concluir')),
+            FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Concluir'))),
           ], 18),
         ),
       ),
@@ -776,11 +777,11 @@ class _TesteCargaState extends State<_TesteCarga> {
   void _calcular() {
     final kg = double.tryParse(_kg.text.trim().replaceAll(',', '.')), reps = int.tryParse(_reps.text.trim());
     if (kg == null || reps == null || kg <= 0 || reps < 1) {
-      setState(() => _erro = 'Preencha o peso e quantas repetições você fez.');
+      setState(() => _erro = tr('Preencha o peso e quantas repetições você fez.'));
       return;
     }
     if (reps > 20) {
-      setState(() => _erro = 'Passou de 20 repetições: o peso está leve demais para calcular. Suba um pouco e teste de novo.');
+      setState(() => _erro = tr('Passou de 20 repetições: o peso está leve demais para calcular. Suba um pouco e teste de novo.'));
       return;
     }
     final sobra = sobraReps(widget.k) + (rx?.liberacao == true ? 1 : 0);
@@ -788,7 +789,7 @@ class _TesteCargaState extends State<_TesteCarga> {
     widget.s.alterar(widget.k, (d) => d.ex[widget.v.id] = [for (var i = 0; i < widget.n; i++) Serie(kg: carga)]);
     FocusScope.of(context).unfocus();
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Sua carga: ${fmtKg(carga)} kg${widget.v.inc == 'halter' ? ' em cada halter' : ''}. Já preenchi as séries.')));
+        .showSnackBar(SnackBar(content: Text(tr('Sua carga: {0} kg{1}. Já preenchi as séries.', [fmtKg(carga), widget.v.inc == 'halter' ? tr(' em cada halter') : '']))));
   }
 
   @override
@@ -801,13 +802,11 @@ class _TesteCargaState extends State<_TesteCarga> {
           children: [
             IconeQuadro(Icons.calculate_outlined, fundo: c.surface),
             const SizedBox(width: 12),
-            const Expanded(child: Titulo('Teste de carga', size: 17)),
+            Expanded(child: Titulo(tr('Teste de carga'), size: 17)),
           ],
         ),
         Text(
-          '1. Escolha um peso que pareça leve${widget.v.inc == 'halter' ? ' (em cada halter)' : ''}.\n'
-          '2. Faça as repetições com boa forma e pare quando sentir que só aguentaria mais 2 ou 3.\n'
-          '3. Anote o peso e quantas fez. O app calcula o peso para ${widget.r[0]}–${widget.r[1]} repetições.',
+          tr('1. Escolha um peso que pareça leve{0}.\n2. Faça as repetições com boa forma e pare quando sentir que só aguentaria mais 2 ou 3.\n3. Anote o peso e quantas fez. O app calcula o peso para {1}–{2} repetições.', [widget.v.inc == 'halter' ? tr(' (em cada halter)') : '', widget.r[0], widget.r[1]]),
           style: TextStyle(height: 1.5, color: c.ink),
         ),
         Row(
@@ -816,7 +815,7 @@ class _TesteCargaState extends State<_TesteCarga> {
               child: TextField(
                 controller: _kg,
                 keyboardType: tecladoDecimal,
-                decoration: const InputDecoration(labelText: 'Peso do teste', suffixText: 'kg'),
+                decoration: InputDecoration(labelText: tr('Peso do teste'), suffixText: 'kg'),
               ),
             ),
             const SizedBox(width: 10),
@@ -824,7 +823,7 @@ class _TesteCargaState extends State<_TesteCarga> {
               child: TextField(
                 controller: _reps,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Repetições'),
+                decoration: InputDecoration(labelText: tr('Repetições')),
               ),
             ),
           ],
@@ -832,7 +831,7 @@ class _TesteCargaState extends State<_TesteCarga> {
         if (_erro != null) Pequeno(_erro!, cor: c.warn),
         SizedBox(
           width: double.infinity,
-          child: FilledButton.icon(onPressed: _calcular, icon: const Icon(Icons.auto_fix_high_rounded), label: const Text('Calcular minha carga')),
+          child: FilledButton.icon(onPressed: _calcular, icon: const Icon(Icons.auto_fix_high_rounded), label: Text(tr('Calcular minha carga'))),
         ),
       ],
     );

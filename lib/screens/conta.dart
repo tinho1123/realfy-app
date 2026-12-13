@@ -6,6 +6,7 @@ import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import 'abertura.dart' show Logo;
+import '../l10n/tr.dart';
 
 /// Primeiro nome do nome da conta Google ("Wellington Carvalho" vira "Wellington").
 String primeiroNomeGoogle(String nome) => nome.trim().split(RegExp(r'\s+')).first;
@@ -13,7 +14,7 @@ String primeiroNomeGoogle(String nome) => nome.trim().split(RegExp(r'\s+')).firs
 /// Entra com a conta Google e faz a primeira troca com a nuvem. Devolve a mensagem para mostrar (ou null se cancelou).
 Future<String?> entrarComGoogle(Diario s) async {
   final nuvem = s.nuvem;
-  if (nuvem == null || !loginDisponivel) return 'O login ainda não foi ativado nesta versão do app.';
+  if (nuvem == null || !loginDisponivel) return tr('O login ainda não foi ativado nesta versão do app.');
   try {
     final token = await LoginGoogle.idToken();
     if (token == null) return null;
@@ -23,11 +24,11 @@ Future<String?> entrarComGoogle(Diario s) async {
     final primeiro = primeiroNomeGoogle(nomeGoogle.trim().isNotEmpty ? nomeGoogle : LoginGoogle.ultimoNome);
     if ((s.nome ?? '').trim().isEmpty && primeiro.isNotEmpty) s.setNome(primeiro);
     if (nuvem.erro != null) return nuvem.erro;
-    return trouxe > 0 ? 'Pronto! Seus dados da nuvem voltaram para este celular.' : 'Pronto! O backup automático está ligado.';
+    return trouxe > 0 ? tr('Pronto! Seus dados da nuvem voltaram para este celular.') : tr('Pronto! O backup automático está ligado.');
   } on ErroNuvem catch (e) {
     return e.msg;
   } catch (e) {
-    return 'Não deu para entrar agora. Tente de novo.';
+    return tr('Não deu para entrar agora. Tente de novo.');
   }
 }
 
@@ -72,11 +73,10 @@ class _TelaLoginState extends State<TelaLogin> {
               const Spacer(),
               const Center(child: Logo(tam: 96)),
               const SizedBox(height: 28),
-              const Center(child: Titulo('Bem-vindo ao Realfy', size: 28)),
+              Center(child: Titulo(tr('Bem-vindo ao Realfy'), size: 28)),
               const SizedBox(height: 12),
               Text(
-                'Entre com a sua conta Google para começar. Seus treinos, refeições e evolução ficam guardados '
-                'na sua conta: se trocar de celular, é só entrar de novo.',
+                tr('Entre com a sua conta Google para começar. Seus treinos, refeições e evolução ficam guardados na sua conta: se trocar de celular, é só entrar de novo.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16, height: 1.5, color: c.muted),
               ),
@@ -87,12 +87,12 @@ class _TelaLoginState extends State<TelaLogin> {
                 child: FilledButton.icon(
                   onPressed: _entrando ? null : _entrar,
                   icon: _entrando ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.login_rounded),
-                  label: Text(_entrando ? 'Entrando…' : 'Entrar com Google', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                  label: Text(_entrando ? tr('Entrando…') : tr('Entrar com Google'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                 ),
               ),
               const SizedBox(height: 14),
               Text(
-                'Usamos só o seu nome e e-mail para identificar a conta. As fotos de progresso ficam só no celular.',
+                tr('Usamos só o seu nome e e-mail para identificar a conta. As fotos de progresso ficam só no celular.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, height: 1.4, color: c.muted),
               ),
@@ -136,11 +136,11 @@ class _CartaoContaState extends State<CartaoConta> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Sair da conta?'),
-        content: const Text('Seus dados continuam neste celular. Para usar o app de novo, entre com a sua conta Google.'),
+        title: Text(tr('Sair da conta?')),
+        content: Text(tr('Seus dados continuam neste celular. Para usar o app de novo, entre com a sua conta Google.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sair')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Sair'))),
         ],
       ),
     );
@@ -148,7 +148,7 @@ class _CartaoContaState extends State<CartaoConta> {
     await widget.s.nuvem?.sincronizar(); // sobe o que faltava antes de sair
     await widget.s.nuvem?.desconectar();
     await LoginGoogle.esquecer();
-    _aviso('Você saiu da conta.');
+    _aviso(tr('Você saiu da conta.'));
     _voltarAoLogin();
   }
 
@@ -156,17 +156,16 @@ class _CartaoContaState extends State<CartaoConta> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Apagar conta e dados da nuvem?'),
-        content: const Text(
-          'Isso apaga para sempre a sua conta do Realfy e todo o backup guardado na nuvem. '
-          'Os dados deste celular continuam aqui. Não dá para desfazer.',
+        title: Text(tr('Apagar conta e dados da nuvem?')),
+        content: Text(
+          tr('Isso apaga para sempre a sua conta do Realfy e todo o backup guardado na nuvem. Os dados deste celular continuam aqui. Não dá para desfazer.'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Apagar'),
+            child: Text(tr('Apagar')),
           ),
         ],
       ),
@@ -175,12 +174,12 @@ class _CartaoContaState extends State<CartaoConta> {
     try {
       await widget.s.nuvem?.apagarConta();
       await LoginGoogle.esquecer();
-      _aviso('Conta e dados da nuvem apagados.');
+      _aviso(tr('Conta e dados da nuvem apagados.'));
       _voltarAoLogin();
     } on ErroNuvem catch (e) {
       _aviso(e.msg);
     } catch (_) {
-      _aviso('Não deu para apagar agora. Tente de novo.');
+      _aviso(tr('Não deu para apagar agora. Tente de novo.'));
     }
   }
 
@@ -199,12 +198,11 @@ class _CartaoContaState extends State<CartaoConta> {
                 children: [
                   IconeQuadro(Icons.cloud_outlined, fundo: c.accentSoft),
                   const SizedBox(width: 12),
-                  const Expanded(child: Titulo('Backup na nuvem', size: 17)),
+                  Expanded(child: Titulo(tr('Backup na nuvem'), size: 17)),
                 ],
               ),
-              const Pequeno(
-                'Entre com a sua conta Google para guardar seus registros na nuvem. Se trocar ou perder o celular, '
-                'é só entrar de novo e tudo volta. As fotos de progresso continuam só no celular.',
+              Pequeno(
+                tr('Entre com a sua conta Google para guardar seus registros na nuvem. Se trocar ou perder o celular, é só entrar de novo e tudo volta. As fotos de progresso continuam só no celular.'),
               ),
               if (nuvem.erro != null) Nota(nuvem.erro!, aviso: true),
               SizedBox(
@@ -212,19 +210,19 @@ class _CartaoContaState extends State<CartaoConta> {
                 child: FilledButton.icon(
                   onPressed: !loginDisponivel || _entrando ? null : _entrar,
                   icon: _entrando ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.login_rounded),
-                  label: Text(_entrando ? 'Entrando…' : 'Entrar com Google'),
+                  label: Text(_entrando ? tr('Entrando…') : tr('Entrar com Google')),
                 ),
               ),
-              if (!loginDisponivel) const Pequeno('O login ainda não foi ativado nesta versão do app.', muted: true),
+              if (!loginDisponivel) Pequeno(tr('O login ainda não foi ativado nesta versão do app.'), muted: true),
             ],
           );
         }
         final ultima = nuvem.ultima;
         final status = nuvem.sincronizando
-            ? 'Sincronizando…'
+            ? tr('Sincronizando…')
             : ultima == null
-            ? 'Ainda não sincronizou.'
-            : 'Último backup: ${pad(ultima.day)}/${pad(ultima.month)} às ${pad(ultima.hour)}:${pad(ultima.minute)}';
+            ? tr('Ainda não sincronizou.')
+            : tr('Último backup: {0}/{1} às {2}:{3}', [pad(ultima.day), pad(ultima.month), pad(ultima.hour), pad(ultima.minute)]);
         return Cartao(
           children: [
             Row(
@@ -234,7 +232,7 @@ class _CartaoContaState extends State<CartaoConta> {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [const Titulo('Backup automático ligado', size: 17), Pequeno(nuvem.email ?? '', muted: true)],
+                    children: [Titulo(tr('Backup automático ligado'), size: 17), Pequeno(nuvem.email ?? '', muted: true)],
                   ),
                 ),
               ],
@@ -250,18 +248,18 @@ class _CartaoContaState extends State<CartaoConta> {
                       ? null
                       : () async {
                           await nuvem.sincronizar();
-                          _aviso(nuvem.erro ?? 'Tudo em dia com a nuvem.');
+                          _aviso(nuvem.erro ?? tr('Tudo em dia com a nuvem.'));
                         },
                   icon: const Icon(Icons.sync_rounded),
-                  label: const Text('Sincronizar agora'),
+                  label: Text(tr('Sincronizar agora')),
                 ),
-                TextButton(onPressed: _sair, child: const Text('Sair da conta')),
+                TextButton(onPressed: _sair, child: Text(tr('Sair da conta'))),
               ],
             ),
             TextButton(
               onPressed: _apagar,
               style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-              child: const Text('Apagar conta e dados da nuvem'),
+              child: Text(tr('Apagar conta e dados da nuvem')),
             ),
           ],
         );

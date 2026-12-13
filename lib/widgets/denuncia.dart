@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../servicos/denuncia.dart';
 import '../util/datas.dart';
 import 'comuns.dart';
+import '../l10n/tr.dart';
 
 /// Abre a janela "Denunciar resposta", envia e mostra o resultado num aviso.
 Future<void> denunciarRespostaIA(
@@ -14,16 +15,16 @@ Future<void> denunciarRespostaIA(
 }) async {
   final avisar = ScaffoldMessenger.of(context);
   if (credencial == null) {
-    avisar.showSnackBar(const SnackBar(content: Text('Entre com o Premium ou o código de acesso para denunciar.')));
+    avisar.showSnackBar(SnackBar(content: Text(tr('Entre com o Premium ou o código de acesso para denunciar.'))));
     return;
   }
   final motivo = await showDialog<String>(context: context, builder: (_) => const _JanelaDenuncia());
   if (motivo == null) return;
   try {
     await Denuncias.enviar(credencial, onde: onde, motivo: motivo, resposta: resposta, pergunta: pergunta);
-    avisar.showSnackBar(const SnackBar(content: Text('Denúncia enviada. Obrigado! Vamos revisar esta resposta.')));
+    avisar.showSnackBar(SnackBar(content: Text(tr('Denúncia enviada. Obrigado! Vamos revisar esta resposta.'))));
   } catch (e) {
-    avisar.showSnackBar(SnackBar(content: Text(e is String ? e : 'Não consegui enviar a denúncia.')));
+    avisar.showSnackBar(SnackBar(content: Text(e is String ? e : tr('Não consegui enviar a denúncia.'))));
   }
 }
 
@@ -38,13 +39,13 @@ class _JanelaDenunciaState extends State<_JanelaDenuncia> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Denunciar resposta da IA'),
+    title: Text(tr('Denunciar resposta da IA')),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        const Text('O que tem de errado nesta resposta? Ela vai para a equipe do Realfy revisar.'),
+        Text(tr('O que tem de errado nesta resposta? Ela vai para a equipe do Realfy revisar.')),
         Wrap(
           spacing: 8,
           runSpacing: 4,
@@ -56,8 +57,8 @@ class _JanelaDenunciaState extends State<_JanelaDenuncia> {
       ],
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-      FilledButton(onPressed: _motivo == null ? null : () => Navigator.pop(context, _motivo), child: const Text('Enviar denúncia')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancelar'))),
+      FilledButton(onPressed: _motivo == null ? null : () => Navigator.pop(context, _motivo), child: Text(tr('Enviar denúncia'))),
     ],
   );
 }
@@ -75,7 +76,7 @@ class _TelaDenunciasState extends State<TelaDenuncias> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Denúncias recebidas')),
+    appBar: AppBar(title: Text(tr('Denúncias recebidas'))),
     body: RefreshIndicator(
       onRefresh: () async {
         final f = Denuncias.listar(widget.credencial);
@@ -88,7 +89,7 @@ class _TelaDenunciasState extends State<TelaDenuncias> {
           if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
           if (snap.hasError) return ListView(padding: const EdgeInsets.all(20), children: [Text('${snap.error}')]);
           final l = snap.data ?? [];
-          if (l.isEmpty) return ListView(padding: const EdgeInsets.all(20), children: const [Text('Nenhuma denúncia até agora.')]);
+          if (l.isEmpty) return ListView(padding: const EdgeInsets.all(20), children: [Text(tr('Nenhuma denúncia até agora.'))]);
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
@@ -99,9 +100,9 @@ class _TelaDenunciasState extends State<TelaDenuncias> {
                     gap: 6,
                     children: [
                       Sobre(
-                        '${fmtData(keyOf(d.quando))} · ${d.onde == 'nutricao' ? 'Monte sua nutrição' : 'Coach'} · ${motivosDenuncia[d.motivo] ?? d.motivo}',
+                        '${fmtData(keyOf(d.quando))} · ${d.onde == 'nutricao' ? tr('Monte sua nutrição') : tr('Coach')} · ${motivosDenuncia[d.motivo] ?? d.motivo}',
                       ),
-                      if (d.pergunta.isNotEmpty) Pequeno('Pergunta: ${d.pergunta}', muted: true),
+                      if (d.pergunta.isNotEmpty) Pequeno(tr('Pergunta: {0}', [d.pergunta]), muted: true),
                       Text(d.resposta),
                     ],
                   ),

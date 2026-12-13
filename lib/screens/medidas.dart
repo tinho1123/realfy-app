@@ -8,6 +8,7 @@ import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
 import '../widgets/tema.dart';
+import '../l10n/tr.dart';
 
 /// Cartão de medidas corporais (fita métrica) na aba Progresso: última medida, evolução e gráfico.
 class CartaoMedidas extends StatefulWidget {
@@ -41,33 +42,32 @@ class _CartaoMedidasState extends State<CartaoMedidas> {
           children: [
             const IconeQuadro(Icons.straighten_rounded),
             const SizedBox(width: 12),
-            const Expanded(child: Titulo('Medidas', size: 18)),
-            Pill(diaDeMedir ? 'hoje é dia de medir' : 'a cada 4 semanas', tom: diaDeMedir && !hojeTem ? TomPill.warn : TomPill.normal),
+            Expanded(child: Titulo(tr('Medidas'), size: 18)),
+            Pill(diaDeMedir ? tr('hoje é dia de medir') : tr('a cada 4 semanas'), tom: diaDeMedir && !hojeTem ? TomPill.warn : TomPill.normal),
           ],
         ),
         if (datas.isEmpty)
-          const Pequeno(
-            'Com uma fita métrica, meça cintura, peito, braço, coxa e quadril. A balança não mostra tudo: '
-            'braço e peito crescendo com a cintura parada é sinal de músculo, não de gordura.',
+          Pequeno(
+            tr('Com uma fita métrica, meça cintura, peito, braço, coxa e quadril. A balança não mostra tudo: braço e peito crescendo com a cintura parada é sinal de músculo, não de gordura.'),
             muted: true,
           )
         else ...[
-          Pequeno('Última medição: ${fmtData(datas.last)}. Toque numa medida para ver o gráfico.', muted: true),
+          Pequeno(tr('Última medição: {0}. Toque numa medida para ver o gráfico.', [fmtData(datas.last)]), muted: true),
           for (final m in medidas) _linha(c, m),
           if (pts.length >= 2) ...[
-            Sobre('Evolução: $nomeGrafico'),
+            Sobre(tr('Evolução: {0}', [nomeGrafico])),
             GraficoLinha([for (final p in pts) (p.$1, p.$2, false)]),
           ] else if (pts.length == 1)
-            Pequeno('O gráfico de ${nomeGrafico.toLowerCase()} aparece a partir da segunda medição.', muted: true),
+            Pequeno(tr('O gráfico de {0} aparece a partir da segunda medição.', [nomeGrafico.toLowerCase()]), muted: true),
         ],
         FilledButton.icon(
           onPressed: _anotar,
           icon: Icon(hojeTem ? Icons.edit_outlined : Icons.add_rounded),
-          label: Text(hojeTem ? 'Editar medidas de hoje' : 'Anotar medidas de hoje'),
+          label: Text(hojeTem ? tr('Editar medidas de hoje') : tr('Anotar medidas de hoje')),
         ),
         Row(
           children: [
-            const Expanded(child: Pequeno('Lembrar a cada 4 semanas, junto com as fotos')),
+            Expanded(child: Pequeno(tr('Lembrar a cada 4 semanas, junto com as fotos'))),
             Switch(
               value: s.lembretes.ativo && s.lembretes.medidas,
               onChanged: (v) async {
@@ -142,7 +142,7 @@ class _FolhaMedidasState extends State<FolhaMedidas> {
       if (t.trim().isEmpty) continue;
       final v = num_(t);
       if (!medidaValida(v)) {
-        setState(() => _erro = 'Confira ${m.nome.toLowerCase()}: digite em centímetros, por exemplo 84,5.');
+        setState(() => _erro = tr('Confira {0}: digite em centímetros, por exemplo 84,5.', [m.nome.toLowerCase()]));
         return;
       }
       novas[m.id] = (v! * 10).round() / 10;
@@ -160,20 +160,19 @@ class _FolhaMedidasState extends State<FolhaMedidas> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: espacar([
-            Titulo('Medidas de ${fmtData(widget.k)}', size: 20),
-            const Nota(
-              'Fita justa na pele, sem apertar. Meça de manhã, antes de comer e antes de treinar, sempre do mesmo lado. '
-              'Pode deixar em branco o que não quiser medir.',
+            Titulo(tr('Medidas de {0}', [fmtData(widget.k)]), size: 20),
+            Nota(
+              tr('Fita justa na pele, sem apertar. Meça de manhã, antes de comer e antes de treinar, sempre do mesmo lado. Pode deixar em branco o que não quiser medir.'),
               icone: Icons.info_outline_rounded,
             ),
             for (final m in medidas)
               TextField(
                 controller: _ctrl[m.id],
                 keyboardType: tecladoDecimal,
-                decoration: InputDecoration(labelText: m.nome, hintText: 'Ex.: 84,5', suffixText: 'cm', helperText: m.comoMedir, helperMaxLines: 2),
+                decoration: InputDecoration(labelText: m.nome, hintText: tr('Ex.: 84,5'), suffixText: 'cm', helperText: m.comoMedir, helperMaxLines: 2),
               ),
             if (_erro != null) Nota(_erro!, aviso: true),
-            FilledButton(onPressed: _salvar, child: const Text('Salvar medidas')),
+            FilledButton(onPressed: _salvar, child: Text(tr('Salvar medidas'))),
           ], 14),
         ),
       ),

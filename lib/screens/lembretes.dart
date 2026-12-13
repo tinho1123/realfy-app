@@ -4,6 +4,7 @@ import '../servicos/notificacoes.dart';
 import '../state/diario.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
+import '../l10n/tr.dart';
 
 /// Cartão de lembretes no Perfil: liga/desliga cada aviso e ajusta os horários.
 class CartaoLembretes extends StatelessWidget {
@@ -58,7 +59,7 @@ class CartaoLembretes extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Expanded(child: Titulo('Lembretes no celular', size: 16)),
+            Expanded(child: Titulo(tr('Lembretes no celular'), size: 16)),
             Switch(
               value: l.ativo,
               onChanged: (v) async {
@@ -70,8 +71,8 @@ class CartaoLembretes extends StatelessWidget {
         ),
         linha(
           Icons.fitness_center_rounded,
-          'Treino do dia',
-          'Musculação ou cardio, conforme a sua semana',
+          tr('Treino do dia'),
+          tr('Musculação ou cardio, conforme a sua semana'),
           l.academia,
           (v) => mudar((x) => x.academia = v),
           horario: l.horaAcademia,
@@ -79,8 +80,8 @@ class CartaoLembretes extends StatelessWidget {
         ),
         linha(
           Icons.bedtime_outlined,
-          'Hora de dormir',
-          'Todos os dias',
+          tr('Hora de dormir'),
+          tr('Todos os dias'),
           l.dormir,
           (v) => mudar((x) => x.dormir = v),
           horario: l.horaDormir,
@@ -88,18 +89,18 @@ class CartaoLembretes extends StatelessWidget {
         ),
         linha(
           Icons.monitor_weight_outlined,
-          'Pesagem de segunda',
-          'Em jejum',
+          tr('Pesagem de segunda'),
+          tr('Em jejum'),
           l.pesagem,
           (v) => mudar((x) => x.pesagem = v),
           horario: l.horaPesagem,
           onHora: () => hora(l.horaPesagem, (x, h) => x.horaPesagem = h),
         ),
-        linha(Icons.water_drop_outlined, 'Beber água', 'De 2 em 2 horas, das 10h às 18h', l.agua, (v) => mudar((x) => x.agua = v)),
-        linha(Icons.photo_camera_outlined, 'Fotos de progresso', 'A cada 4 semanas, às 9h', l.fotos, (v) => mudar((x) => x.fotos = v)),
-        linha(Icons.straighten_rounded, 'Medidas corporais', 'A cada 4 semanas, junto com as fotos', l.medidas, (v) => mudar((x) => x.medidas = v)),
-        linha(Icons.timer_outlined, 'Fim do descanso', 'Avisa mesmo com a tela bloqueada', l.descanso, (v) => mudar((x) => x.descanso = v)),
-        const Pequeno('Se os avisos não aparecerem, libere as notificações do Realfy nas configurações do Android.', muted: true),
+        linha(Icons.water_drop_outlined, tr('Beber água'), tr('De 2 em 2 horas, das 10h às 18h'), l.agua, (v) => mudar((x) => x.agua = v)),
+        linha(Icons.photo_camera_outlined, tr('Fotos de progresso'), tr('A cada 4 semanas, às 9h'), l.fotos, (v) => mudar((x) => x.fotos = v)),
+        linha(Icons.straighten_rounded, tr('Medidas corporais'), tr('A cada 4 semanas, junto com as fotos'), l.medidas, (v) => mudar((x) => x.medidas = v)),
+        linha(Icons.timer_outlined, tr('Fim do descanso'), tr('Avisa mesmo com a tela bloqueada'), l.descanso, (v) => mudar((x) => x.descanso = v)),
+        Pequeno(tr('Se os avisos não aparecerem, libere as notificações do Realfy nas configurações do Android.'), muted: true),
       ],
     );
   }

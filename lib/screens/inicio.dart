@@ -11,6 +11,7 @@ import 'lembretes.dart';
 import 'perfil.dart';
 import 'registrar_refeicao.dart';
 import 'treino.dart';
+import '../l10n/tr.dart';
 
 /// Aba Hoje: o próximo passo em destaque e a lista curta do dia, cada item com um toque.
 class TelaInicio extends StatelessWidget {
@@ -21,7 +22,7 @@ class TelaInicio extends StatelessWidget {
 
   String _saudacao() {
     final h = DateTime.now().hour;
-    return h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+    return h < 12 ? tr('Bom dia') : (h < 18 ? tr('Boa tarde') : tr('Boa noite'));
   }
 
   void _maisAgua() => s.alterar(k, (d) => d.aguaMl = (d.aguaMl + copoMl).clamp(0, 10000));
@@ -35,11 +36,11 @@ class TelaInicio extends StatelessWidget {
 
     final deitou = await showTimePicker(
       context: context,
-      helpText: 'Que horas você deitou ontem?',
+      helpText: tr('Que horas você deitou ontem?'),
       initialTime: ini(d.deitou) ?? const TimeOfDay(hour: 23, minute: 0),
     );
     if (deitou == null || !context.mounted) return;
-    final acordou = await showTimePicker(context: context, helpText: 'Que horas você acordou hoje?', initialTime: ini(d.acordou) ?? TimeOfDay.now());
+    final acordou = await showTimePicker(context: context, helpText: tr('Que horas você acordou hoje?'), initialTime: ini(d.acordou) ?? TimeOfDay.now());
     if (acordou == null) return;
     s.alterar(k, (x) {
       x.deitou = '${pad(deitou.hour)}:${pad(deitou.minute)}';
@@ -52,7 +53,7 @@ class TelaInicio extends StatelessWidget {
     final kg = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Peso de hoje'),
+        title: Text(tr('Peso de hoje')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,20 +62,20 @@ class TelaInicio extends StatelessWidget {
               controller: ctrl,
               autofocus: true,
               keyboardType: tecladoDecimal,
-              decoration: const InputDecoration(hintText: 'Ex.: 79,4', suffixText: 'kg'),
+              decoration: InputDecoration(hintText: tr('Ex.: 79,4'), suffixText: 'kg'),
             ),
             const SizedBox(height: 10),
-            const Pequeno('Em jejum, ao acordar, depois do banheiro. O gráfico fica em Progresso.', muted: true),
+            Pequeno(tr('Em jejum, ao acordar, depois do banheiro. O gráfico fica em Progresso.'), muted: true),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
           FilledButton(
             onPressed: () {
               final v = num_(ctrl.text);
               if (v != null && v > 40 && v < 200) Navigator.pop(ctx, v);
             },
-            child: const Text('Salvar'),
+            child: Text(tr('Salvar')),
           ),
         ],
       ),
@@ -93,7 +94,7 @@ class TelaInicio extends StatelessWidget {
       MaterialPageRoute(
         builder: (_) => Scaffold(
           appBar: AppBar(
-            title: const Text('Lembretes', style: TextStyle(fontWeight: FontWeight.w800)),
+            title: Text(tr('Lembretes'), style: TextStyle(fontWeight: FontWeight.w800)),
           ),
           body: ListenableBuilder(
             listenable: s,
@@ -137,7 +138,7 @@ class TelaInicio extends StatelessWidget {
             ),
             Semantics(
               button: true,
-              label: 'Perfil, lembretes e Premium',
+              label: tr('Perfil, lembretes e Premium'),
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaPerfil(s: s))),
@@ -154,56 +155,56 @@ class TelaInicio extends StatelessWidget {
           ],
         ),
         if (rx?.liberacao == true)
-          const Nota(
-            'Pela sua avaliação de saúde, passe por um médico antes de treinar pesado. Até lá, o treino fica no nível mais leve.',
+          Nota(
+            tr('Pela sua avaliação de saúde, passe por um médico antes de treinar pesado. Até lá, o treino fica no nível mais leve.'),
             aviso: true,
             icone: Icons.medical_services_outlined,
           ),
         ?passos,
         _proximoPasso(context, temTreino && !treinoFeito, p, ml, meta, d.sonoHoras == null),
-        Secao('Seu dia · $feitos de ${itens.length} feitos'),
+        Secao(tr('Seu dia · {0} de {1} feitos', [feitos, itens.length])),
         if (temTreino)
           _ItemDia(
             icone: infoTipo(tipo).icone,
             titulo: infoTipo(tipo).nome,
             sub: treinoFeito
-                ? 'Concluído${d.fim != null ? ' às ${d.fim}' : ''}'
-                : (d.status == 'comecou' ? 'Começou às ${d.inicio ?? '--:--'}' : infoTipo(tipo).sub),
+                ? tr('Concluído{0}', [d.fim != null ? tr(' às {0}', [d.fim]) : ''])
+                : (d.status == 'comecou' ? tr('Começou às {0}', [d.inicio ?? '--:--']) : infoTipo(tipo).sub),
             feito: treinoFeito,
-            acao: treinoFeito ? null : (d.status == 'comecou' ? 'Continuar' : 'Começar'),
+            acao: treinoFeito ? null : (d.status == 'comecou' ? tr('Continuar') : tr('Começar')),
             onTap: () => abrirTreino(context, s, k, tipo),
           ),
         _ItemDia(
           icone: Icons.egg_alt_outlined,
-          titulo: 'Proteína $p de $protMin g',
+          titulo: tr('Proteína {0} de {1} g', [p, protMin]),
           progresso: p / protMin,
           feito: p >= protMin,
-          acao: '+ Refeição',
+          acao: tr('+ Refeição'),
           onTap: () => abrirRegistroRefeicao(context, s, k),
         ),
         _ItemDia(
           icone: Icons.water_drop_outlined,
-          titulo: 'Água $coposFeitos de $copos copos',
+          titulo: tr('Água {0} de {1} copos', [coposFeitos, copos]),
           progresso: ml / meta,
           feito: ml >= meta,
-          acao: '+1 copo',
+          acao: tr('+1 copo'),
           onTap: _maisAgua,
         ),
         _ItemDia(
           icone: Icons.bedtime_outlined,
-          titulo: 'Sono',
-          sub: d.sonoHoras != null ? '${fmtH(d.sonoHoras)} esta noite · toque para corrigir' : 'Registre ao acordar',
+          titulo: tr('Sono'),
+          sub: d.sonoHoras != null ? tr('{0} esta noite · toque para corrigir', [fmtH(d.sonoHoras)]) : tr('Registre ao acordar'),
           feito: d.sonoHoras != null,
-          acao: d.sonoHoras != null ? null : 'Registrar',
+          acao: d.sonoHoras != null ? null : tr('Registrar'),
           onTap: () => _registrarSono(context),
         ),
         if (segunda)
           _ItemDia(
             icone: Icons.monitor_weight_outlined,
-            titulo: 'Peso de segunda',
-            sub: d.pesoKg != null ? '${fmtKg(d.pesoKg)} kg · toque para corrigir' : 'Em jejum, ao acordar',
+            titulo: tr('Peso de segunda'),
+            sub: d.pesoKg != null ? tr('{0} kg · toque para corrigir', [fmtKg(d.pesoKg)]) : tr('Em jejum, ao acordar'),
             feito: d.pesoKg != null,
-            acao: d.pesoKg != null ? null : 'Registrar',
+            acao: d.pesoKg != null ? null : tr('Registrar'),
             onTap: () => _registrarPeso(context),
           ),
       ], 14),
@@ -212,25 +213,25 @@ class TelaInicio extends StatelessWidget {
 
   /// A ação mais importante agora, em destaque.
   Widget _proximoPasso(BuildContext context, bool treinoPendente, int p, int ml, int meta, bool semSono) {
-    if (treinoPendente) return cartaoTreinoHoje(context, s, k, rotulo: 'Agora');
+    if (treinoPendente) return cartaoTreinoHoje(context, s, k, rotulo: tr('Agora'));
     if (semSono && DateTime.now().hour < 12) {
       return CartaoDestaque(
-        rotulo: 'Próximo passo',
-        titulo: 'Registrar o sono',
-        sub: 'Leva 10 segundos: que horas deitou e acordou.',
+        rotulo: tr('Próximo passo'),
+        titulo: tr('Registrar o sono'),
+        sub: tr('Leva 10 segundos: que horas deitou e acordou.'),
         icone: Icons.bedtime_rounded,
-        botao: 'Registrar sono',
+        botao: tr('Registrar sono'),
         iconeBotao: Icons.bedtime_outlined,
         onPressed: () => _registrarSono(context),
       );
     }
     if (p < protMin) {
       return CartaoDestaque(
-        rotulo: 'Próximo passo',
-        titulo: 'Bater a proteína',
-        sub: 'Faltam ${protMin - p} g. Ideia: 3 ovos = 18 g, 150 g de frango = 42 g.',
+        rotulo: tr('Próximo passo'),
+        titulo: tr('Bater a proteína'),
+        sub: tr('Faltam {0} g. Ideia: 3 ovos = 18 g, 150 g de frango = 42 g.', [protMin - p]),
         icone: Icons.egg_alt_rounded,
-        botao: 'Registrar refeição',
+        botao: tr('Registrar refeição'),
         iconeBotao: Icons.add_rounded,
         onPressed: () => abrirRegistroRefeicao(context, s, k),
       );
@@ -238,19 +239,19 @@ class TelaInicio extends StatelessWidget {
     if (ml < meta) {
       final falta = ((meta - ml) / copoMl).ceil();
       return CartaoDestaque(
-        rotulo: 'Próximo passo',
-        titulo: 'Beber água',
-        sub: 'Faltam $falta ${falta == 1 ? 'copo' : 'copos'} de 250 ml para a meta de hoje.',
+        rotulo: tr('Próximo passo'),
+        titulo: tr('Beber água'),
+        sub: tr('Faltam {0} {1} de 250 ml para a meta de hoje.', [falta, falta == 1 ? 'copo' : 'copos']),
         icone: Icons.water_drop_rounded,
-        botao: '+1 copo',
+        botao: tr('+1 copo'),
         iconeBotao: Icons.local_drink_outlined,
         onPressed: _maisAgua,
       );
     }
-    return const CartaoDestaque(
-      rotulo: 'Tudo certo',
-      titulo: 'Dia completo!',
-      sub: 'Agora é descansar. Dormir bem também faz o músculo crescer.',
+    return CartaoDestaque(
+      rotulo: tr('Tudo certo'),
+      titulo: tr('Dia completo!'),
+      sub: tr('Agora é descansar. Dormir bem também faz o músculo crescer.'),
       icone: Icons.emoji_events_rounded,
       apagado: true,
     );
@@ -287,13 +288,13 @@ class TelaInicio extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Expanded(child: Titulo('Seus primeiros passos', size: 17)),
-            TextButton(onPressed: () => s.marcarPasso('dispensado'), child: const Text('Dispensar')),
+            Expanded(child: Titulo(tr('Seus primeiros passos'), size: 17)),
+            TextButton(onPressed: () => s.marcarPasso('dispensado'), child: Text(tr('Dispensar'))),
           ],
         ),
-        passo(1, treinou, 'Fazer o primeiro treino', 'O app calcula a sua carga no caminho', () => abrirTreino(context, s, k, _primeiroTreino())),
-        passo(2, comeu, 'Registrar uma refeição', 'Foto, toque rápido ou escrevendo', () => abrirRegistroRefeicao(context, s, k)),
-        passo(3, lembrou, 'Conferir os lembretes', 'Treino, água e hora de dormir', () => _abrirLembretes(context)),
+        passo(1, treinou, tr('Fazer o primeiro treino'), tr('O app calcula a sua carga no caminho'), () => abrirTreino(context, s, k, _primeiroTreino())),
+        passo(2, comeu, tr('Registrar uma refeição'), tr('Foto, toque rápido ou escrevendo'), () => abrirRegistroRefeicao(context, s, k)),
+        passo(3, lembrou, tr('Conferir os lembretes'), tr('Treino, água e hora de dormir'), () => _abrirLembretes(context)),
       ],
     );
   }

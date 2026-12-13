@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../data/alimentos.dart';
 import '../logic/nutricao.dart';
 import '../util/versao.dart';
+import '../l10n/tr.dart';
 
 /// Busca um produto industrializado pelo código de barras no Open Food Facts
 /// (base aberta e gratuita, sem cadastro). Precisa de internet.
@@ -17,10 +18,10 @@ class OpenFoodFacts {
     });
     final r = await (cliente ?? http.Client())
         // O Open Food Facts pede que cada app se identifique (sem dados pessoais).
-        .get(uri, headers: {'User-Agent': 'Realfy/$appVersao (app Android)'})
+        .get(uri, headers: {'User-Agent': tr('Realfy/{0} (app Android)', [appVersao])})
         .timeout(const Duration(seconds: 15));
     if (r.statusCode == 404) return null;
-    if (r.statusCode != 200) throw 'O Open Food Facts não respondeu (erro ${r.statusCode}).';
+    if (r.statusCode != 200) throw tr('O Open Food Facts não respondeu (erro {0}).', [r.statusCode]);
     return deJson(c, jsonDecode(utf8.decode(r.bodyBytes)) as Map);
   }
 
@@ -46,10 +47,10 @@ class OpenFoodFacts {
     final porcao = (p['serving_quantity'] is num) ? (p['serving_quantity'] as num).toDouble() : double.tryParse('${p['serving_quantity'] ?? ''}');
     return Alimento(
       id: 'off:$codigo',
-      nome: nome.isEmpty ? 'Produto $codigo' : nome,
+      nome: nome.isEmpty ? tr('Produto {0}', [codigo]) : nome,
       fonte: 'Open Food Facts',
       por100: Macros(kcal ?? 0, prot ?? 0, carb ?? 0, gord ?? 0),
-      medidas: [if (porcao != null && porcao > 0) Medida('porção do rótulo', porcao)],
+      medidas: [if (porcao != null && porcao > 0) Medida(tr('porção do rótulo'), porcao)],
     );
   }
 }

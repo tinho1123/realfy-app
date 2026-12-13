@@ -6,6 +6,7 @@ import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import 'resumo_semanal.dart';
+import '../l10n/tr.dart';
 
 class CartaoCheckin extends StatelessWidget {
   final Diario s;
@@ -21,18 +22,17 @@ class CartaoCheckin extends StatelessWidget {
         LinhaEntre(
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [const Sobre('Check-in semanal'), Titulo('Semana de ${fmtData(r.de)} a ${fmtData(r.ate)}')],
+            children: [Sobre(tr('Check-in semanal')), Titulo(tr('Semana de {0} a {1}', [fmtData(r.de), fmtData(r.ate)]))],
           ),
           c.salvo != null ? const Pill('salvo', tom: TomPill.ok) : const SizedBox(),
         ),
         Linha3([
-          Metrica(icone: Icons.fitness_center_rounded, valor: '${r.musFeitos}/${r.musMeta}', rotulo: 'musculação'),
+          Metrica(icone: Icons.fitness_center_rounded, valor: '${r.musFeitos}/${r.musMeta}', rotulo: tr('musculação')),
           Metrica(icone: Icons.favorite_border_rounded, valor: '${r.carFeitos}/${r.carMeta}', rotulo: 'cardio'),
-          Metrica(icone: Icons.bedtime_outlined, valor: fmtH(r.sonoMedia), rotulo: 'sono médio'),
+          Metrica(icone: Icons.bedtime_outlined, valor: fmtH(r.sonoMedia), rotulo: tr('sono médio')),
         ]),
         Pequeno(
-          'Proteína média: ${r.protMedia != null ? '${r.protMedia!.round()} g' : '—'} em ${r.protDias} dias registrados. '
-          'Peso: ${r.pesoAtual != null ? '${fmtKg(r.pesoAtual!.$2)} kg${r.variacaoPeso != null ? ' (${fmtVariacao(r.variacaoPeso!)})' : ''}' : 'não registrado'}.',
+          tr('Proteína média: {0} em {1} dias registrados. Peso: {2}.', [r.protMedia != null ? '${r.protMedia!.round()} g' : '—', r.protDias, r.pesoAtual != null ? '${fmtKg(r.pesoAtual!.$2)} kg${r.variacaoPeso != null ? ' (${fmtVariacao(r.variacaoPeso!)})' : ''}' : tr('não registrado')]),
         ),
         OutlinedButton.icon(
           onPressed: () => Navigator.push(
@@ -42,9 +42,9 @@ class CartaoCheckin extends StatelessWidget {
             ),
           ),
           icon: const Icon(Icons.insights_rounded),
-          label: const Text('Ver resumo completo da semana'),
+          label: Text(tr('Ver resumo completo da semana')),
         ),
-        Pequeno('Disposição na semana (1 = péssima, 5 = ótima)', muted: true),
+        Pequeno(tr('Disposição na semana (1 = péssima, 5 = ótima)'), muted: true),
         Row(
           spacing: 6,
           children: [
@@ -67,29 +67,29 @@ class CartaoCheckin extends StatelessWidget {
         DropdownButtonFormField<String>(
           initialValue: c.dor ?? '',
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Dor'),
-          items: const [
-            DropdownMenuItem(value: '', child: Text('Escolha')),
-            DropdownMenuItem(value: 'nenhuma', child: Text('Nenhuma')),
-            DropdownMenuItem(value: 'muscular', child: Text('Só dor muscular (1–3 dias depois do treino)')),
-            DropdownMenuItem(value: 'articular', child: Text('Dor em articulação (joelho, ombro, lombar…)')),
-            DropdownMenuItem(value: 'outra', child: Text('Outra')),
+          decoration: InputDecoration(labelText: tr('Dor')),
+          items: [
+            DropdownMenuItem(value: '', child: Text(tr('Escolha'))),
+            DropdownMenuItem(value: 'nenhuma', child: Text(tr('Nenhuma'))),
+            DropdownMenuItem(value: 'muscular', child: Text(tr('Só dor muscular (1–3 dias depois do treino)'))),
+            DropdownMenuItem(value: 'articular', child: Text(tr('Dor em articulação (joelho, ombro, lombar…)'))),
+            DropdownMenuItem(value: 'outra', child: Text(tr('Outra'))),
           ],
           onChanged: (v) => set((x) => x.dor = v),
         ),
         if (c.dor == 'articular')
-          const Nota(
-            'Dor em articulação: não force o movimento que dói. Se durar mais de uma semana, ou piorar, procure um fisioterapeuta ou médico.',
+          Nota(
+            tr('Dor em articulação: não force o movimento que dói. Se durar mais de uma semana, ou piorar, procure um fisioterapeuta ou médico.'),
             aviso: true,
           ),
         CampoSalva(
-          rotulo: 'Observações',
+          rotulo: tr('Observações'),
           linhas: 3,
           valor: c.obs ?? '',
-          dica: 'Como foi a semana, o que atrapalhou, o que quer mudar',
+          dica: tr('Como foi a semana, o que atrapalhou, o que quer mudar'),
           onSalvar: (t) => set((x) => x.obs = t),
         ),
-        FilledButton(onPressed: () => set((x) => x.salvo = DateTime.now().toIso8601String()), child: const Text('Salvar check-in')),
+        FilledButton(onPressed: () => set((x) => x.salvo = DateTime.now().toIso8601String()), child: Text(tr('Salvar check-in'))),
         if (c.analise != null) Nota(c.analise!, icone: Icons.auto_awesome_outlined),
       ],
     );

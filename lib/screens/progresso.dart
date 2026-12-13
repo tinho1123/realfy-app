@@ -12,6 +12,7 @@ import 'fotos.dart';
 import 'historico.dart';
 import 'medidas.dart';
 import 'resumo_semanal.dart';
+import '../l10n/tr.dart';
 
 /// Aba Progresso: resumo da semana, check-in, peso, medidas, sono, fotos, recordes e histórico.
 class TelaProgresso extends StatelessWidget {
@@ -38,15 +39,15 @@ class TelaProgresso extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
       children: espacar([
-        const Titulo('Progresso', size: 30),
-        const Pequeno('Como você está evoluindo', muted: true),
-        const Secao('Esta semana'),
+        Titulo(tr('Progresso'), size: 30),
+        Pequeno(tr('Como você está evoluindo'), muted: true),
+        Secao(tr('Esta semana')),
         _link(
           context,
           c,
           Icons.insights_rounded,
-          'Resumo da semana',
-          'Treinos, proteína, sono e água de segunda a domingo',
+          tr('Resumo da semana'),
+          tr('Treinos, proteína, sono e água de segunda a domingo'),
           () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -56,7 +57,7 @@ class TelaProgresso extends StatelessWidget {
         ),
         // No domingo o check-in vem logo no topo; nos outros dias fica no fim.
         if (diaSemana(k) == 0) CartaoCheckin(s: s, dom: k),
-        const Secao('Corpo'),
+        Secao(tr('Corpo')),
         // Peso
         Cartao(
           children: [
@@ -64,8 +65,8 @@ class TelaProgresso extends StatelessWidget {
               children: [
                 const IconeQuadro(Icons.monitor_weight_outlined),
                 const SizedBox(width: 12),
-                const Expanded(child: Titulo('Peso', size: 18)),
-                Pill(segunda ? 'hoje é dia de pesar' : 'pesagem às segundas', tom: segunda && d.pesoKg == null ? TomPill.warn : TomPill.normal),
+                Expanded(child: Titulo(tr('Peso'), size: 18)),
+                Pill(segunda ? tr('hoje é dia de pesar') : tr('pesagem às segundas'), tom: segunda && d.pesoKg == null ? TomPill.warn : TomPill.normal),
               ],
             ),
             if (pts.isNotEmpty)
@@ -83,12 +84,12 @@ class TelaProgresso extends StatelessWidget {
                   ),
                   const Spacer(),
                   if (variacao != null)
-                    Pill('${variacao > 0 ? '+' : ''}${fmtKg(double.parse(variacao.toStringAsFixed(1)))} kg desde ${fmtData(jejum.first.$1)}', tom: TomPill.ok),
+                    Pill(tr('{0}{1} kg desde {2}', [variacao > 0 ? '+' : '', fmtKg(double.parse(variacao.toStringAsFixed(1))), fmtData(jejum.first.$1)]), tom: TomPill.ok),
                 ],
               ),
             CampoSalva(
-              rotulo: segunda ? 'Peso de hoje, em jejum' : 'Peso de hoje',
-              dica: 'Ex.: 79,4',
+              rotulo: segunda ? tr('Peso de hoje, em jejum') : tr('Peso de hoje'),
+              dica: tr('Ex.: 79,4'),
               sufixo: 'kg',
               teclado: tecladoDecimal,
               valor: d.pesoKg != null ? fmtKg(d.pesoKg) : '',
@@ -104,15 +105,15 @@ class TelaProgresso extends StatelessWidget {
               },
             ),
             Segmentos<bool>(
-              opcoes: const [(true, 'Em jejum'), (false, 'Depois de comer')],
+              opcoes: [(true, tr('Em jejum')), (false, tr('Depois de comer'))],
               valor: d.pesoJejum,
               onChanged: (v) => s.alterar(k, (x) => x.pesoJejum = v),
             ),
             if (pts.length >= 2) GraficoLinha(pts),
             Pequeno(
               pts.length >= 2
-                  ? 'Ponto cheio = em jejum. Compare só pesagens em jejum: 1 kg de um dia para o outro é água, não gordura.'
-                  : 'Pese às segundas, ao acordar, depois do banheiro e antes de comer. O gráfico aparece a partir da segunda pesagem.',
+                  ? tr('Ponto cheio = em jejum. Compare só pesagens em jejum: 1 kg de um dia para o outro é água, não gordura.')
+                  : tr('Pese às segundas, ao acordar, depois do banheiro e antes de comer. O gráfico aparece a partir da segunda pesagem.'),
               muted: true,
             ),
           ],
@@ -125,8 +126,8 @@ class TelaProgresso extends StatelessWidget {
               children: [
                 const IconeQuadro(Icons.bedtime_outlined),
                 const SizedBox(width: 12),
-                const Expanded(child: Titulo('Sono', size: 18)),
-                Pill('meta ${plano.sonoDeitar}–${plano.sonoAcordar}'),
+                Expanded(child: Titulo(tr('Sono'), size: 18)),
+                Pill(tr('meta {0}–{1}', [plano.sonoDeitar, plano.sonoAcordar])),
               ],
             ),
             Row(
@@ -135,7 +136,7 @@ class TelaProgresso extends StatelessWidget {
                   child: _horaBotao(
                     context,
                     c,
-                    'Deitei',
+                    tr('Deitei'),
                     d.deitou,
                     Icons.nightlight_round,
                     () => _hora(context, d.deitou, (v) => s.alterar(k, (x) => x.deitou = v)),
@@ -146,7 +147,7 @@ class TelaProgresso extends StatelessWidget {
                   child: _horaBotao(
                     context,
                     c,
-                    'Acordei',
+                    tr('Acordei'),
                     d.acordou,
                     Icons.wb_sunny_outlined,
                     () => _hora(context, d.acordou, (v) => s.alterar(k, (x) => x.acordou = v)),
@@ -156,21 +157,21 @@ class TelaProgresso extends StatelessWidget {
             ),
             Pequeno(
               d.sonoHoras != null
-                  ? 'Você dormiu ${fmtH(d.sonoHoras)} esta noite.'
-                  : 'Preencha ao acordar. Celular longe da cama 30 min antes ajuda a pegar no sono.',
+                  ? tr('Você dormiu {0} esta noite.', [fmtH(d.sonoHoras)])
+                  : tr('Preencha ao acordar. Celular longe da cama 30 min antes ajuda a pegar no sono.'),
               muted: true,
             ),
             Barras7(k: k, valor: (dk) => s.dia(dk).sonoHoras, meta: 8, horas: true),
           ],
         ),
         CartaoFotos(s: s, k: k),
-        const Secao('Treino'),
+        Secao(tr('Treino')),
         _link(
           context,
           c,
           Icons.show_chart_rounded,
-          'Recordes e histórico',
-          'Cargas por exercício, recordes e últimos 28 dias',
+          tr('Recordes e histórico'),
+          tr('Cargas por exercício, recordes e últimos 28 dias'),
           () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -178,7 +179,7 @@ class TelaProgresso extends StatelessWidget {
             ),
           ),
         ),
-        if (diaSemana(k) != 0) ...[const Secao('Check-in de domingo'), CartaoCheckin(s: s, dom: lastSunday(k))],
+        if (diaSemana(k) != 0) ...[Secao(tr('Check-in de domingo')), CartaoCheckin(s: s, dom: lastSunday(k))],
       ], 16),
     );
   }

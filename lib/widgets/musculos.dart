@@ -1,27 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'tema.dart';
+import '../l10n/tr.dart';
 
 /// Nomes dos músculos usados no plano (assets/plano.json, campo "m").
-const nomesMusculos = {
-  'peito': 'Peito',
-  'ombro_frente': 'Ombro (frente)',
-  'ombro_lado': 'Ombro (lateral)',
-  'ombro_tras': 'Ombro (posterior)',
-  'biceps': 'Bíceps',
-  'triceps': 'Tríceps',
-  'antebraco': 'Antebraço',
-  'abdomen': 'Abdômen',
-  'obliquos': 'Oblíquos',
-  'quadriceps': 'Quadríceps',
-  'adutores': 'Adutores',
-  'gluteos': 'Glúteos',
-  'posteriores': 'Posterior da coxa',
-  'panturrilha': 'Panturrilha',
-  'dorsal': 'Dorsal (costas)',
-  'trapezio': 'Trapézio',
-  'romboides': 'Meio das costas',
-  'lombar': 'Lombar',
+Map<String, String> get nomesMusculos => {
+  'peito': tr('Peito'),
+  'ombro_frente': tr('Ombro (frente)'),
+  'ombro_lado': tr('Ombro (lateral)'),
+  'ombro_tras': tr('Ombro (posterior)'),
+  'biceps': tr('Bíceps'),
+  'triceps': tr('Tríceps'),
+  'antebraco': tr('Antebraço'),
+  'abdomen': tr('Abdômen'),
+  'obliquos': tr('Oblíquos'),
+  'quadriceps': tr('Quadríceps'),
+  'adutores': tr('Adutores'),
+  'gluteos': tr('Glúteos'),
+  'posteriores': tr('Posterior da coxa'),
+  'panturrilha': tr('Panturrilha'),
+  'dorsal': tr('Dorsal (costas)'),
+  'trapezio': tr('Trapézio'),
+  'romboides': tr('Meio das costas'),
+  'lombar': tr('Lombar'),
 };
 
 /// Boneco de frente e de costas com o músculo principal pintado forte e os secundários mais claros.
@@ -62,7 +63,7 @@ class MapaMusculos extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(color: forte ? c.accent : c.accentSoft, borderRadius: BorderRadius.circular(99)),
     child: Text(
-      forte ? t : '$t · ajuda',
+      forte ? t : tr('{0} · ajuda', [t]),
       style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: forte ? c.accentInk : c.accentDeep),
     ),
   );
@@ -84,8 +85,8 @@ class _MapaPainter extends CustomPainter {
     canvas.scale(size.width / 220, size.height / 222);
     _vista(canvas, 0, frente: true);
     _vista(canvas, 120, frente: false);
-    _rotulo(canvas, 'Frente', 50);
-    _rotulo(canvas, 'Costas', 170);
+    _rotulo(canvas, tr('Frente'), 50);
+    _rotulo(canvas, tr('Costas'), 170);
   }
 
   void _rotulo(Canvas canvas, String t, double x) {

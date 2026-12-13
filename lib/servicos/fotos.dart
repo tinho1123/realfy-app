@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+
 import '../l10n/tr.dart';
 
 /// Fotos de progresso: ficam numa pasta privada do app, só neste celular.

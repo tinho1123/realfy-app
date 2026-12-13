@@ -7,7 +7,11 @@ import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import '../l10n/tr.dart';
 
-Map<String, String> get nomesProduto => {produtoMonteSeuTreino: tr('Monte seu treino'), produtoMonteSuaNutricao: tr('Monte sua nutrição'), produtoPremium: 'Realfy Premium'};
+Map<String, String> get nomesProduto => {
+  produtoMonteSeuTreino: tr('Monte seu treino'),
+  produtoMonteSuaNutricao: tr('Monte sua nutrição'),
+  produtoPremium: 'Realfy Premium',
+};
 
 void _aviso(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 
@@ -213,7 +217,7 @@ class _TelaPremiumState extends State<TelaPremium> {
                   Row(
                     children: [
                       Expanded(child: Titulo(nomesProduto[p]!, size: 16)),
-                      if (s.liberado(p)) const Pill('liberado', tom: TomPill.ok, icone: Icons.check_rounded) else Pill(_preco(p)),
+                      if (s.liberado(p)) Pill(tr('liberado'), tom: TomPill.ok, icone: Icons.check_rounded) else Pill(_preco(p)),
                     ],
                   ),
                   Pequeno(

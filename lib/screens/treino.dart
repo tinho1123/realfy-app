@@ -156,7 +156,12 @@ class CartaoDestaque extends StatelessWidget {
 Widget cartaoTreinoHoje(BuildContext context, Diario s, String k, {String? rotulo}) {
   final d = s.dia(k), tipo = tipoDo(s.dias, k), info = infoTipo(tipo), feito = d.status == 'feito';
   if (tipo == 'descanso') {
-    return CartaoDestaque(rotulo: tr('Hoje'), titulo: tr('Descanso'), sub: tr('Recuperação: o músculo cresce aqui. Caminhada leve está liberada.'), icone: info.icone);
+    return CartaoDestaque(
+      rotulo: tr('Hoje'),
+      titulo: tr('Descanso'),
+      sub: tr('Recuperação: o músculo cresce aqui. Caminhada leve está liberada.'),
+      icone: info.icone,
+    );
   }
   final trn = isMusc(tipo) ? treinoDe(tipo) : null;
   final sub = trn != null ? tr('{0} · {1} exercícios · ~{2} min', [info.sub, trn.ex.length, trn.ex.length * 8]) : info.sub;
@@ -169,7 +174,11 @@ Widget cartaoTreinoHoje(BuildContext context, Diario s, String k, {String? rotul
       ? tr('Voltar para o {0}', [nomeTipo(previsto)])
       : null;
   return CartaoDestaque(
-    rotulo: feito ? tr('Treino concluído{0}', [d.fim != null ? tr(' às {0}', [d.fim]) : '']) : rotulo ?? tr('Treino de hoje'),
+    rotulo: feito
+        ? tr('Treino concluído{0}', [
+            d.fim != null ? tr(' às {0}', [d.fim]) : '',
+          ])
+        : rotulo ?? tr('Treino de hoje'),
     titulo: info.nome,
     sub: sub,
     icone: info.icone,
@@ -205,7 +214,9 @@ Future<void> escolherTreinoEmCasa(BuildContext context, Diario s, String k) asyn
             Titulo(tr('Treinar em casa hoje'), size: 20),
             const SizedBox(height: 4),
             Pequeno(
-              tr('Sem equipamento: peso do corpo, uma mochila com livros e garrafas de água. Mesmo passo a passo, com vídeo, séries e descanso. O treino de hoje passa a ser o de casa.'),
+              tr(
+                'Sem equipamento: peso do corpo, uma mochila com livros e garrafas de água. Mesmo passo a passo, com vídeo, séries e descanso. O treino de hoje passa a ser o de casa.',
+              ),
               muted: true,
             ),
             const SizedBox(height: 12),
@@ -228,7 +239,7 @@ Future<void> escolherTreinoEmCasa(BuildContext context, Diario s, String k) asyn
                           Flexible(
                             child: Text(nomeTipo(t), style: const TextStyle(fontWeight: FontWeight.w700)),
                           ),
-                          if (sel) ...[const SizedBox(width: 8), const Pill('sugerido', tom: TomPill.cheio)],
+                          if (sel) ...[const SizedBox(width: 8), Pill(tr('sugerido'), tom: TomPill.cheio)],
                         ],
                       ),
                       subtitle: Text(tr('{0} · {1} exercícios', [infoTipo(t).sub, trn?.ex.length ?? 0])),
@@ -297,7 +308,14 @@ class TelaTreino extends StatelessWidget {
         Secao(tr('Organizar')),
         _cartaoSemana(context, c),
         if (liberado && s.treinos.isNotEmpty)
-          _linkCartao(context, c, Icons.add_rounded, tr('Montar outro treino'), tr('Escolha exercícios, séries e descanso'), () => abrirMonteSeuTreino(context, s, k))
+          _linkCartao(
+            context,
+            c,
+            Icons.add_rounded,
+            tr('Montar outro treino'),
+            tr('Escolha exercícios, séries e descanso'),
+            () => abrirMonteSeuTreino(context, s, k),
+          )
         else
           _cartaoMonte(context, c),
         _linkCartao(
@@ -399,7 +417,9 @@ class TelaTreino extends StatelessWidget {
                     ],
                   ),
                   Pequeno(
-                    liberado ? tr('Crie o seu primeiro treino com os exercícios do catálogo') : tr('Escolha exercícios, séries, repetições e descanso do seu jeito'),
+                    liberado
+                        ? tr('Crie o seu primeiro treino com os exercícios do catálogo')
+                        : tr('Escolha exercícios, séries, repetições e descanso do seu jeito'),
                     muted: true,
                   ),
                 ],
@@ -429,8 +449,8 @@ class TelaTreino extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Titulo(info.nome, size: 18),
-                      if (sugerido) ...[const SizedBox(width: 8), const Pill('hoje', tom: TomPill.cheio)],
+                      Flexible(child: Titulo(info.nome, size: 18)),
+                      if (sugerido) ...[const SizedBox(width: 8), Pill(tr('hoje'), tom: TomPill.cheio)],
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -471,7 +491,7 @@ class TelaTreino extends StatelessWidget {
           children: [
             IconeQuadro(info.icone, fundo: sugerido ? c.accent : null, cor: sugerido ? c.accentInk : null),
             const Spacer(),
-            if (sugerido) const Pill('hoje', tom: TomPill.cheio),
+            if (sugerido) Pill(tr('hoje'), tom: TomPill.cheio),
           ],
         ),
         Titulo(info.nome, size: 16),

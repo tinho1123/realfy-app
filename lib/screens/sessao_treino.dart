@@ -358,7 +358,7 @@ class _SessaoTreinoState extends State<SessaoTreino> {
             runSpacing: 8,
             children: [
               Pill(tr('{0} séries', [n]), tom: TomPill.ok, icone: Icons.repeat_rounded),
-              Pill('${r[0]}–${r[1]} ${v.tempo ? 'segundos' : tr('repetições')}', tom: TomPill.ok, icone: Icons.tag_rounded),
+              Pill('${r[0]}–${r[1]} ${v.tempo ? tr('segundos') : tr('repetições')}', tom: TomPill.ok, icone: Icons.tag_rounded),
               Pill('descanso ${descansoDe(e)}', icone: Icons.timer_outlined),
             ],
           ),
@@ -685,7 +685,7 @@ class _Resumo extends StatelessWidget {
               Metrica(icone: Icons.timer_outlined, valor: dur != null ? '$dur min' : '—', rotulo: tr('duração')),
               Metrica(icone: Icons.repeat_rounded, valor: '$series', rotulo: tr('séries feitas')),
               if (volume > 0 || !isCasa(tipo))
-                Metrica(icone: Icons.scale_outlined, valor: '${(volume / 1000).toStringAsFixed(1).replaceAll('.', ',')} t', rotulo: tr('carga total'))
+                Metrica(icone: Icons.scale_outlined, valor: '${(volume / 1000).toStringAsFixed(1).dec} t', rotulo: tr('carga total'))
               else
                 Metrica(icone: Icons.tag_rounded, valor: '$reps', rotulo: tr('repetições')),
             ]),
@@ -788,8 +788,9 @@ class _TesteCargaState extends State<_TesteCarga> {
     final carga = cargaDeTrabalho(kg, reps, widget.r[1], sobra, passo: _passo)!;
     widget.s.alterar(widget.k, (d) => d.ex[widget.v.id] = [for (var i = 0; i < widget.n; i++) Serie(kg: carga)]);
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(tr('Sua carga: {0} kg{1}. Já preenchi as séries.', [fmtKg(carga), widget.v.inc == 'halter' ? tr(' em cada halter') : '']))));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(tr('Sua carga: {0} kg{1}. Já preenchi as séries.', [fmtKg(carga), widget.v.inc == 'halter' ? tr(' em cada halter') : '']))),
+    );
   }
 
   @override
@@ -806,7 +807,10 @@ class _TesteCargaState extends State<_TesteCarga> {
           ],
         ),
         Text(
-          tr('1. Escolha um peso que pareça leve{0}.\n2. Faça as repetições com boa forma e pare quando sentir que só aguentaria mais 2 ou 3.\n3. Anote o peso e quantas fez. O app calcula o peso para {1}–{2} repetições.', [widget.v.inc == 'halter' ? tr(' (em cada halter)') : '', widget.r[0], widget.r[1]]),
+          tr(
+            '1. Escolha um peso que pareça leve{0}.\n2. Faça as repetições com boa forma e pare quando sentir que só aguentaria mais 2 ou 3.\n3. Anote o peso e quantas fez. O app calcula o peso para {1}–{2} repetições.',
+            [widget.v.inc == 'halter' ? tr(' (em cada halter)') : '', widget.r[0], widget.r[1]],
+          ),
           style: TextStyle(height: 1.5, color: c.ink),
         ),
         Row(

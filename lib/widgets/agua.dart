@@ -33,7 +33,7 @@ class CartaoAgua extends StatelessWidget {
                   Titulo('${fmtLitros(ml)} de ${fmtLitros(meta)}', size: 20),
                   const SizedBox(height: 2),
                   Pequeno(
-                    faltaCopos > 0 ? tr('Faltam {0} {1} de 250 ml', [faltaCopos, faltaCopos == 1 ? 'copo' : 'copos']) : tr('Meta batida!'),
+                    faltaCopos > 0 ? tr('Faltam {0} {1} de 250 ml', [faltaCopos, faltaCopos == 1 ? tr('copo') : tr('copos')]) : tr('Meta batida!'),
                     muted: true,
                   ),
                 ],
@@ -53,19 +53,11 @@ class CartaoAgua extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
-                onPressed: () => _somar(copoMl),
-                icon: const Icon(Icons.local_drink_outlined, size: 18),
-                label: Text(tr('+1 copo')),
-              ),
+              child: FilledButton.icon(onPressed: () => _somar(copoMl), icon: const Icon(Icons.local_drink_outlined, size: 18), label: Text(tr('+1 copo'))),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => _somar(500),
-                icon: const Icon(Icons.water_drop_outlined, size: 18),
-                label: Text(tr('+500 ml')),
-              ),
+              child: OutlinedButton.icon(onPressed: () => _somar(500), icon: const Icon(Icons.water_drop_outlined, size: 18), label: Text(tr('+500 ml'))),
             ),
           ],
         ),

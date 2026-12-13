@@ -29,31 +29,30 @@ class CartaoLembretes extends StatelessWidget {
       if (t != null) mudar((x) => fn(x, '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}'));
     }
 
-    Widget linha(IconData icone, String titulo, String sub, bool valor, void Function(bool) onChanged, {String? horario, VoidCallback? onHora}) =>
-        Row(
-          children: [
-            IconeQuadro(icone, tam: 40),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    titulo,
-                    style: TextStyle(fontWeight: FontWeight.w700, color: c.ink),
-                  ),
-                  Pequeno(sub, muted: true),
-                ],
+    Widget linha(IconData icone, String titulo, String sub, bool valor, void Function(bool) onChanged, {String? horario, VoidCallback? onHora}) => Row(
+      children: [
+        IconeQuadro(icone, tam: 40),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                titulo,
+                style: TextStyle(fontWeight: FontWeight.w700, color: c.ink),
               ),
-            ),
-            if (horario != null)
-              TextButton(
-                onPressed: l.ativo && valor ? onHora : null,
-                child: Text(horario, style: const TextStyle(fontWeight: FontWeight.w800)),
-              ),
-            Switch(value: valor, onChanged: l.ativo ? onChanged : null),
-          ],
-        );
+              Pequeno(sub, muted: true),
+            ],
+          ),
+        ),
+        if (horario != null)
+          TextButton(
+            onPressed: l.ativo && valor ? onHora : null,
+            child: Text(horario, style: const TextStyle(fontWeight: FontWeight.w800)),
+          ),
+        Switch(value: valor, onChanged: l.ativo ? onChanged : null),
+      ],
+    );
 
     return Cartao(
       children: [

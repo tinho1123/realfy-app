@@ -76,7 +76,7 @@ class _TelaCoachState extends State<TelaCoach> {
           .post(
             Uri.parse(coachUrl),
             headers: {'content-type': 'application/json', 'authorization': credencial},
-            body: jsonEncode({'contexto': contexto(s.dias, widget.k), 'messages': ult.map((m) => m.toJson()).toList()}),
+            body: jsonEncode({'idioma': idiomaServidor, 'contexto': contexto(s.dias, widget.k), 'messages': ult.map((m) => m.toJson()).toList()}),
           )
           .timeout(const Duration(seconds: 60));
       final j = (() {
@@ -149,7 +149,9 @@ class _TelaCoachState extends State<TelaCoach> {
           Cartao(
             children: [
               Pequeno(
-                tr('Fale como no chat: "comi 3 ovos e arroz, deu quanto de proteína?", "o leg press ficou leve, subo?". Por enquanto o coach responde; o registro você faz nas abas.'),
+                tr(
+                  'Fale como no chat: "comi 3 ovos e arroz, deu quanto de proteína?", "o leg press ficou leve, subo?". Por enquanto o coach responde; o registro você faz nas abas.',
+                ),
               ),
             ],
           ),

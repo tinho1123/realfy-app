@@ -1,5 +1,6 @@
 import '../models/dia.dart';
 import '../util/datas.dart';
+import '../l10n/tr.dart';
 
 /// Energia e macronutrientes: kcal, proteína, carboidrato e gordura (gramas).
 class Macros {
@@ -28,15 +29,7 @@ class ItemRefeicao {
   String? medida;
   double? qtd;
 
-  ItemRefeicao({
-    required this.alimentoId,
-    required this.nome,
-    required this.fonte,
-    required this.por100,
-    required this.gramas,
-    this.medida,
-    this.qtd,
-  });
+  ItemRefeicao({required this.alimentoId, required this.nome, required this.fonte, required this.por100, required this.gramas, this.medida, this.qtd});
 
   Macros get total => por100.vezes(gramas / 100);
 
@@ -68,7 +61,7 @@ class ItemRefeicao {
   ItemRefeicao copia() => ItemRefeicao.fromJson(toJson());
 }
 
-String fmtQtd(double q) => q == q.roundToDouble() ? '${q.round()}' : q.toStringAsFixed(1).replaceAll('.', ',');
+String fmtQtd(double q) => q == q.roundToDouble() ? '${q.round()}' : q.toStringAsFixed(1).dec;
 
 Macros somaItens(Iterable<ItemRefeicao> itens) => itens.fold(Macros.zero, (a, i) => a + i.total);
 
@@ -90,12 +83,12 @@ Map<String, int> usosAlimentos(Map<String, Dia> dias, String k, {int janela = 60
 /// Texto da barra de meta: "Faltam 42 g de proteína" ou "Meta de proteína batida".
 String faltaProteina(double total, int meta) {
   final f = (meta - total).round();
-  return f > 0 ? 'Faltam $f g de proteína' : 'Meta de proteína batida';
+  return f > 0 ? tr('Faltam {0} g de proteína', [f]) : tr('Meta de proteína batida');
 }
 
 String faltaKcal(double total, int meta) {
   final f = (meta - total).round();
-  if (f > 0) return 'Faltam $f kcal';
-  if (f > -150) return 'Calorias do dia batidas';
-  return '${-f} kcal acima da meta';
+  if (f > 0) return tr('Faltam {0} kcal', [f]);
+  if (f > -150) return tr('Calorias do dia batidas');
+  return tr('{0} kcal acima da meta', [-f]);
 }

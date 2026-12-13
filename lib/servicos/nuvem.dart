@@ -100,7 +100,7 @@ class ApiNuvemHttp implements ApiNuvem {
     http.Response r;
     try {
       r = await c
-          .post(url(rota), headers: {'content-type': 'application/json', if (sessao != null) 'authorization': tr('Conta {0}', [sessao])}, body: jsonEncode(corpo))
+          .post(url(rota), headers: {'content-type': 'application/json', if (sessao != null) 'authorization': 'Conta $sessao'}, body: jsonEncode(corpo))
           .timeout(const Duration(seconds: 40));
     } on TimeoutException {
       throw ErroNuvem(tr('O servidor demorou para responder. Tente de novo.'));

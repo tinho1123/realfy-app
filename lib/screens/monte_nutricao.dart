@@ -268,9 +268,18 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
         cor: c.accentSoft,
         gap: 6,
         children: [
-          Sobre(tr('Plano do mês{0}', [s.planoNutricaoEm != null ? tr(' · gerado em {0}', [fmtData(s.planoNutricaoEm!)]) : ''])),
+          Sobre(
+            tr('Plano do mês{0}', [
+              s.planoNutricaoEm != null ? tr(' · gerado em {0}', [fmtData(s.planoNutricaoEm!)]) : '',
+            ]),
+          ),
           Titulo(tr('{0} kcal · {1} g de proteína', [t.kcal.round(), t.prot.round()]), size: 20),
-          Pequeno(tr('{0}Contas pela Tabela TACO (valores aproximados).', [r != null ? tr('Meta: {0} kcal · {1}–{2} g. ', [r.kcal, r.protMin, r.protMax]) : '']), muted: true),
+          Pequeno(
+            tr('{0}Contas pela Tabela TACO (valores aproximados).', [
+              r != null ? tr('Meta: {0} kcal · {1}–{2} g. ', [r.kcal, r.protMin, r.protMax]) : '',
+            ]),
+            muted: true,
+          ),
           if (p.resumo.isNotEmpty) Pequeno(p.resumo),
         ],
       ),

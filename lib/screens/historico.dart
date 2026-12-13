@@ -91,7 +91,9 @@ class _TelaHistoricoState extends State<TelaHistorico> {
                   Pequeno(tr('O gráfico aparece a partir do segundo treino deste exercício.'), muted: true),
                 Pequeno(switch (_m) {
                   _Metrica.carga => tr('Maior carga usada em cada treino.'),
-                  _Metrica.forca => tr('Quanto você levantaria em 1 repetição, estimado pelas suas séries. Sobe quando você faz mais repetições com o mesmo peso.'),
+                  _Metrica.forca => tr(
+                    'Quanto você levantaria em 1 repetição, estimado pelas suas séries. Sobe quando você faz mais repetições com o mesmo peso.',
+                  ),
                   _Metrica.volume => tr('Carga × repetições somadas no treino, em kg.'),
                 }, muted: true),
                 for (final x in ss.reversed.take(8)) LinhaEntre(Text(fmtData(x.data)), Pequeno(fmtSets(x.series))),
@@ -129,13 +131,13 @@ class _TelaHistoricoState extends State<TelaHistorico> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(x.$2.nome, style: const TextStyle(fontWeight: FontWeight.w700)),
-                      Pequeno(tr('em {0} · {1} {2}', [fmtData(r.carga.data), r.sessoes, r.sessoes == 1 ? 'treino' : 'treinos']), muted: true),
+                      Pequeno(tr('em {0} · {1} {2}', [fmtData(r.carga.data), r.sessoes, r.sessoes == 1 ? tr('treino') : tr('treinos')]), muted: true),
                     ],
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (novo) ...[const Pill('novo', tom: TomPill.ok), const SizedBox(width: 6)],
+                      if (novo) ...[Pill(tr('novo'), tom: TomPill.ok), const SizedBox(width: 6)],
                       Text(tr('{0} kg × {1}', [fmtKg(r.carga.maxKg), r.carga.repsNoMax]), style: const TextStyle(fontWeight: FontWeight.w800)),
                     ],
                   ),
@@ -150,10 +152,10 @@ class _TelaHistoricoState extends State<TelaHistorico> {
   Widget _linha(Map<String, Dia> dias, String x, String k) {
     final d = dias[x] ?? Dia(x), t = tipoDo(dias, x);
     final st = switch (d.status) {
-      'feito' => const Pill('feito', tom: TomPill.ok),
+      'feito' => Pill(tr('feito'), tom: TomPill.ok),
       'pulou' => Pill(tr('não treinou'), tom: TomPill.warn),
       'comecou' => Pill(tr('começou')),
-      _ => t == 'descanso' ? const Pill('descanso') : (x.compareTo(k) < 0 ? Pill(tr('sem registro'), tom: TomPill.warn) : const Pill('pendente')),
+      _ => t == 'descanso' ? Pill(tr('descanso')) : (x.compareTo(k) < 0 ? Pill(tr('sem registro'), tom: TomPill.warn) : Pill(tr('pendente'))),
     };
     return LinhaEntre(
       Column(
@@ -171,7 +173,12 @@ class _TelaHistoricoState extends State<TelaHistorico> {
             ),
           ),
           Pequeno(
-            tr('{0} · sono {1}{2}{3}', [d.proteina > 0 ? tr('{0} g proteína', [d.proteina]) : tr('proteína —'), fmtH(d.sonoHoras), d.pesoKg != null ? tr(' · {0} kg', [fmtKg(d.pesoKg)]) : '', d.obsHist != null ? ' · ${d.obsHist}' : '']),
+            tr('{0} · sono {1}{2}{3}', [
+              d.proteina > 0 ? tr('{0} g proteína', [d.proteina]) : tr('proteína —'),
+              fmtH(d.sonoHoras),
+              d.pesoKg != null ? tr(' · {0} kg', [fmtKg(d.pesoKg)]) : '',
+              d.obsHist != null ? ' · ${d.obsHist}' : '',
+            ]),
             muted: true,
           ),
         ],

@@ -102,10 +102,7 @@ class _BalaoDigitandoState extends State<BalaoDigitando> with SingleTickerProvid
             child: Container(
               width: 8,
               height: 8,
-              decoration: BoxDecoration(
-                color: Color.lerp(c.muted, c.accent, _pulo(_anim.value, i)),
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: Color.lerp(c.muted, c.accent, _pulo(_anim.value, i)), shape: BoxShape.circle),
             ),
           ),
       ],
@@ -125,11 +122,7 @@ class _BalaoDigitandoState extends State<BalaoDigitando> with SingleTickerProvid
           height: 11,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6),
-            gradient: LinearGradient(
-              begin: Alignment(x - .6, 0),
-              end: Alignment(x + .6, 0),
-              colors: [c.line, brilho, c.line],
-            ),
+            gradient: LinearGradient(begin: Alignment(x - .6, 0), end: Alignment(x + .6, 0), colors: [c.line, brilho, c.line]),
           ),
         ),
       );

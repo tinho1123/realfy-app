@@ -79,10 +79,7 @@ class _TelaScannerState extends State<TelaScanner> {
             child: Column(
               spacing: 10,
               children: [
-                Pequeno(
-                  tr('Aponte para o código de barras da embalagem. Os dados vêm do Open Food Facts (gratuito, precisa de internet).'),
-                  muted: true,
-                ),
+                Pequeno(tr('Aponte para o código de barras da embalagem. Os dados vêm do Open Food Facts (gratuito, precisa de internet).'), muted: true),
                 OutlinedButton.icon(onPressed: _digitar, icon: const Icon(Icons.keyboard_rounded), label: Text(tr('Digitar o código'))),
               ],
             ),

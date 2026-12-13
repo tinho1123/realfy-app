@@ -76,7 +76,9 @@ class _TelaLoginState extends State<TelaLogin> {
               Center(child: Titulo(tr('Bem-vindo ao Realfy'), size: 28)),
               const SizedBox(height: 12),
               Text(
-                tr('Entre com a sua conta Google para começar. Seus treinos, refeições e evolução ficam guardados na sua conta: se trocar de celular, é só entrar de novo.'),
+                tr(
+                  'Entre com a sua conta Google para começar. Seus treinos, refeições e evolução ficam guardados na sua conta: se trocar de celular, é só entrar de novo.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16, height: 1.5, color: c.muted),
               ),
@@ -202,7 +204,9 @@ class _CartaoContaState extends State<CartaoConta> {
                 ],
               ),
               Pequeno(
-                tr('Entre com a sua conta Google para guardar seus registros na nuvem. Se trocar ou perder o celular, é só entrar de novo e tudo volta. As fotos de progresso continuam só no celular.'),
+                tr(
+                  'Entre com a sua conta Google para guardar seus registros na nuvem. Se trocar ou perder o celular, é só entrar de novo e tudo volta. As fotos de progresso continuam só no celular.',
+                ),
               ),
               if (nuvem.erro != null) Nota(nuvem.erro!, aviso: true),
               SizedBox(

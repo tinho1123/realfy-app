@@ -1,3 +1,4 @@
+import '../l10n/tr.dart';
 import '../models/dia.dart';
 import 'prescricao.dart';
 import 'regras.dart';
@@ -22,5 +23,5 @@ int metaAguaDia(Map<String, Dia> dias, String k) {
 /// 2750 → "2,75 L"; 3000 → "3 L".
 String fmtLitros(int ml) {
   final t = (ml / 1000).toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
-  return '${t.replaceAll('.', ',')} L';
+  return '${t.dec} L';
 }

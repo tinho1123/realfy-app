@@ -50,10 +50,7 @@ class MapaMusculos extends StatelessWidget {
         Wrap(
           spacing: 6,
           runSpacing: 6,
-          children: [
-            for (final m in principais) _chip(c, nomesMusculos[m] ?? m, true),
-            for (final m in secundarios) _chip(c, nomesMusculos[m] ?? m, false),
-          ],
+          children: [for (final m in principais) _chip(c, nomesMusculos[m] ?? m, true), for (final m in secundarios) _chip(c, nomesMusculos[m] ?? m, false)],
         ),
       ],
     );

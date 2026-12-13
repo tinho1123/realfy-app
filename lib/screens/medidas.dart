@@ -48,7 +48,9 @@ class _CartaoMedidasState extends State<CartaoMedidas> {
         ),
         if (datas.isEmpty)
           Pequeno(
-            tr('Com uma fita métrica, meça cintura, peito, braço, coxa e quadril. A balança não mostra tudo: braço e peito crescendo com a cintura parada é sinal de músculo, não de gordura.'),
+            tr(
+              'Com uma fita métrica, meça cintura, peito, braço, coxa e quadril. A balança não mostra tudo: braço e peito crescendo com a cintura parada é sinal de músculo, não de gordura.',
+            ),
             muted: true,
           )
         else ...[
@@ -162,7 +164,9 @@ class _FolhaMedidasState extends State<FolhaMedidas> {
           children: espacar([
             Titulo(tr('Medidas de {0}', [fmtData(widget.k)]), size: 20),
             Nota(
-              tr('Fita justa na pele, sem apertar. Meça de manhã, antes de comer e antes de treinar, sempre do mesmo lado. Pode deixar em branco o que não quiser medir.'),
+              tr(
+                'Fita justa na pele, sem apertar. Meça de manhã, antes de comer e antes de treinar, sempre do mesmo lado. Pode deixar em branco o que não quiser medir.',
+              ),
               icone: Icons.info_outline_rounded,
             ),
             for (final m in medidas)

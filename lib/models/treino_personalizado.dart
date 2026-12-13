@@ -1,3 +1,5 @@
+import '../l10n/tr.dart';
+
 /// Treino montado pela própria pessoa ("Monte seu treino"). Fica salvo no celular.
 class ItemTreino {
   /// Id da variante do catálogo (ex.: supino-halter).
@@ -44,7 +46,7 @@ class TreinoPersonalizado {
 
   factory TreinoPersonalizado.fromJson(Map<String, dynamic> j) => TreinoPersonalizado(
     id: '${j['id']}',
-    nome: j['nome'] ?? 'Meu treino',
+    nome: j['nome'] ?? tr('Meu treino'),
     local: j['local'] == 'casa' ? 'casa' : 'academia',
     itens: ((j['itens'] as List?) ?? []).map((i) => ItemTreino.fromJson(Map<String, dynamic>.from(i))).toList(),
   );

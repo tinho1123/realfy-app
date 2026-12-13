@@ -127,13 +127,7 @@ class _SessaoCardioState extends State<SessaoCardio> {
                 alignment: Alignment.center,
                 children: [
                   SizedBox.expand(
-                    child: CircularProgressIndicator(
-                      value: meta,
-                      strokeWidth: 14,
-                      backgroundColor: c.surface2,
-                      color: c.accent,
-                      strokeCap: StrokeCap.round,
-                    ),
+                    child: CircularProgressIndicator(value: meta, strokeWidth: 14, backgroundColor: c.surface2, color: c.accent, strokeCap: StrokeCap.round),
                   ),
                   Column(
                     mainAxisSize: MainAxisSize.min,

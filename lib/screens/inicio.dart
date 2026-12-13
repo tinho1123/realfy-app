@@ -168,7 +168,9 @@ class TelaInicio extends StatelessWidget {
             icone: infoTipo(tipo).icone,
             titulo: infoTipo(tipo).nome,
             sub: treinoFeito
-                ? tr('Concluído{0}', [d.fim != null ? tr(' às {0}', [d.fim]) : ''])
+                ? tr('Concluído{0}', [
+                    d.fim != null ? tr(' às {0}', [d.fim]) : '',
+                  ])
                 : (d.status == 'comecou' ? tr('Começou às {0}', [d.inicio ?? '--:--']) : infoTipo(tipo).sub),
             feito: treinoFeito,
             acao: treinoFeito ? null : (d.status == 'comecou' ? tr('Continuar') : tr('Começar')),
@@ -241,7 +243,7 @@ class TelaInicio extends StatelessWidget {
       return CartaoDestaque(
         rotulo: tr('Próximo passo'),
         titulo: tr('Beber água'),
-        sub: tr('Faltam {0} {1} de 250 ml para a meta de hoje.', [falta, falta == 1 ? 'copo' : 'copos']),
+        sub: tr('Faltam {0} {1} de 250 ml para a meta de hoje.', [falta, falta == 1 ? tr('copo') : tr('copos')]),
         icone: Icons.water_drop_rounded,
         botao: tr('+1 copo'),
         iconeBotao: Icons.local_drink_outlined,

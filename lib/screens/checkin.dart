@@ -22,17 +22,24 @@ class CartaoCheckin extends StatelessWidget {
         LinhaEntre(
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [Sobre(tr('Check-in semanal')), Titulo(tr('Semana de {0} a {1}', [fmtData(r.de), fmtData(r.ate)]))],
+            children: [
+              Sobre(tr('Check-in semanal')),
+              Titulo(tr('Semana de {0} a {1}', [fmtData(r.de), fmtData(r.ate)])),
+            ],
           ),
-          c.salvo != null ? const Pill('salvo', tom: TomPill.ok) : const SizedBox(),
+          c.salvo != null ? Pill(tr('salvo'), tom: TomPill.ok) : const SizedBox(),
         ),
         Linha3([
           Metrica(icone: Icons.fitness_center_rounded, valor: '${r.musFeitos}/${r.musMeta}', rotulo: tr('musculação')),
-          Metrica(icone: Icons.favorite_border_rounded, valor: '${r.carFeitos}/${r.carMeta}', rotulo: 'cardio'),
+          Metrica(icone: Icons.favorite_border_rounded, valor: '${r.carFeitos}/${r.carMeta}', rotulo: tr('cardio')),
           Metrica(icone: Icons.bedtime_outlined, valor: fmtH(r.sonoMedia), rotulo: tr('sono médio')),
         ]),
         Pequeno(
-          tr('Proteína média: {0} em {1} dias registrados. Peso: {2}.', [r.protMedia != null ? '${r.protMedia!.round()} g' : '—', r.protDias, r.pesoAtual != null ? '${fmtKg(r.pesoAtual!.$2)} kg${r.variacaoPeso != null ? ' (${fmtVariacao(r.variacaoPeso!)})' : ''}' : tr('não registrado')]),
+          tr('Proteína média: {0} em {1} dias registrados. Peso: {2}.', [
+            r.protMedia != null ? '${r.protMedia!.round()} g' : '—',
+            r.protDias,
+            r.pesoAtual != null ? '${fmtKg(r.pesoAtual!.$2)} kg${r.variacaoPeso != null ? ' (${fmtVariacao(r.variacaoPeso!)})' : ''}' : tr('não registrado'),
+          ]),
         ),
         OutlinedButton.icon(
           onPressed: () => Navigator.push(

@@ -6,7 +6,12 @@ import '../screens/coach.dart' show coachUrl;
 import '../l10n/tr.dart';
 
 /// Motivos que a pessoa pode escolher ao denunciar uma resposta da IA.
-Map<String, String> get motivosDenuncia => {'ofensiva': tr('Ofensiva ou inadequada'), 'perigosa': tr('Perigosa para a saúde'), 'errada': tr('Errada ou inventada'), 'outro': tr('Outro motivo')};
+Map<String, String> get motivosDenuncia => {
+  'ofensiva': tr('Ofensiva ou inadequada'),
+  'perigosa': tr('Perigosa para a saúde'),
+  'errada': tr('Errada ou inventada'),
+  'outro': tr('Outro motivo'),
+};
 
 /// Uma denúncia guardada no servidor (o dono vê a lista).
 class DenunciaRecebida {

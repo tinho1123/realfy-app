@@ -186,14 +186,20 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
               Segmentos(opcoes: [('academia', tr('Academia')), ('casa', tr('Em casa'))], valor: t.local, onChanged: (v) => _alterar(() => t.local = v)),
               if (t.local == 'casa')
                 Pequeno(
-                  tr('Em casa o catálogo mostra só exercícios sem equipamento: peso do corpo, mochila com livros e garrafas de água.{0}', [_temDeAcademia ? tr(' Atenção: este treino tem exercício de academia.') : '']),
+                  tr('Em casa o catálogo mostra só exercícios sem equipamento: peso do corpo, mochila com livros e garrafas de água.{0}', [
+                    _temDeAcademia ? tr(' Atenção: este treino tem exercício de academia.') : '',
+                  ]),
                   muted: !_temDeAcademia,
                 ),
               if (t.itens.isEmpty)
                 Nota(tr('Toque em "+ Exercício" para escolher no catálogo. Depois ajuste séries, repetições e descanso de cada um.'))
               else
                 Pequeno(
-                  tr('{0} {1} · segure e arraste para mudar a ordem · ~{2} min', [t.itens.length, t.itens.length == 1 ? tr('exercício') : tr('exercícios'), _minutos()]),
+                  tr('{0} {1} · segure e arraste para mudar a ordem · ~{2} min', [
+                    t.itens.length,
+                    t.itens.length == 1 ? tr('exercício') : tr('exercícios'),
+                    _minutos(),
+                  ]),
                   muted: true,
                 ),
               const SizedBox(height: 2),
@@ -344,7 +350,9 @@ class _TelaMinhaSemanaState extends State<TelaMinhaSemana> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: espacar([
           Pequeno(
-            tr('Escolha o que fazer em cada dia. O Início, a aba Treino, os lembretes e o resumo semanal seguem esta semana.{0}', [s.semana == null ? tr(' Hoje você está usando a semana do plano.') : '']),
+            tr('Escolha o que fazer em cada dia. O Início, a aba Treino, os lembretes e o resumo semanal seguem esta semana.{0}', [
+              s.semana == null ? tr(' Hoje você está usando a semana do plano.') : '',
+            ]),
             muted: true,
           ),
           Cartao(
@@ -395,7 +403,14 @@ class _TelaMinhaSemanaState extends State<TelaMinhaSemana> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              Pill(tr('{0} {1} de musculação{2}', [musc, musc == 1 ? 'dia' : 'dias', lim != null ? tr(' (máx. {0})', [lim]) : '']), tom: valida ? TomPill.ok : TomPill.warn),
+              Pill(
+                tr('{0} {1} de musculação{2}', [
+                  musc,
+                  musc == 1 ? tr('dia') : tr('dias'),
+                  lim != null ? tr(' (máx. {0})', [lim]) : '',
+                ]),
+                tom: valida ? TomPill.ok : TomPill.warn,
+              ),
               Pill(tr('{0} de cardio', [semana.values.where((t) => t == 'cardio').length])),
               Pill(tr('{0} de descanso', [semana.values.where((t) => t == 'descanso').length])),
             ],
@@ -403,7 +418,11 @@ class _TelaMinhaSemanaState extends State<TelaMinhaSemana> {
           for (final a in avisos) Nota(a, aviso: true),
           if (lim != null)
             Pequeno(
-              p == null ? tr('Sem a avaliação, o app considera você iniciante. Faça a avaliação no Perfil se já treina há 6 meses ou mais.') : tr('Começando (menos de 6 meses de treino), 3 dias de musculação com cardio nos outros é o que dá resultado com segurança. Os dias a mais podem ser cardio.'),
+              p == null
+                  ? tr('Sem a avaliação, o app considera você iniciante. Faça a avaliação no Perfil se já treina há 6 meses ou mais.')
+                  : tr(
+                      'Começando (menos de 6 meses de treino), 3 dias de musculação com cardio nos outros é o que dá resultado com segurança. Os dias a mais podem ser cardio.',
+                    ),
               muted: true,
             ),
           if (!temCustom)

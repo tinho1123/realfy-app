@@ -104,7 +104,9 @@ class CartaoVideo extends StatelessWidget {
           _Miniatura(key: ValueKey(atual.$1), id: atual.$1, vertical: atual.$2, nome: nome)
         else ...[
           Pequeno(
-            tr('Escolha um vídeo no YouTube, de preferência animado, que mostre bem o movimento. Copie o link e cole aqui: ele fica salvo e passa a tocar nesta tela.'),
+            tr(
+              'Escolha um vídeo no YouTube, de preferência animado, que mostre bem o movimento. Copie o link e cole aqui: ele fica salvo e passa a tocar nesta tela.',
+            ),
             muted: true,
           ),
           Row(

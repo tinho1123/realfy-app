@@ -76,7 +76,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
     try {
       lida = await Fotos.capturar(widget.k, 'refeicao', galeria: galeria);
     } catch (_) {
-      _aviso(tr('Não consegui abrir a {0}. Confira a permissão do app ou registre sem foto.', [galeria ? 'galeria' : tr('câmera')]));
+      _aviso(tr('Não consegui abrir a {0}. Confira a permissão do app ou registre sem foto.', [galeria ? tr('galeria') : tr('câmera')]));
       return;
     }
     final nome = lida;
@@ -106,7 +106,9 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
       if (!mounted) return;
       setState(() => _itens.addAll(itens));
       _aviso(
-        itens.isEmpty ? tr('A IA não reconheceu alimentos nessa foto. Marque pela lista.') : tr('A IA sugeriu {0} alimento(s). Confira as quantidades.', [itens.length]),
+        itens.isEmpty
+            ? tr('A IA não reconheceu alimentos nessa foto. Marque pela lista.')
+            : tr('A IA sugeriu {0} alimento(s). Confira as quantidades.', [itens.length]),
       );
     } catch (e) {
       _aviso(e is String ? e : tr('Sem conexão com o coach. Marque os alimentos pela lista.'));
@@ -233,7 +235,9 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
             )
           else if (coachUrl.isEmpty)
             Nota(
-              tr('A análise por IA precisa do coach ligado, e ele ainda não foi ligado nesta versão do app. Por enquanto, use "Marcar alimentos": é grátis e funciona sem internet.'),
+              tr(
+                'A análise por IA precisa do coach ligado, e ele ainda não foi ligado nesta versão do app. Por enquanto, use "Marcar alimentos": é grátis e funciona sem internet.',
+              ),
               aviso: true,
               icone: Icons.cloud_off_rounded,
             )
@@ -335,7 +339,11 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
                           '${_itens[i].total.prot.round()} g',
                           style: TextStyle(fontWeight: FontWeight.w800, color: c.accentDeep),
                         ),
-                        IconButton(tooltip: tr('Remover'), onPressed: () => setState(() => _itens.removeAt(i)), icon: const Icon(Icons.close_rounded, size: 20)),
+                        IconButton(
+                          tooltip: tr('Remover'),
+                          onPressed: () => setState(() => _itens.removeAt(i)),
+                          icon: const Icon(Icons.close_rounded, size: 20),
+                        ),
                       ],
                     ),
                   ),
@@ -390,7 +398,11 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
                   leading: Icon(Icons.add_circle_outline_rounded, color: c.accent),
                   title: Text(a.nome, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
                   subtitle: Text(
-                    tr('{0} g prot · {1} kcal em 100 g{2}', [a.por100.prot.toStringAsFixed(1).replaceAll('.', ','), a.por100.kcal.round(), a.medidas.isNotEmpty ? ' · ${a.medidas.first.nome}' : '']),
+                    tr('{0} g prot · {1} kcal em 100 g{2}', [
+                      a.por100.prot.toStringAsFixed(1).dec,
+                      a.por100.kcal.round(),
+                      a.medidas.isNotEmpty ? ' · ${a.medidas.first.nome}' : '',
+                    ]),
                   ),
                 ),
               if (q.isEmpty)
@@ -485,7 +497,7 @@ Future<ItemRefeicao?> escolherQuantidade(BuildContext context, Alimento a, {Item
                 children: [
                   for (final x in medidas)
                     ChoiceChip(label: Text('${x.nome} (${x.gramas.round()} g)'), selected: medida == x.nome, onSelected: (_) => set(() => medida = x.nome)),
-                  ChoiceChip(label: const Text('gramas'), selected: medida == null, onSelected: (_) => set(() => medida = null)),
+                  ChoiceChip(label: Text(tr('gramas')), selected: medida == null, onSelected: (_) => set(() => medida = null)),
                 ],
               ),
               if (m != null)
@@ -514,7 +526,13 @@ Future<ItemRefeicao?> escolherQuantidade(BuildContext context, Alimento a, {Item
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(12)),
                 child: Text(
-                  tr('{0} g = {1} g de proteína · {2} kcal · {3} g carbo · {4} g gordura', [gramas.round(), t.prot.toStringAsFixed(1).replaceAll('.', ','), t.kcal.round(), t.carb.round(), t.gord.round()]),
+                  tr('{0} g = {1} g de proteína · {2} kcal · {3} g carbo · {4} g gordura', [
+                    gramas.round(),
+                    t.prot.toStringAsFixed(1).dec,
+                    t.kcal.round(),
+                    t.carb.round(),
+                    t.gord.round(),
+                  ]),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),

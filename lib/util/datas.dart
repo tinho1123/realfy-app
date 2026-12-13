@@ -1,6 +1,18 @@
-/// Datas no formato AAAA-MM-DD (chave de cada dia) e formatação em português.
-const dias = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-const meses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+import '../l10n/tr.dart';
+
+/// Datas no formato AAAA-MM-DD (chave de cada dia) e formatação no idioma ativo.
+const _dias = {
+  'pt': ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'],
+  'en': ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  'es': ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+};
+const _meses = {
+  'pt': ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+  'en': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  'es': ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'],
+};
+List<String> get dias => _dias[idiomaAtual] ?? _dias['en']!;
+List<String> get meses => _meses[idiomaAtual] ?? _meses['en']!;
 
 String pad(int n) => n.toString().padLeft(2, '0');
 String keyOf(DateTime d) => '${d.year}-${pad(d.month)}-${pad(d.day)}';
@@ -25,18 +37,20 @@ String agoraHM() {
 int diaSemana(String k) => parseKey(k).weekday % 7;
 String fmtData(String k) {
   final d = parseKey(k);
-  return '${d.day} ${meses[d.month - 1]}';
+  return idiomaAtual == 'en' ? '${meses[d.month - 1]} ${d.day}' : '${d.day} ${meses[d.month - 1]}';
 }
 
 String fmtDiaLongo(String k) {
   final d = parseKey(k);
+  if (idiomaAtual == 'en') return '${dias[diaSemana(k)]}, ${meses[d.month - 1]} ${d.day}';
   return '${dias[diaSemana(k)]}, ${d.day} de ${meses[d.month - 1]}';
 }
 
 String fmtKg(num? n) {
   if (n == null) return '?';
   final s = n == n.roundToDouble() ? n.toInt().toString() : n.toString();
-  return s.replaceAll('.', ',');
+  // Inglês usa ponto decimal; português e espanhol, vírgula.
+  return idiomaAtual == 'en' ? s : s.replaceAll('.', ',');
 }
 
 double? num_(String? v) {

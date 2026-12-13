@@ -54,7 +54,11 @@ class _TelaResumoSemanalState extends State<TelaResumoSemanal> {
           children: espacar([
             Row(
               children: [
-                IconButton(tooltip: tr('Semana anterior'), onPressed: () => setState(() => _dom = addDays(_dom, -7)), icon: const Icon(Icons.chevron_left_rounded)),
+                IconButton(
+                  tooltip: tr('Semana anterior'),
+                  onPressed: () => setState(() => _dom = addDays(_dom, -7)),
+                  icon: const Icon(Icons.chevron_left_rounded),
+                ),
                 Expanded(
                   child: Column(
                     children: [
@@ -84,14 +88,21 @@ class _TelaResumoSemanalState extends State<TelaResumoSemanal> {
                 rotulo: tr('proteína média'),
                 progresso: r.protMedia != null ? r.protMedia! / r.protMeta : null,
               ),
-              Metrica(icone: Icons.bedtime_outlined, valor: fmtH(r.sonoMedia), rotulo: tr('sono médio'), progresso: r.sonoMedia != null ? r.sonoMedia! / 8 : null),
+              Metrica(
+                icone: Icons.bedtime_outlined,
+                valor: fmtH(r.sonoMedia),
+                rotulo: tr('sono médio'),
+                progresso: r.sonoMedia != null ? r.sonoMedia! / 8 : null,
+              ),
               Metrica(icone: Icons.water_drop_outlined, valor: r.aguaMedia != null ? fmtLitros(r.aguaMedia!) : '—', rotulo: tr('água por dia')),
             ]),
             Cartao(
               children: [
                 Sobre(tr('Proteína por dia')),
                 Pequeno(
-                  r.protDias == 0 ? tr('Nenhuma refeição registrada.') : tr('Meta de {0} g batida em {1} de {2} dias registrados.', [r.protMeta, r.protNaMeta, r.protDias]),
+                  r.protDias == 0
+                      ? tr('Nenhuma refeição registrada.')
+                      : tr('Meta de {0} g batida em {1} de {2} dias registrados.', [r.protMeta, r.protNaMeta, r.protDias]),
                   muted: true,
                 ),
                 Barras7(k: r.ate, valor: (dk) => s.dia(dk).proteina > 0 ? s.dia(dk).proteina.toDouble() : null, meta: r.protMeta.toDouble()),
@@ -116,7 +127,9 @@ class _TelaResumoSemanalState extends State<TelaResumoSemanal> {
                         children: [
                           Titulo(tr('Água'), size: 16),
                           Pequeno(
-                            r.aguaDias == 0 ? tr('Nenhum copo registrado.') : tr('Meta do dia batida em {0} de {1} dias registrados.', [r.aguaNaMeta, r.aguaDias]),
+                            r.aguaDias == 0
+                                ? tr('Nenhum copo registrado.')
+                                : tr('Meta do dia batida em {0} de {1} dias registrados.', [r.aguaNaMeta, r.aguaDias]),
                             muted: true,
                           ),
                         ],
@@ -158,7 +171,7 @@ class _TelaResumoSemanalState extends State<TelaResumoSemanal> {
       Row(
         children: [
           Expanded(child: _contador(c, Icons.fitness_center_rounded, r.musFeitos, r.musMeta, tr('musculação'))),
-          Expanded(child: _contador(c, Icons.favorite_border_rounded, r.carFeitos, r.carMeta, 'cardio')),
+          Expanded(child: _contador(c, Icons.favorite_border_rounded, r.carFeitos, r.carMeta, tr('cardio'))),
         ],
       ),
       Row(
@@ -246,7 +259,10 @@ class _TelaResumoSemanalState extends State<TelaResumoSemanal> {
         children: [
           Icon(Icons.emoji_events_rounded, color: c.accentDeep),
           const SizedBox(width: 8),
-          Titulo(r.recordes.isEmpty ? tr('Recordes') : (r.recordes.length == 1 ? tr('1 recorde na semana') : tr('{0} recordes na semana', [r.recordes.length])), size: 16),
+          Titulo(
+            r.recordes.isEmpty ? tr('Recordes') : (r.recordes.length == 1 ? tr('1 recorde na semana') : tr('{0} recordes na semana', [r.recordes.length])),
+            size: 16,
+          ),
         ],
       ),
       if (r.recordes.isEmpty) Pequeno(tr('Nenhum recorde nesta semana. Eles aparecem quando você sobe carga ou faz mais repetições.'), muted: true),
@@ -257,8 +273,18 @@ class _TelaResumoSemanalState extends State<TelaResumoSemanal> {
             Text(nomeVariante(rec.id), style: const TextStyle(fontWeight: FontWeight.w600)),
             Pequeno(
               rec.carga
-                  ? tr('{0} kg × {1} em {2} (antes {3} kg × {4})', [fmtKg(rec.hoje.maxKg), rec.hoje.repsNoMax, fmtData(data), fmtKg(rec.antes.maxKg), rec.antes.repsNoMax])
-                  : tr('Mais repetições em {0}: força estimada {1} kg (antes {2} kg)', [fmtData(data), fmtKg(rec.hoje.forca.round()), fmtKg(rec.antes.forca.round())]),
+                  ? tr('{0} kg × {1} em {2} (antes {3} kg × {4})', [
+                      fmtKg(rec.hoje.maxKg),
+                      rec.hoje.repsNoMax,
+                      fmtData(data),
+                      fmtKg(rec.antes.maxKg),
+                      rec.antes.repsNoMax,
+                    ])
+                  : tr('Mais repetições em {0}: força estimada {1} kg (antes {2} kg)', [
+                      fmtData(data),
+                      fmtKg(rec.hoje.forca.round()),
+                      fmtKg(rec.antes.forca.round()),
+                    ]),
               muted: true,
             ),
           ],

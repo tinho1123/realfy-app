@@ -56,7 +56,7 @@ class TelaNutricao extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text('$p', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
-                            Text('gramas', style: TextStyle(fontSize: 11, color: c.muted)),
+                            Text(tr('gramas'), style: TextStyle(fontSize: 11, color: c.muted)),
                           ],
                         ),
                       ],
@@ -71,7 +71,14 @@ class TelaNutricao extends StatelessWidget {
                         const SizedBox(height: 4),
                         Titulo(falta > 0 ? tr('Faltam {0} g', [falta]) : tr('Meta batida!'), size: 22),
                         const SizedBox(height: 4),
-                        Pequeno(tr('Meta diária: {0}–{1} g{2}', [protMin, protMax, rx != null ? tr(' · {0} kcal', [rx!.kcal]) : '']), muted: true),
+                        Pequeno(
+                          tr('Meta diária: {0}–{1} g{2}', [
+                            protMin,
+                            protMax,
+                            rx != null ? tr(' · {0} kcal', [rx!.kcal]) : '',
+                          ]),
+                          muted: true,
+                        ),
                       ],
                     ),
                   ),
@@ -85,11 +92,7 @@ class TelaNutricao extends StatelessWidget {
               if (falta > 0) Nota(tr('Ideias rápidas: 3 ovos = 18 g · 150 g de frango = 42 g · 1 copo de leite = 6 g.'), icone: Icons.egg_alt_outlined),
             ],
           ),
-          FilledButton.icon(
-            onPressed: () => abrirRegistroRefeicao(context, s, k),
-            icon: const Icon(Icons.add_rounded),
-            label: Text(tr('Registrar refeição')),
-          ),
+          FilledButton.icon(onPressed: () => abrirRegistroRefeicao(context, s, k), icon: const Icon(Icons.add_rounded), label: Text(tr('Registrar refeição'))),
           Secao(tr('Refeições de hoje')),
           if (ms.isEmpty)
             Cartao(
@@ -177,7 +180,9 @@ class TelaNutricao extends StatelessWidget {
                           ],
                         ),
                         Pequeno(
-                          s.planoNutricao != null ? tr('Ver o seu plano alimentar do mês') : tr('A IA monta o seu plano alimentar do mês, com lista de compras'),
+                          s.planoNutricao != null
+                              ? tr('Ver o seu plano alimentar do mês')
+                              : tr('A IA monta o seu plano alimentar do mês, com lista de compras'),
                           muted: true,
                         ),
                       ],

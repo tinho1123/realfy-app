@@ -93,7 +93,11 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
                     ),
                     Linha3Macros(cd.dia),
                     Pequeno(
-                      tr('Meta: {0} g de proteína e {1} kcal.{2}', [cd.protMeta, cd.kcalMeta, rx == null ? tr(' Faça a avaliação para o app usar as suas metas.') : '']),
+                      tr('Meta: {0} g de proteína e {1} kcal.{2}', [
+                        cd.protMeta,
+                        cd.kcalMeta,
+                        rx == null ? tr(' Faça a avaliação para o app usar as suas metas.') : '',
+                      ]),
                       muted: true,
                     ),
                     for (final a in cd.avisos) Nota(a, aviso: true),

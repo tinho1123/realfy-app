@@ -127,9 +127,7 @@ class _SessaoAlongamentoState extends State<SessaoAlongamento> {
             height: 190,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(20)),
-            child: a.pose != null
-                ? Center(child: PoseSimples(a.pose!))
-                : Center(child: IconeQuadro(Icons.self_improvement_rounded, tam: 90, fundo: c.surface)),
+            child: a.pose != null ? Center(child: PoseSimples(a.pose!)) : Center(child: IconeQuadro(Icons.self_improvement_rounded, tam: 90, fundo: c.surface)),
           ),
           Cartao(
             gap: 10,
@@ -169,12 +167,7 @@ class _SessaoAlongamentoState extends State<SessaoAlongamento> {
                   alignment: Alignment.center,
                   children: [
                     SizedBox.expand(
-                      child: CircularProgressIndicator(
-                        value: rodando ? restante / total : 0,
-                        strokeWidth: 6,
-                        backgroundColor: c.surface2,
-                        color: c.accent,
-                      ),
+                      child: CircularProgressIndicator(value: rodando ? restante / total : 0, strokeWidth: 6, backgroundColor: c.surface2, color: c.accent),
                     ),
                     Text(rodando ? '$restante' : '${total}s', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
                   ],

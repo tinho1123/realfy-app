@@ -64,7 +64,16 @@ class TelaPerfil extends StatelessWidget {
               children: [
                 if (rx != null) ...[
                   Pequeno(
-                    tr('{0} dias de musculação{1} · {2} séries de {3}–{4} · {5} kcal e {6}–{7} g de proteína por dia', [rx!.diasMusc, rx!.diasCardio > 0 ? tr(' + {0} de cardio', [rx!.diasCardio]) : '', rx!.series, rx!.repMin, rx!.repMax, rx!.kcal, rx!.protMin, rx!.protMax]),
+                    tr('{0} dias de musculação{1} · {2} séries de {3}–{4} · {5} kcal e {6}–{7} g de proteína por dia', [
+                      rx!.diasMusc,
+                      rx!.diasCardio > 0 ? tr(' + {0} de cardio', [rx!.diasCardio]) : '',
+                      rx!.series,
+                      rx!.repMin,
+                      rx!.repMax,
+                      rx!.kcal,
+                      rx!.protMin,
+                      rx!.protMax,
+                    ]),
                   ),
                   if (rx!.liberacao) Nota(tr('Lembre de passar pelo médico antes de aumentar a intensidade.'), aviso: true),
                 ] else
@@ -86,10 +95,29 @@ class TelaPerfil extends StatelessWidget {
             ),
             Secao(tr('Lembretes')),
             CartaoLembretes(s: s),
+            Secao(tr('Idioma')),
+            Cartao(
+              children: [
+                for (final (v, nome) in [('auto', tr('Automático (idioma do celular)')), for (final i in idiomasSuportados) (i, nomesIdiomas[i]!)])
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    leading: Icon(v == 'auto' ? Icons.phone_android_rounded : Icons.language_rounded, color: c.muted),
+                    title: Text(nome, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    trailing: s.idioma == v ? Icon(Icons.check_circle_rounded, color: c.accentDeep) : null,
+                    onTap: () => s.setIdioma(v),
+                  ),
+                Pequeno(tr('No automático, o Realfy usa o idioma do celular. Se não for português nem espanhol, abre em inglês.'), muted: true),
+              ],
+            ),
             Secao(tr('Aparência')),
             Cartao(
               children: [
-                Segmentos<String>(opcoes: [('claro', tr('Claro')), ('escuro', tr('Escuro')), ('sistema', tr('Automático'))], valor: s.tema, onChanged: s.setTema),
+                Segmentos<String>(
+                  opcoes: [('claro', tr('Claro')), ('escuro', tr('Escuro')), ('sistema', tr('Automático'))],
+                  valor: s.tema,
+                  onChanged: s.setTema,
+                ),
                 Pequeno(tr('Automático segue o modo do seu celular. A escolha fica salva.'), muted: true),
               ],
             ),
@@ -98,7 +126,9 @@ class TelaPerfil extends StatelessWidget {
             Cartao(
               children: [
                 Pequeno(
-                  tr('Backup manual: copie o texto e guarde num lugar seguro (por exemplo, um e-mail para você). Leva os registros, mas não as fotos: elas ficam no celular.'),
+                  tr(
+                    'Backup manual: copie o texto e guarde num lugar seguro (por exemplo, um e-mail para você). Leva os registros, mas não as fotos: elas ficam no celular.',
+                  ),
                 ),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.copy_rounded),
@@ -125,7 +155,9 @@ class TelaPerfil extends StatelessWidget {
                   ],
                 ),
                 Pequeno(
-                  tr('{0} · Treino, nutrição, sono e evolução. As orientações não substituem médico, nutricionista ou fisioterapeuta presencial.', [appVersaoTexto]),
+                  tr('{0} · Treino, nutrição, sono e evolução. As orientações não substituem médico, nutricionista ou fisioterapeuta presencial.', [
+                    appVersaoTexto,
+                  ]),
                   muted: true,
                 ),
                 TextButton(onPressed: () => _reverApresentacao(context), child: Text(tr('Ver a apresentação de novo'))),

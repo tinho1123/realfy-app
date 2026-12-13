@@ -84,7 +84,10 @@ class TelaProgresso extends StatelessWidget {
                   ),
                   const Spacer(),
                   if (variacao != null)
-                    Pill(tr('{0}{1} kg desde {2}', [variacao > 0 ? '+' : '', fmtKg(double.parse(variacao.toStringAsFixed(1))), fmtData(jejum.first.$1)]), tom: TomPill.ok),
+                    Pill(
+                      tr('{0}{1} kg desde {2}', [variacao > 0 ? '+' : '', fmtKg(double.parse(variacao.toStringAsFixed(1))), fmtData(jejum.first.$1)]),
+                      tom: TomPill.ok,
+                    ),
                 ],
               ),
             CampoSalva(
@@ -212,15 +215,17 @@ class TelaProgresso extends StatelessWidget {
           children: [
             Icon(ic, color: c.accentDeep, size: 20),
             const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  rot,
-                  style: TextStyle(fontSize: 12, color: c.muted, fontWeight: FontWeight.w600),
-                ),
-                Text(v ?? '--:--', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-              ],
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    rot,
+                    style: TextStyle(fontSize: 12, color: c.muted, fontWeight: FontWeight.w600),
+                  ),
+                  Text(v ?? '--:--', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                ],
+              ),
             ),
           ],
         ),

@@ -133,7 +133,11 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
                 for (final g in [null, ...gruposMusculares.keys])
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(label: Text(g ?? tr('Todos ({0})', [todos.length])), selected: _grupo == g, onSelected: (_) => setState(() => _grupo = g)),
+                    child: ChoiceChip(
+                      label: Text(g ?? tr('Todos ({0})', [todos.length])),
+                      selected: _grupo == g,
+                      onSelected: (_) => setState(() => _grupo = g),
+                    ),
                   ),
               ],
             ),

@@ -48,3 +48,8 @@ Locale localeDo(String idioma) => switch (idioma) {
 
 /// Código enviado ao servidor do coach (`pt-BR`, `en` ou `es`).
 String get idiomaServidor => idiomaAtual == 'pt' ? 'pt-BR' : idiomaAtual;
+
+/// Separador decimal do idioma: "1,5" em português e espanhol, "1.5" em inglês.
+extension Decimal on String {
+  String get dec => idiomaAtual == 'en' ? this : replaceAll('.', ',');
+}

@@ -12,7 +12,7 @@
 //   Premium (assinatura) libera coach, foto e nutrição; "monte_sua_nutricao" libera só a nutrição.
 import Anthropic from "@anthropic-ai/sdk";
 import { custoUSD, filtrarMensagem, Guarda, mesAtual, pareceImagem, type Regra } from "./guarda";
-import { cors, erroIA, IDS_TACO, json, lerJson, LISTA_TACO, num } from "./comum";
+import { blocoIdioma, cors, erroIA, IDS_TACO, json, lerJson, LISTA_TACO, num } from "./comum";
 import { type Conferencia, conferirCompra, idDoToken, lerConta } from "./play";
 import { gerarNutricao } from "./nutricao";
 import { type ComprasDaConta, contaDaSessao, Nuvem, rotaConta } from "./nuvem";
@@ -318,7 +318,7 @@ export default {
 
     if (foto) return analisarFoto(req, env, client, gastar);
 
-    const lido = await lerJson<{ contexto?: unknown; messages?: unknown }>(req, MAX_CORPO_CHAT);
+    const lido = await lerJson<{ contexto?: unknown; messages?: unknown; idioma?: unknown }>(req, MAX_CORPO_CHAT);
     if (!lido.ok) return json({ erro: lido.grande ? "Mensagem grande demais." : "JSON inválido." }, lido.grande ? 413 : 400);
     const body = lido.valor ?? {};
     // Validação: só texto, tamanhos limitados, papéis conhecidos.
@@ -348,6 +348,7 @@ export default {
           // Parte fixa primeiro (pode ser reaproveitada em cache), dados do dia por último.
           // O PERFIL (segredo) é o do dono: assinantes mandam os próprios dados no contexto.
           { type: "text", text: REGRAS + (acesso.dono && env.PERFIL ? "\n\nPerfil do usuário:\n" + env.PERFIL : ""), cache_control: { type: "ephemeral" } },
+          ...blocoIdioma(body.idioma),
           { type: "text", text: "Dados reais registrados no app agora:\n" + contexto },
         ],
         messages,
@@ -387,7 +388,7 @@ async function denunciar(req: Request, env: Env, acesso: Acesso): Promise<Respon
 
 /** POST /foto  { tipo: "image/jpeg", imagem: "<base64>" }  →  { itens: [...], obs } */
 async function analisarFoto(req: Request, env: Env, client: Anthropic, gastar: (u: Anthropic.Usage) => Promise<unknown>): Promise<Response> {
-  const lido = await lerJson<{ tipo?: unknown; imagem?: unknown }>(req, MAX_CORPO_FOTO);
+  const lido = await lerJson<{ tipo?: unknown; imagem?: unknown; idioma?: unknown }>(req, MAX_CORPO_FOTO);
   if (!lido.ok) return json({ erro: lido.grande ? "Foto grande demais." : "JSON inválido." }, lido.grande ? 413 : 400);
   const body = lido.valor ?? {};
   const tipo = TIPOS_IMAGEM.find((t) => t === body.tipo);
@@ -402,7 +403,7 @@ async function analisarFoto(req: Request, env: Env, client: Anthropic, gastar: (
       model: env.MODEL || "claude-haiku-5-5",
       max_tokens: 4000,
       output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA_FOTO } },
-      system: [{ type: "text", text: REGRAS_FOTO, cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: REGRAS_FOTO, cache_control: { type: "ephemeral" } }, ...blocoIdioma(body.idioma)],
       messages: [
         {
           role: "user",

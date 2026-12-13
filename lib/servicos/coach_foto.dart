@@ -28,7 +28,7 @@ class CoachFoto {
         .post(
           _url,
           headers: {'content-type': 'application/json', 'authorization': credencial},
-          body: jsonEncode({'tipo': 'image/jpeg', 'imagem': base64Encode(bytes)}),
+          body: jsonEncode({'idioma': idiomaServidor, 'tipo': 'image/jpeg', 'imagem': base64Encode(bytes)}),
         )
         .timeout(const Duration(seconds: 60));
     Map<String, dynamic> j;

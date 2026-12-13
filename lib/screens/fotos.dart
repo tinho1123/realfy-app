@@ -56,11 +56,7 @@ class CartaoFotos extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(leading: const Icon(Icons.photo_camera_outlined), title: Text(tr('Tirar foto agora')), onTap: () => Navigator.pop(ctx, false)),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(tr('Escolher da galeria')),
-              onTap: () => Navigator.pop(ctx, true),
-            ),
+            ListTile(leading: const Icon(Icons.photo_library_outlined), title: Text(tr('Escolher da galeria')), onTap: () => Navigator.pop(ctx, true)),
           ],
         ),
       ),
@@ -129,10 +125,7 @@ class CartaoFotos extends StatelessWidget {
             ],
           ],
         ),
-        Pequeno(
-          tr('Mesma luz, mesmo lugar, de manhã e em jejum. Celular na altura do peito, a uns 2 metros. As fotos ficam só no seu celular.'),
-          muted: true,
-        ),
+        Pequeno(tr('Mesma luz, mesmo lugar, de manhã e em jejum. Celular na altura do peito, a uns 2 metros. As fotos ficam só no seu celular.'), muted: true),
         if (datas.length >= 2)
           SizedBox(
             width: double.infinity,
@@ -196,7 +189,7 @@ class _TelaCompararState extends State<TelaComparar> {
               ),
             ],
           ),
-          if (semanas > 0) Center(child: Pill(tr('{0} {1} de diferença', [semanas, semanas == 1 ? 'semana' : 'semanas']), tom: TomPill.ok)),
+          if (semanas > 0) Center(child: Pill(tr('{0} {1} de diferença', [semanas, semanas == 1 ? tr('semana') : tr('semanas')]), tom: TomPill.ok)),
           _pesos(dias),
         ], 16),
       ),

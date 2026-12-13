@@ -169,7 +169,9 @@ class Notificacoes {
             10 + d,
             dia,
             l.horaAcademia,
-            tr('Hora do {0} 💪', [isPersonalizado(t) || isCasa(t) ? nomeTipo(t) : tr('Treino {0}', [t])]),
+            tr('Hora do {0} 💪', [
+              isPersonalizado(t) || isCasa(t) ? nomeTipo(t) : tr('Treino {0}', [t]),
+            ]),
             tr('Abra o Realfy e siga o passo a passo.'),
           );
         } else if (t == 'cardio') {

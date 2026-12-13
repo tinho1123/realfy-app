@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+
 import '../l10n/tr.dart';
 
 /// Produtos do Realfy. Os mesmos ids precisam ser cadastrados na Play Console.

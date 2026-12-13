@@ -25,7 +25,7 @@ class NutricaoIA {
     if (coachUrl.isEmpty) return null;
     try {
       final r = await (cliente ?? http.Client())
-          .post(_url, headers: {'content-type': 'application/json', 'authorization': tr('Bearer {0}', [codigo])}, body: jsonEncode({'tipo': 'saldo'}))
+          .post(_url, headers: {'content-type': 'application/json', 'authorization': 'Bearer $codigo'}, body: jsonEncode({'tipo': 'saldo'}))
           .timeout(const Duration(seconds: 20));
       if (r.statusCode == 200) return true;
       if (r.statusCode == 401) return false;
@@ -43,7 +43,7 @@ class NutricaoIA {
     final http.Response r;
     try {
       r = await (cliente ?? http.Client())
-          .post(_url, headers: {'content-type': 'application/json', 'authorization': credencial}, body: jsonEncode(corpo))
+          .post(_url, headers: {'content-type': 'application/json', 'authorization': credencial}, body: jsonEncode({...corpo, 'idioma': idiomaServidor}))
           .timeout(const Duration(seconds: 90));
     } catch (_) {
       throw tr('Sem conexão com o servidor do Realfy. Tente de novo.');

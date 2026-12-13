@@ -18,7 +18,7 @@ class OpenFoodFacts {
     });
     final r = await (cliente ?? http.Client())
         // O Open Food Facts pede que cada app se identifique (sem dados pessoais).
-        .get(uri, headers: {'User-Agent': tr('Realfy/{0} (app Android)', [appVersao])})
+        .get(uri, headers: {'User-Agent': 'Realfy/$appVersao (app Android)'})
         .timeout(const Duration(seconds: 15));
     if (r.statusCode == 404) return null;
     if (r.statusCode != 200) throw tr('O Open Food Facts não respondeu (erro {0}).', [r.statusCode]);

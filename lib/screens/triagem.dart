@@ -177,32 +177,33 @@ class _TriagemState extends State<Triagem> {
         ),
       );
 
-  Widget _objetivoPg(Cores c) => _pagina(c, tr('Qual é o seu objetivo?'), tr('O treino, as repetições, o cardio e a alimentação mudam conforme o que você quer.'), [
-    _opcao(
-      c,
-      icone: Icons.fitness_center_rounded,
-      titulo: tr('Ganhar massa muscular'),
-      texto: tr('Mais músculo e força. Séries de 8 a 12 repetições e um pouco mais de comida.'),
-      sel: _objetivo == 'massa',
-      onTap: () => _objetivo = 'massa',
-    ),
-    _opcao(
-      c,
-      icone: Icons.local_fire_department_rounded,
-      titulo: tr('Perder gordura'),
-      texto: tr('Emagrecer mantendo os músculos. Mais repetições, mais cardio e déficit calórico.'),
-      sel: _objetivo == 'emagrecer',
-      onTap: () => _objetivo = 'emagrecer',
-    ),
-    _opcao(
-      c,
-      icone: Icons.favorite_rounded,
-      titulo: tr('Saúde e disposição'),
-      texto: tr('Mais energia, coração forte e menos dores. Treino moderado e constante.'),
-      sel: _objetivo == 'saude',
-      onTap: () => _objetivo = 'saude',
-    ),
-  ]);
+  Widget _objetivoPg(Cores c) =>
+      _pagina(c, tr('Qual é o seu objetivo?'), tr('O treino, as repetições, o cardio e a alimentação mudam conforme o que você quer.'), [
+        _opcao(
+          c,
+          icone: Icons.fitness_center_rounded,
+          titulo: tr('Ganhar massa muscular'),
+          texto: tr('Mais músculo e força. Séries de 8 a 12 repetições e um pouco mais de comida.'),
+          sel: _objetivo == 'massa',
+          onTap: () => _objetivo = 'massa',
+        ),
+        _opcao(
+          c,
+          icone: Icons.local_fire_department_rounded,
+          titulo: tr('Perder gordura'),
+          texto: tr('Emagrecer mantendo os músculos. Mais repetições, mais cardio e déficit calórico.'),
+          sel: _objetivo == 'emagrecer',
+          onTap: () => _objetivo = 'emagrecer',
+        ),
+        _opcao(
+          c,
+          icone: Icons.favorite_rounded,
+          titulo: tr('Saúde e disposição'),
+          texto: tr('Mais energia, coração forte e menos dores. Treino moderado e constante.'),
+          sel: _objetivo == 'saude',
+          onTap: () => _objetivo = 'saude',
+        ),
+      ]);
 
   Widget _campo(TextEditingController t, String rotulo, String sufixo, {bool decimal = false}) => TextField(
     controller: t,
@@ -273,7 +274,10 @@ class _TriagemState extends State<Triagem> {
 
   String _resumoDias(int d) {
     final s = semanaPara(d, casa: _local == 'casa'), m = s.values.where(isMusc).length, cd = s.values.where((t) => t == 'cardio').length;
-    return tr('{0} dias de musculação{1}. Para começar, musculação fica em até 3 dias: assim o corpo recupera entre os treinos.', [m, cd > 0 ? tr(' e {0} de cardio', [cd]) : '']);
+    return tr('{0} dias de musculação{1}. Para começar, musculação fica em até 3 dias: assim o corpo recupera entre os treinos.', [
+      m,
+      cd > 0 ? tr(' e {0} de cardio', [cd]) : '',
+    ]);
   }
 
   Widget _saudePg(Cores c) =>
@@ -294,7 +298,9 @@ class _TriagemState extends State<Triagem> {
     return _pagina(c, tr('Seu plano está pronto'), tr('{0} · {1} dias por semana{2}', [nomesObjetivo[p.objetivo], p.dias, p.emCasa ? tr(' · em casa') : '']), [
       if (r.liberacao)
         Nota(
-          tr('Você respondeu "sim" em alguma pergunta de saúde. Antes de treinar, passe por um médico e leve este plano. Até lá, o app deixa o treino no nível mais leve: poucas séries e longe da falha.'),
+          tr(
+            'Você respondeu "sim" em alguma pergunta de saúde. Antes de treinar, passe por um médico e leve este plano. Até lá, o app deixa o treino no nível mais leve: poucas séries e longe da falha.',
+          ),
           aviso: true,
           icone: Icons.medical_services_outlined,
         ),
@@ -315,14 +321,18 @@ class _TriagemState extends State<Triagem> {
           Linha3([
             Metrica(icone: Icons.repeat_rounded, valor: '${r.series}', rotulo: tr('séries')),
             Metrica(icone: Icons.tag_rounded, valor: '${r.repMin}–${r.repMax}', rotulo: tr('repetições')),
-            Metrica(icone: Icons.timer_outlined, valor: r.objetivo == 'massa' ? '90s–2m' : r.descansoTxt, rotulo: 'descanso'),
+            Metrica(icone: Icons.timer_outlined, valor: r.objetivo == 'massa' ? '90s–2m' : r.descansoTxt, rotulo: tr('descanso')),
           ]),
           if (r.iniciante)
             Pequeno(tr('Nas 2 primeiras semanas, {0} séries por exercício para o corpo se adaptar.', [r.series - 1 < 2 ? 2 : r.series - 1]), muted: true),
           Pequeno(
             p.emCasa
-                ? tr('Treinos em casa sem equipamento (Casa A, B e C). Cada exercício tem a sua faixa de repetições; quando você bater o topo, o app sugere a versão mais difícil ou mais peso na mochila.')
-                : tr('O peso de cada exercício é calculado no primeiro treino: você faz uma série de teste e o app acha a carga certa para você. Depois ele sobe a carga quando você bater o topo da faixa.'),
+                ? tr(
+                    'Treinos em casa sem equipamento (Casa A, B e C). Cada exercício tem a sua faixa de repetições; quando você bater o topo, o app sugere a versão mais difícil ou mais peso na mochila.',
+                  )
+                : tr(
+                    'O peso de cada exercício é calculado no primeiro treino: você faz uma série de teste e o app acha a carga certa para você. Depois ele sobe a carga quando você bater o topo da faixa.',
+                  ),
             muted: true,
           ),
         ],
@@ -333,7 +343,10 @@ class _TriagemState extends State<Triagem> {
           Text(
             r.diasCardio > 0
                 ? tr('{0}× por semana, {1} a {2} min, num ritmo em que dá para conversar.', [r.diasCardio, r.cardioMin, r.cardioMax])
-                : tr('Nos dias de musculação, {0} min de {1} no fim do treino.', [p.objetivo == 'emagrecer' ? '15 a 20' : '10', p.emCasa ? tr('caminhada rápida') : tr('esteira ou bike')]),
+                : tr('Nos dias de musculação, {0} min de {1} no fim do treino.', [
+                    p.objetivo == 'emagrecer' ? '15 a 20' : '10',
+                    p.emCasa ? tr('caminhada rápida') : tr('esteira ou bike'),
+                  ]),
           ),
         ],
       ),
@@ -346,7 +359,14 @@ class _TriagemState extends State<Triagem> {
             Metrica(icone: Icons.water_drop_outlined, valor: fmtKg(r.aguaL), rotulo: tr('litros de água')),
           ]),
           Pequeno(
-            tr('IMC {0} ({1}). Calorias estimadas pela fórmula de Mifflin-St Jeor{2}. É uma estimativa: ajuste pelo seu peso nas próximas semanas. Para um plano alimentar completo, procure um nutricionista.', [r.imc.toStringAsFixed(1).replaceAll('.', ','), r.imcTxt, p.objetivo == 'massa' ? tr(' com 10% a mais') : (p.objetivo == 'emagrecer' ? tr(' com 20% a menos') : '')]),
+            tr(
+              'IMC {0} ({1}). Calorias estimadas pela fórmula de Mifflin-St Jeor{2}. É uma estimativa: ajuste pelo seu peso nas próximas semanas. Para um plano alimentar completo, procure um nutricionista.',
+              [
+                r.imc.toStringAsFixed(1).dec,
+                r.imcTxt,
+                p.objetivo == 'massa' ? tr(' com 10% a mais') : (p.objetivo == 'emagrecer' ? tr(' com 20% a menos') : ''),
+              ],
+            ),
             muted: true,
           ),
         ],

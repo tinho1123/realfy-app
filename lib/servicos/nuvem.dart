@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../screens/coach.dart' show coachUrl;
 import 'cofre.dart';
+import '../l10n/tr.dart';
 
 /// ID do cliente OAuth "Aplicativo da Web" do Google Cloud (o mesmo de GOOGLE_CLIENT_ID no servidor).
 /// Não é segredo (a Google o mostra a qualquer app que pede login). Dá para trocar na compilação
@@ -102,9 +103,9 @@ class ApiNuvemHttp implements ApiNuvem {
           .post(url(rota), headers: {'content-type': 'application/json', if (sessao != null) 'authorization': 'Conta $sessao'}, body: jsonEncode(corpo))
           .timeout(const Duration(seconds: 40));
     } on TimeoutException {
-      throw const ErroNuvem('O servidor demorou para responder. Tente de novo.');
+      throw ErroNuvem(tr('O servidor demorou para responder. Tente de novo.'));
     } catch (_) {
-      throw const ErroNuvem('Sem internet agora. O backup tenta de novo depois.');
+      throw ErroNuvem(tr('Sem internet agora. O backup tenta de novo depois.'));
     }
     Map<String, dynamic> j;
     try {
@@ -112,8 +113,8 @@ class ApiNuvemHttp implements ApiNuvem {
     } catch (_) {
       j = {};
     }
-    if (r.statusCode == 401) throw ErroNuvem('${j['erro'] ?? 'Entre com a sua conta Google de novo.'}', sessaoTerminou: sessao != null);
-    if (r.statusCode != 200) throw ErroNuvem('${j['erro'] ?? 'O servidor não respondeu (erro ${r.statusCode}).'}');
+    if (r.statusCode == 401) throw ErroNuvem('${j['erro'] ?? tr('Entre com a sua conta Google de novo.')}', sessaoTerminou: sessao != null);
+    if (r.statusCode != 200) throw ErroNuvem('${j['erro'] ?? tr('O servidor não respondeu (erro {0}).', [r.statusCode])}');
     return j;
   }
 
@@ -165,7 +166,7 @@ class LoginGoogle {
       return conta.authentication.idToken;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
-      throw ErroNuvem('Não deu para entrar com o Google (${e.code.name}).');
+      throw ErroNuvem(tr('Não deu para entrar com o Google ({0}).', [e.code.name]));
     }
   }
 
@@ -239,7 +240,7 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
     } on ErroNuvem catch (e) {
       return e.msg;
     } catch (_) {
-      return 'Não consegui ligar a compra à sua conta agora. Abra o app de novo com internet.';
+      return tr('Não consegui ligar a compra à sua conta agora. Abra o app de novo com internet.');
     }
   }
 
@@ -403,7 +404,7 @@ class Sincronizador extends ChangeNotifier with WidgetsBindingObserver {
       if (e.sessaoTerminou) await desconectar(avisarServidor: false);
       erro = e.msg;
     } catch (e) {
-      erro = 'Falha no backup: $e';
+      erro = tr('Falha no backup: {0}', [e]);
     }
     sincronizando = false;
     notifyListeners();

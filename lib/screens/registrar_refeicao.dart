@@ -7,6 +7,7 @@ import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import 'refeicao_foto.dart';
+import '../l10n/tr.dart';
 
 /// Um botão só para registrar refeição: escolhe entre foto, toque rápido ou escrever.
 Future<void> abrirRegistroRefeicao(BuildContext context, Diario s, String k) async {
@@ -20,13 +21,13 @@ Future<void> abrirRegistroRefeicao(BuildContext context, Diario s, String k) asy
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Titulo('Registrar refeição', size: 22),
+            Titulo(tr('Registrar refeição'), size: 22),
             const SizedBox(height: 4),
-            const Pequeno('Escolha o jeito mais fácil agora.', muted: true),
+            Pequeno(tr('Escolha o jeito mais fácil agora.'), muted: true),
             const SizedBox(height: 14),
-            _OpcaoRegistro(Icons.photo_camera_outlined, 'Tirar foto do prato', 'O app ajuda a estimar a proteína', () => Navigator.pop(ctx, 'foto')),
-            _OpcaoRegistro(Icons.bolt_rounded, 'Toque rápido', 'Ovos, frango, leite e outros comuns', () => Navigator.pop(ctx, 'rapido')),
-            _OpcaoRegistro(Icons.edit_note_rounded, 'Escrever', 'Descreva e informe a proteína', () => Navigator.pop(ctx, 'escrever')),
+            _OpcaoRegistro(Icons.photo_camera_outlined, tr('Tirar foto do prato'), tr('O app ajuda a estimar a proteína'), () => Navigator.pop(ctx, 'foto')),
+            _OpcaoRegistro(Icons.bolt_rounded, tr('Toque rápido'), tr('Ovos, frango, leite e outros comuns'), () => Navigator.pop(ctx, 'rapido')),
+            _OpcaoRegistro(Icons.edit_note_rounded, tr('Escrever'), tr('Descreva e informe a proteína'), () => Navigator.pop(ctx, 'escrever')),
           ],
         ),
       ),
@@ -90,9 +91,9 @@ Future<void> _toqueRapido(BuildContext context, Diario s, String k) => showModal
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         children: [
-          const Titulo('Toque rápido', size: 22),
+          Titulo(tr('Toque rápido'), size: 22),
           const SizedBox(height: 4),
-          const Pequeno('Toque no que você comeu para somar à proteína de hoje.', muted: true),
+          Pequeno(tr('Toque no que você comeu para somar à proteína de hoje.'), muted: true),
           const SizedBox(height: 10),
           for (final a in plano.atalhos)
             ListTile(
@@ -109,7 +110,7 @@ Future<void> _toqueRapido(BuildContext context, Diario s, String k) => showModal
               onTap: () {
                 _addRefeicao(s, k, a.d, a.p, agoraHM());
                 Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${a.d} adicionado (+${a.p} g)')));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('{0} adicionado (+{1} g)', [a.d, a.p]))));
               },
             ),
         ],
@@ -133,12 +134,12 @@ Future<void> escreverRefeicao(BuildContext context, Diario s, String k) async {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: espacar([
-            const Titulo('Nova refeição', size: 22),
+            Titulo(tr('Nova refeição'), size: 22),
             TextField(
               controller: desc,
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'O que você comeu?', hintText: 'Ex.: arroz, feijão e 150 g de frango'),
+              decoration: InputDecoration(labelText: tr('O que você comeu?'), hintText: tr('Ex.: arroz, feijão e 150 g de frango')),
             ),
             Row(
               children: [
@@ -146,7 +147,7 @@ Future<void> escreverRefeicao(BuildContext context, Diario s, String k) async {
                   child: TextField(
                     controller: prot,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Proteína', suffixText: 'g'),
+                    decoration: InputDecoration(labelText: tr('Proteína'), suffixText: 'g'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -162,7 +163,7 @@ Future<void> escreverRefeicao(BuildContext context, Diario s, String k) async {
                 ),
               ],
             ),
-            const Pequeno('Não sabe a proteína? Referência: 100 g de frango ≈ 28 g, 1 ovo ≈ 6 g.', muted: true),
+            Pequeno(tr('Não sabe a proteína? Referência: 100 g de frango ≈ 28 g, 1 ovo ≈ 6 g.'), muted: true),
             FilledButton(
               onPressed: () {
                 final pr = num_(prot.text);
@@ -170,7 +171,7 @@ Future<void> escreverRefeicao(BuildContext context, Diario s, String k) async {
                 _addRefeicao(s, k, desc.text.trim(), pr.round(), hora);
                 Navigator.pop(ctx);
               },
-              child: const Text('Salvar refeição'),
+              child: Text(tr('Salvar refeição')),
             ),
           ], 14),
         ),

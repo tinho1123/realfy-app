@@ -5,8 +5,13 @@ import '../servicos/nutricao_ia.dart';
 import '../state/diario.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
+import '../l10n/tr.dart';
 
-const nomesProduto = {produtoMonteSeuTreino: 'Monte seu treino', produtoMonteSuaNutricao: 'Monte sua nutrição', produtoPremium: 'Realfy Premium'};
+Map<String, String> get nomesProduto => {
+  produtoMonteSeuTreino: tr('Monte seu treino'),
+  produtoMonteSuaNutricao: tr('Monte sua nutrição'),
+  produtoPremium: 'Realfy Premium',
+};
 
 void _aviso(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 
@@ -19,11 +24,11 @@ Future<bool> comprarProduto(BuildContext context, Diario s, String produto) asyn
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Modo de teste'),
-        content: Text('A cobrança ainda não está ligada nesta versão do app. Liberar o "$nome" sem cobrar?'),
+        title: Text(tr('Modo de teste')),
+        content: Text(tr('A cobrança ainda não está ligada nesta versão do app. Liberar o "{0}" sem cobrar?', [nome])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Liberar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Liberar'))),
         ],
       ),
     );
@@ -40,14 +45,14 @@ Future<bool> restaurarCompras(BuildContext context, Diario s, {String? produto})
   final ativas = await s.loja.restaurar();
   if (!context.mounted) return false;
   if (ativas == null) {
-    _aviso(context, 'Não consegui falar com a Google Play agora. Confira a internet e tente de novo.');
+    _aviso(context, tr('Não consegui falar com a Google Play agora. Confira a internet e tente de novo.'));
     return false;
   }
   s.sincronizarCompras(ativas);
   await s.vincularCompras();
   if (!context.mounted) return false;
   final ok = produto == null ? ativas.isNotEmpty : s.liberado(produto);
-  _aviso(context, ok ? 'Compras restauradas.' : 'Nenhuma compra encontrada nesta conta Google.');
+  _aviso(context, ok ? tr('Compras restauradas.') : tr('Nenhuma compra encontrada nesta conta Google.'));
   return ok;
 }
 
@@ -59,7 +64,7 @@ Future<bool> pedirCodigoAcesso(BuildContext context, Diario s, {Future<bool?> Fu
   final ok = await (conferir ?? NutricaoIA.conferirCodigo)(codigo);
   if (!context.mounted) return false;
   if (ok != true) {
-    _aviso(context, ok == false ? 'Código de acesso errado.' : 'Não consegui conferir o código agora. Confira a internet e tente de novo.');
+    _aviso(context, ok == false ? tr('Código de acesso errado.') : tr('Não consegui conferir o código agora. Confira a internet e tente de novo.'));
     return false;
   }
   s.setCodigoCoach(codigo);
@@ -84,24 +89,24 @@ class _DialogoCodigoState extends State<_DialogoCodigo> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Código de acesso'),
+    title: Text(tr('Código de acesso')),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('A assinatura ainda não está ligada nesta versão. Se você tem o código de acesso do servidor do Realfy, digite aqui.'),
+        Text(tr('A assinatura ainda não está ligada nesta versão. Se você tem o código de acesso do servidor do Realfy, digite aqui.')),
         const SizedBox(height: 12),
         TextField(
           controller: _ctrl,
           obscureText: true,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'Código'),
+          decoration: InputDecoration(hintText: tr('Código')),
         ),
       ],
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-      FilledButton(onPressed: () => Navigator.pop(context, _ctrl.text.trim()), child: const Text('Salvar')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancelar'))),
+      FilledButton(onPressed: () => Navigator.pop(context, _ctrl.text.trim()), child: Text(tr('Salvar'))),
     ],
   );
 }
@@ -150,7 +155,7 @@ class _TelaPremiumState extends State<TelaPremium> {
   String _preco(String p, {String sufixo = ''}) {
     final v = _precos[p];
     if (v != null) return '$v$sufixo';
-    return widget.s.loja.cobrancaReal ? 'Carregando o preço…' : 'Preço a definir';
+    return widget.s.loja.cobrancaReal ? tr('Carregando o preço…') : tr('Preço a definir');
   }
 
   @override
@@ -167,21 +172,21 @@ class _TelaPremiumState extends State<TelaPremium> {
               child: IconeQuadro(Icons.workspace_premium_rounded, tam: 84, fundo: c.accent, cor: c.accentInk),
             ),
             const Center(child: Titulo('Realfy Premium', size: 28)),
-            const Center(child: Pequeno('Tudo do Realfy com a ajuda da IA. Os registros de treino, comida, sono e peso continuam grátis.', muted: true)),
+            Center(child: Pequeno(tr('Tudo do Realfy com a ajuda da IA. Os registros de treino, comida, sono e peso continuam grátis.'), muted: true)),
             Cartao(
               gap: 16,
               children: [
-                _item(Icons.chat_bubble_rounded, 'Coach de IA', 'Tire dúvidas de treino e alimentação com base nos seus registros.'),
-                _item(Icons.auto_awesome_rounded, 'Foto do prato com IA', 'A IA reconhece os alimentos e as gramas; você só confere.'),
-                _item(Icons.restaurant_menu_rounded, 'Monte sua nutrição', 'Plano alimentar do mês feito pela IA, com trocas e lista de compras.'),
-                _item(Icons.edit_note_rounded, 'Monte seu treino', 'Crie os seus treinos com os exercícios do catálogo.'),
+                _item(Icons.chat_bubble_rounded, tr('Coach de IA'), tr('Tire dúvidas de treino e alimentação com base nos seus registros.')),
+                _item(Icons.auto_awesome_rounded, tr('Foto do prato com IA'), tr('A IA reconhece os alimentos e as gramas; você só confere.')),
+                _item(Icons.restaurant_menu_rounded, tr('Monte sua nutrição'), tr('Plano alimentar do mês feito pela IA, com trocas e lista de compras.')),
+                _item(Icons.edit_note_rounded, tr('Monte seu treino'), tr('Crie os seus treinos com os exercícios do catálogo.')),
               ],
             ),
             if (s.premium)
               Nota(
                 s.acessoDono && !s.premiumComprado
-                    ? 'Tudo liberado pelo código de acesso deste celular.'
-                    : 'Sua assinatura Premium está ativa. Para cancelar, use a Google Play > Pagamentos e assinaturas.',
+                    ? tr('Tudo liberado pelo código de acesso deste celular.')
+                    : tr('Sua assinatura Premium está ativa. Para cancelar, use a Google Play > Pagamentos e assinaturas.'),
                 icone: Icons.verified_rounded,
               )
             else ...[
@@ -189,48 +194,48 @@ class _TelaPremiumState extends State<TelaPremium> {
                 cor: c.accentSoft,
                 gap: 4,
                 children: [
-                  const Sobre('Assinatura mensal'),
-                  Titulo(_preco(produtoPremium, sufixo: real ? ' por mês' : ''), size: 24),
-                  const Pequeno('Cobrado todo mês pela Google Play. Cancele quando quiser, sem multa.', muted: true),
+                  Sobre(tr('Assinatura mensal')),
+                  Titulo(_preco(produtoPremium, sufixo: real ? tr(' por mês') : ''), size: 24),
+                  Pequeno(tr('Cobrado todo mês pela Google Play. Cancele quando quiser, sem multa.'), muted: true),
                 ],
               ),
               if (!real)
-                const Nota(
-                  'Versão de teste: a assinatura ainda não está ligada. Quem tem o código de acesso do servidor usa a IA para testar.',
+                Nota(
+                  tr('Versão de teste: a assinatura ainda não está ligada. Quem tem o código de acesso do servidor usa a IA para testar.'),
                   icone: Icons.science_outlined,
                 ),
               FilledButton.icon(
                 onPressed: _ocupado ? null : () => _rodar(() => comprarProduto(context, s, produtoPremium)),
                 icon: Icon(real ? Icons.workspace_premium_rounded : Icons.key_rounded),
-                label: Text(real ? 'Assinar o Premium' : 'Tenho um código de acesso'),
+                label: Text(real ? tr('Assinar o Premium') : tr('Tenho um código de acesso')),
               ),
             ],
-            const Secao('Ou compre só uma parte (pagamento único)'),
+            Secao(tr('Ou compre só uma parte (pagamento único)')),
             for (final p in [produtoMonteSeuTreino, produtoMonteSuaNutricao])
               Cartao(
                 children: [
                   Row(
                     children: [
                       Expanded(child: Titulo(nomesProduto[p]!, size: 16)),
-                      if (s.liberado(p)) const Pill('liberado', tom: TomPill.ok, icone: Icons.check_rounded) else Pill(_preco(p)),
+                      if (s.liberado(p)) Pill(tr('liberado'), tom: TomPill.ok, icone: Icons.check_rounded) else Pill(_preco(p)),
                     ],
                   ),
                   Pequeno(
                     p == produtoMonteSeuTreino
-                        ? 'Paga uma vez e monta quantos treinos quiser.'
-                        : 'Paga uma vez e gera 1 plano alimentar por mês com a IA (mais 3 ajustes por mês).',
+                        ? tr('Paga uma vez e monta quantos treinos quiser.')
+                        : tr('Paga uma vez e gera 1 plano alimentar por mês com a IA (mais 3 ajustes por mês).'),
                     muted: true,
                   ),
                   if (!s.liberado(p))
                     OutlinedButton(
                       onPressed: _ocupado ? null : () => _rodar(() => comprarProduto(context, s, p)),
-                      child: Text(real ? 'Comprar' : 'Liberar (teste, sem cobrança)'),
+                      child: Text(real ? tr('Comprar') : tr('Liberar (teste, sem cobrança)')),
                     ),
                 ],
               ),
             if (real)
-              TextButton(onPressed: _ocupado ? null : () => _rodar(() => restaurarCompras(context, s)), child: const Text('Já comprei: restaurar compras')),
-            Pequeno('Se você comprar uma parte avulsa e depois assinar, a compra avulsa continua valendo mesmo se cancelar a assinatura.', muted: true),
+              TextButton(onPressed: _ocupado ? null : () => _rodar(() => restaurarCompras(context, s)), child: Text(tr('Já comprei: restaurar compras'))),
+            Pequeno(tr('Se você comprar uma parte avulsa e depois assinar, a compra avulsa continua valendo mesmo se cancelar a assinatura.'), muted: true),
           ], 16),
         ),
       ),
@@ -301,28 +306,28 @@ class _TelaVendaAvulsaState extends State<TelaVendaAvulsa> {
             cor: c.accentSoft,
             gap: 4,
             children: [
-              const Sobre('Pagamento único'),
-              Titulo(_preco ?? (real ? 'Carregando o preço…' : 'Preço a definir'), size: 24),
+              Sobre(tr('Pagamento único')),
+              Titulo(_preco ?? (real ? tr('Carregando o preço…') : tr('Preço a definir')), size: 24),
               Pequeno(widget.nota, muted: true),
             ],
           ),
-          if (!real) const Nota('Versão de teste: a cobrança ainda não está ligada, então liberar não cobra nada.', icone: Icons.science_outlined),
+          if (!real) Nota(tr('Versão de teste: a cobrança ainda não está ligada, então liberar não cobra nada.'), icone: Icons.science_outlined),
           FilledButton.icon(
             onPressed: _ocupado ? null : () => _rodar(() => comprarProduto(context, s, widget.produto)),
             icon: const Icon(Icons.lock_open_rounded),
-            label: Text(real ? 'Comprar' : 'Liberar (teste, sem cobrança)'),
+            label: Text(real ? tr('Comprar') : tr('Liberar (teste, sem cobrança)')),
           ),
           OutlinedButton.icon(
             onPressed: _ocupado
                 ? null
                 : () => _rodar(() async => await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => TelaPremium(s: s))) == true),
             icon: const Icon(Icons.workspace_premium_rounded),
-            label: const Text('Ver o Premium (inclui este e o coach de IA)'),
+            label: Text(tr('Ver o Premium (inclui este e o coach de IA)')),
           ),
           if (real)
             TextButton(
               onPressed: _ocupado ? null : () => _rodar(() => restaurarCompras(context, s, produto: widget.produto)),
-              child: const Text('Já comprei: restaurar compra'),
+              child: Text(tr('Já comprei: restaurar compra')),
             ),
         ], 16),
       ),

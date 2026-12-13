@@ -16,6 +16,7 @@ import 'coach.dart' show coachUrl;
 import 'fotos.dart' show FotoSalva;
 import 'premium.dart';
 import 'scanner.dart';
+import '../l10n/tr.dart';
 
 /// Registrar uma refeição com foto do prato, de dois jeitos (a pessoa escolhe):
 /// - "Marcar alimentos": grátis e sem internet. Marca da lista, escolhe a medida, a conta vem da TACO.
@@ -64,8 +65,8 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(leading: const Icon(Icons.photo_camera_outlined), title: const Text('Tirar foto do prato'), onTap: () => Navigator.pop(ctx, false)),
-            ListTile(leading: const Icon(Icons.photo_library_outlined), title: const Text('Escolher da galeria'), onTap: () => Navigator.pop(ctx, true)),
+            ListTile(leading: const Icon(Icons.photo_camera_outlined), title: Text(tr('Tirar foto do prato')), onTap: () => Navigator.pop(ctx, false)),
+            ListTile(leading: const Icon(Icons.photo_library_outlined), title: Text(tr('Escolher da galeria')), onTap: () => Navigator.pop(ctx, true)),
           ],
         ),
       ),
@@ -75,7 +76,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
     try {
       lida = await Fotos.capturar(widget.k, 'refeicao', galeria: galeria);
     } catch (_) {
-      _aviso('Não consegui abrir a ${galeria ? 'galeria' : 'câmera'}. Confira a permissão do app ou registre sem foto.');
+      _aviso(tr('Não consegui abrir a {0}. Confira a permissão do app ou registre sem foto.', [galeria ? tr('galeria') : tr('câmera')]));
       return;
     }
     final nome = lida;
@@ -105,10 +106,12 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
       if (!mounted) return;
       setState(() => _itens.addAll(itens));
       _aviso(
-        itens.isEmpty ? 'A IA não reconheceu alimentos nessa foto. Marque pela lista.' : 'A IA sugeriu ${itens.length} alimento(s). Confira as quantidades.',
+        itens.isEmpty
+            ? tr('A IA não reconheceu alimentos nessa foto. Marque pela lista.')
+            : tr('A IA sugeriu {0} alimento(s). Confira as quantidades.', [itens.length]),
       );
     } catch (e) {
-      _aviso(e is String ? e : 'Sem conexão com o coach. Marque os alimentos pela lista.');
+      _aviso(e is String ? e : tr('Sem conexão com o coach. Marque os alimentos pela lista.'));
     }
     if (mounted) setState(() => _analisando = false);
   }
@@ -143,19 +146,19 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
       if (!mounted) return;
       setState(() => _analisando = false);
       if (a == null) {
-        _aviso('Produto $codigo não encontrado no Open Food Facts. Procure pelo nome na lista.');
+        _aviso(tr('Produto {0} não encontrado no Open Food Facts. Procure pelo nome na lista.', [codigo]));
       } else {
         await _adicionar(a);
       }
     } catch (e) {
       if (mounted) setState(() => _analisando = false);
-      _aviso(e is String ? e : 'Sem internet para buscar o código de barras. Procure pelo nome na lista.');
+      _aviso(e is String ? e : tr('Sem internet para buscar o código de barras. Procure pelo nome na lista.'));
     }
   }
 
   void _salvar() {
     if (_itens.isEmpty) {
-      _aviso('Marque pelo menos um alimento.');
+      _aviso(tr('Marque pelo menos um alimento.'));
       return;
     }
     final id = widget.editar?.id ?? DateTime.now().microsecondsSinceEpoch.toRadixString(36);
@@ -188,7 +191,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.editar == null ? 'Refeição com foto' : 'Editar refeição', style: const TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(widget.editar == null ? tr('Refeição com foto') : tr('Editar refeição'), style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           TextButton.icon(
             onPressed: () async {
@@ -205,7 +208,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: FilledButton(
             onPressed: _analisando ? null : _salvar,
-            child: Text(_itens.isEmpty ? 'Salvar refeição' : 'Salvar · ${refeicao.prot.round()} g de proteína · ${refeicao.kcal.round()} kcal'),
+            child: Text(_itens.isEmpty ? tr('Salvar refeição') : tr('Salvar · {0} g de proteína · {1} kcal', [refeicao.prot.round(), refeicao.kcal.round()])),
           ),
         ),
       ),
@@ -213,7 +216,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: espacar([
           Segmentos<String>(
-            opcoes: const [('lista', 'Marcar alimentos'), ('ia', 'IA analisa a foto')],
+            opcoes: [('lista', tr('Marcar alimentos')), ('ia', tr('IA analisa a foto'))],
             valor: _modo,
             onChanged: (m) {
               setState(() => _modo = m);
@@ -222,23 +225,25 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
           ),
           if (_modo == 'lista')
             Pequeno(
-              'Grátis e funciona sem internet. Tire a foto (opcional), marque o que tem no prato e escolha a medida. A conta vem da tabela TACO.',
+              tr('Grátis e funciona sem internet. Tire a foto (opcional), marque o que tem no prato e escolha a medida. A conta vem da tabela TACO.'),
               muted: true,
             )
           else if (_iaOk)
-            const Nota(
-              'Tire a foto e a IA sugere os alimentos e as gramas. Ela erra às vezes: confira e corrija antes de salvar.',
+            Nota(
+              tr('Tire a foto e a IA sugere os alimentos e as gramas. Ela erra às vezes: confira e corrija antes de salvar.'),
               icone: Icons.auto_awesome_rounded,
             )
           else if (coachUrl.isEmpty)
-            const Nota(
-              'A análise por IA precisa do coach ligado, e ele ainda não foi ligado nesta versão do app. Por enquanto, use "Marcar alimentos": é grátis e funciona sem internet.',
+            Nota(
+              tr(
+                'A análise por IA precisa do coach ligado, e ele ainda não foi ligado nesta versão do app. Por enquanto, use "Marcar alimentos": é grátis e funciona sem internet.',
+              ),
               aviso: true,
               icone: Icons.cloud_off_rounded,
             )
           else ...[
-            const Nota(
-              'A foto com IA faz parte do Realfy Premium. "Marcar alimentos" continua grátis e funciona sem internet.',
+            Nota(
+              tr('A foto com IA faz parte do Realfy Premium. "Marcar alimentos" continua grátis e funciona sem internet.'),
               icone: Icons.workspace_premium_rounded,
             ),
             OutlinedButton.icon(
@@ -247,7 +252,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
                 if (mounted) setState(() {});
               },
               icon: const Icon(Icons.workspace_premium_rounded),
-              label: const Text('Conhecer o Premium'),
+              label: Text(tr('Conhecer o Premium')),
             ),
           ],
 
@@ -269,7 +274,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
                           child: IconButton.filledTonal(
                             visualDensity: VisualDensity.compact,
                             iconSize: 16,
-                            tooltip: 'Tirar foto',
+                            tooltip: tr('Tirar foto'),
                             onPressed: () => _tirarDaLista(f),
                             icon: const Icon(Icons.close_rounded),
                           ),
@@ -281,7 +286,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
                             child: IconButton.filledTonal(
                               visualDensity: VisualDensity.compact,
                               iconSize: 16,
-                              tooltip: 'Analisar com IA',
+                              tooltip: tr('Analisar com IA'),
                               onPressed: _analisando ? null : () => _analisar(f),
                               icon: const Icon(Icons.auto_awesome_rounded),
                             ),
@@ -303,7 +308,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
                         children: [
                           const Icon(Icons.add_a_photo_outlined),
                           const SizedBox(height: 4),
-                          Text(_fotos.isEmpty ? 'Foto' : 'Outra foto', style: const TextStyle(fontSize: 12)),
+                          Text(_fotos.isEmpty ? tr('Foto') : tr('Outra foto'), style: const TextStyle(fontSize: 12)),
                         ],
                       ),
                     ),
@@ -324,7 +329,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
                     onTap: () => _editarItem(i),
                     title: Text(_itens[i].nome, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(
-                      '${_itens[i].quantidadeTxt}${_itens[i].fonte.startsWith('IA') ? ' · estimativa da IA' : ''}',
+                      '${_itens[i].quantidadeTxt}${_itens[i].fonte.startsWith('IA') ? tr(' · estimativa da IA') : ''}',
                       style: TextStyle(color: _itens[i].fonte.startsWith('IA') ? c.warn : null),
                     ),
                     trailing: Row(
@@ -334,7 +339,11 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
                           '${_itens[i].total.prot.round()} g',
                           style: TextStyle(fontWeight: FontWeight.w800, color: c.accentDeep),
                         ),
-                        IconButton(tooltip: 'Remover', onPressed: () => setState(() => _itens.removeAt(i)), icon: const Icon(Icons.close_rounded, size: 20)),
+                        IconButton(
+                          tooltip: tr('Remover'),
+                          onPressed: () => setState(() => _itens.removeAt(i)),
+                          icon: const Icon(Icons.close_rounded, size: 20),
+                        ),
                       ],
                     ),
                   ),
@@ -347,7 +356,7 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
             children: [
               Row(
                 children: [
-                  const Expanded(child: Sobre('Esta refeição')),
+                  Expanded(child: Sobre(tr('Esta refeição'))),
                   Text('${refeicao.kcal.round()} kcal', style: const TextStyle(fontWeight: FontWeight.w800)),
                 ],
               ),
@@ -355,17 +364,17 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
               const Divider(height: 8),
               BarraMeta(titulo: faltaProteina(dia.prot, protMin), valor: dia.prot, meta: protMin.toDouble(), unidade: 'g'),
               if (rx != null) BarraMeta(titulo: faltaKcal(dia.kcal, rx!.kcal), valor: dia.kcal, meta: rx!.kcal.toDouble(), unidade: 'kcal'),
-              Pequeno('Contando com o que você já registrou hoje.', muted: true),
+              Pequeno(tr('Contando com o que você já registrou hoje.'), muted: true),
             ],
           ),
 
           // Adicionar alimento
           Secao(
-            'Adicionar alimento',
+            tr('Adicionar alimento'),
             acao: TextButton.icon(
               onPressed: _analisando ? null : _codigoDeBarras,
               icon: const Icon(Icons.qr_code_scanner_rounded),
-              label: const Text('Código de barras'),
+              label: Text(tr('Código de barras')),
             ),
           ),
           TextField(
@@ -373,11 +382,11 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search_rounded),
-              hintText: 'Buscar na tabela TACO (ex.: feijão, macarrão)',
+              hintText: tr('Buscar na tabela TACO (ex.: feijão, macarrão)'),
               suffixIcon: q.isEmpty ? null : IconButton(onPressed: () => setState(_busca.clear), icon: const Icon(Icons.close_rounded)),
             ),
           ),
-          if (q.isNotEmpty && lista.isEmpty) Pequeno('Nada encontrado. Tente outra palavra, como "frango" ou "pão".', muted: true),
+          if (q.isNotEmpty && lista.isEmpty) Pequeno(tr('Nada encontrado. Tente outra palavra, como "frango" ou "pão".'), muted: true),
           Cartao(
             padding: const EdgeInsets.symmetric(vertical: 4),
             gap: 0,
@@ -389,19 +398,22 @@ class _TelaRefeicaoFotoState extends State<TelaRefeicaoFoto> {
                   leading: Icon(Icons.add_circle_outline_rounded, color: c.accent),
                   title: Text(a.nome, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
                   subtitle: Text(
-                    '${a.por100.prot.toStringAsFixed(1).replaceAll('.', ',')} g prot · ${a.por100.kcal.round()} kcal em 100 g'
-                    '${a.medidas.isNotEmpty ? ' · ${a.medidas.first.nome}' : ''}',
+                    tr('{0} g prot · {1} kcal em 100 g{2}', [
+                      a.por100.prot.toStringAsFixed(1).dec,
+                      a.por100.kcal.round(),
+                      a.medidas.isNotEmpty ? ' · ${a.medidas.first.nome}' : '',
+                    ]),
                   ),
                 ),
               if (q.isEmpty)
                 TextButton(
                   onPressed: () => setState(() => _verTodos = !_verTodos),
-                  child: Text(_verTodos ? 'Mostrar menos' : 'Ver todos os ${lista.length} da lista rápida'),
+                  child: Text(_verTodos ? tr('Mostrar menos') : tr('Ver todos os {0} da lista rápida', [lista.length])),
                 ),
             ],
           ),
           Pequeno(
-            'Valores: Tabela TACO (Unicamp), leite pela USDA, industrializados pelo Open Food Facts. Medidas caseiras são médias; com balança, use gramas.',
+            tr('Valores: Tabela TACO (Unicamp), leite pela USDA, industrializados pelo Open Food Facts. Medidas caseiras são médias; com balança, use gramas.'),
             muted: true,
           ),
         ], 14),
@@ -417,7 +429,7 @@ class Linha3Macros extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      for (final (t, v) in [('Proteína', m.prot), ('Carboidrato', m.carb), ('Gordura', m.gord)])
+      for (final (t, v) in [(tr('Proteína'), m.prot), (tr('Carboidrato'), m.carb), (tr('Gordura'), m.gord)])
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -478,14 +490,14 @@ Future<ItemRefeicao?> escolherQuantidade(BuildContext context, Alimento a, {Item
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: espacar([
               Titulo(a.nome, size: 21),
-              Pequeno('Fonte: ${a.fonte}${a.base != null && a.base != a.nome ? ' · ${a.base}' : ''}', muted: true),
+              Pequeno(tr('Fonte: {0}{1}', [a.fonte, a.base != null && a.base != a.nome ? ' · ${a.base}' : '']), muted: true),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   for (final x in medidas)
                     ChoiceChip(label: Text('${x.nome} (${x.gramas.round()} g)'), selected: medida == x.nome, onSelected: (_) => set(() => medida = x.nome)),
-                  ChoiceChip(label: const Text('gramas'), selected: medida == null, onSelected: (_) => set(() => medida = null)),
+                  ChoiceChip(label: Text(tr('gramas')), selected: medida == null, onSelected: (_) => set(() => medida = null)),
                 ],
               ),
               if (m != null)
@@ -508,14 +520,19 @@ Future<ItemRefeicao?> escolherQuantidade(BuildContext context, Alimento a, {Item
                   autofocus: true,
                   keyboardType: tecladoDecimal,
                   onChanged: (_) => set(() {}),
-                  decoration: const InputDecoration(labelText: 'Quantidade', suffixText: 'g'),
+                  decoration: InputDecoration(labelText: tr('Quantidade'), suffixText: 'g'),
                 ),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(12)),
                 child: Text(
-                  '${gramas.round()} g = ${t.prot.toStringAsFixed(1).replaceAll('.', ',')} g de proteína · ${t.kcal.round()} kcal · '
-                  '${t.carb.round()} g carbo · ${t.gord.round()} g gordura',
+                  tr('{0} g = {1} g de proteína · {2} kcal · {3} g carbo · {4} g gordura', [
+                    gramas.round(),
+                    t.prot.toStringAsFixed(1).dec,
+                    t.kcal.round(),
+                    t.carb.round(),
+                    t.gord.round(),
+                  ]),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -534,7 +551,7 @@ Future<ItemRefeicao?> escolherQuantidade(BuildContext context, Alimento a, {Item
                           qtd: m != null ? qtd : null,
                         ),
                       ),
-                child: Text(atual == null ? 'Adicionar' : 'Atualizar'),
+                child: Text(atual == null ? tr('Adicionar') : tr('Atualizar')),
               ),
             ], 12),
           ),

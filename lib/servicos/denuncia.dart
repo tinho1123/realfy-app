@@ -3,9 +3,15 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../screens/coach.dart' show coachUrl;
+import '../l10n/tr.dart';
 
 /// Motivos que a pessoa pode escolher ao denunciar uma resposta da IA.
-const motivosDenuncia = {'ofensiva': 'Ofensiva ou inadequada', 'perigosa': 'Perigosa para a saúde', 'errada': 'Errada ou inventada', 'outro': 'Outro motivo'};
+Map<String, String> get motivosDenuncia => {
+  'ofensiva': tr('Ofensiva ou inadequada'),
+  'perigosa': tr('Perigosa para a saúde'),
+  'errada': tr('Errada ou inventada'),
+  'outro': tr('Outro motivo'),
+};
 
 /// Uma denúncia guardada no servidor (o dono vê a lista).
 class DenunciaRecebida {
@@ -57,9 +63,9 @@ class Denuncias {
           )
           .timeout(const Duration(seconds: 20));
     } catch (_) {
-      throw 'Sem conexão. Tente denunciar de novo daqui a pouco.';
+      throw tr('Sem conexão. Tente denunciar de novo daqui a pouco.');
     }
-    if (r.statusCode != 200) throw '${_json(r)['erro'] ?? 'Não consegui enviar a denúncia agora. Tente de novo.'}';
+    if (r.statusCode != 200) throw '${_json(r)['erro'] ?? tr('Não consegui enviar a denúncia agora. Tente de novo.')}';
   }
 
   /// Lista das denúncias recebidas (só com o código de acesso do dono).
@@ -70,10 +76,10 @@ class Denuncias {
           .post(_url('denuncias'), headers: {'content-type': 'application/json', 'authorization': credencial}, body: '{}')
           .timeout(const Duration(seconds: 20));
     } catch (_) {
-      throw 'Sem conexão com o servidor do Realfy.';
+      throw tr('Sem conexão com o servidor do Realfy.');
     }
     final j = _json(r);
-    if (r.statusCode != 200) throw '${j['erro'] ?? 'Não consegui buscar as denúncias.'}';
+    if (r.statusCode != 200) throw '${j['erro'] ?? tr('Não consegui buscar as denúncias.')}';
     return [
       for (final d in (j['denuncias'] as List? ?? []))
         if (d is Map) DenunciaRecebida.fromJson(d),

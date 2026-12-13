@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../data/alimentos.dart';
 import '../logic/nutricao.dart';
 import '../screens/coach.dart' show coachUrl;
+import '../l10n/tr.dart';
 
 /// Modo com IA: manda a foto do prato para o servidor do coach, que pede ao
 /// Claude Haiku para reconhecer os alimentos e estimar as gramas.
@@ -22,12 +23,12 @@ class CoachFoto {
 
   static Future<List<ItemRefeicao>> analisar(File foto, String credencial, {http.Client? cliente}) async {
     final bytes = await foto.readAsBytes();
-    if (bytes.length > 3 * 1024 * 1024) throw 'A foto ficou grande demais. Tire de novo um pouco mais longe.';
+    if (bytes.length > 3 * 1024 * 1024) throw tr('A foto ficou grande demais. Tire de novo um pouco mais longe.');
     final r = await (cliente ?? http.Client())
         .post(
           _url,
           headers: {'content-type': 'application/json', 'authorization': credencial},
-          body: jsonEncode({'tipo': 'image/jpeg', 'imagem': base64Encode(bytes)}),
+          body: jsonEncode({'idioma': idiomaServidor, 'tipo': 'image/jpeg', 'imagem': base64Encode(bytes)}),
         )
         .timeout(const Duration(seconds: 60));
     Map<String, dynamic> j;
@@ -36,10 +37,10 @@ class CoachFoto {
     } catch (_) {
       j = {};
     }
-    if (r.statusCode == 401) throw 'Código de acesso do coach errado. Confira na aba Coach.';
-    if (r.statusCode == 403 || r.statusCode == 503) throw '${j['erro'] ?? 'A foto com IA faz parte do Realfy Premium.'}';
-    if (r.statusCode == 429) throw '${j['erro'] ?? 'Muitas fotos agora. Tente daqui a pouco ou marque os alimentos sem IA.'}';
-    if (r.statusCode != 200) throw '${j['erro'] ?? 'A IA não conseguiu analisar a foto. Tente de novo ou use o modo sem IA.'}';
+    if (r.statusCode == 401) throw tr('Código de acesso do coach errado. Confira na aba Coach.');
+    if (r.statusCode == 403 || r.statusCode == 503) throw '${j['erro'] ?? tr('A foto com IA faz parte do Realfy Premium.')}';
+    if (r.statusCode == 429) throw '${j['erro'] ?? tr('Muitas fotos agora. Tente daqui a pouco ou marque os alimentos sem IA.')}';
+    if (r.statusCode != 200) throw '${j['erro'] ?? tr('A IA não conseguiu analisar a foto. Tente de novo ou use o modo sem IA.')}';
     return itensDaResposta(j);
   }
 
@@ -51,7 +52,7 @@ class CoachFoto {
       if (x is! Map) continue;
       final gramas = (x['gramas'] as num?)?.toDouble() ?? 0;
       if (gramas <= 0) continue;
-      final nome = '${x['nome'] ?? 'Alimento'}'.trim();
+      final nome = '${x['nome'] ?? tr('Alimento')}'.trim();
       final tacoId = (x['taco_id'] as num?)?.toInt() ?? 0;
       final taco = tacoId > 0 ? Alimentos.porId('taco:$tacoId') : null;
       if (taco != null) {
@@ -67,8 +68,8 @@ class CoachFoto {
         out.add(
           ItemRefeicao(
             alimentoId: 'ia:${semAcento(nome).replaceAll(RegExp(r'[^a-z0-9]+'), '-')}',
-            nome: semValores ? '$nome (sem valores: troque pela lista)' : nome,
-            fonte: 'IA (estimativa)',
+            nome: semValores ? tr('{0} (sem valores: troque pela lista)', [nome]) : nome,
+            fonte: tr('IA (estimativa)'),
             por100: p100,
             gramas: gramas,
           ),

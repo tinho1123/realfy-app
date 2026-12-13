@@ -1,4 +1,5 @@
 import '../models/dia.dart';
+import '../l10n/tr.dart';
 
 /// Uma medida corporal tirada com fita métrica, em centímetros.
 class Medida {
@@ -7,12 +8,12 @@ class Medida {
 }
 
 /// As medidas que o app acompanha, na ordem em que aparecem.
-const medidas = [
-  Medida('cintura', 'Cintura', 'Na altura do umbigo, barriga relaxada, no fim de uma expiração normal.'),
-  Medida('peito', 'Peito', 'Na linha dos mamilos, braços soltos ao lado do corpo.'),
-  Medida('braco', 'Braço', 'Braço direito contraído (bíceps), na parte mais grossa.'),
-  Medida('coxa', 'Coxa', 'Coxa direita, no meio entre o quadril e o joelho, em pé e relaxado.'),
-  Medida('quadril', 'Quadril', 'Na parte mais larga do bumbum, pés juntos.'),
+List<Medida> get medidas => [
+  Medida('cintura', tr('Cintura'), tr('Na altura do umbigo, barriga relaxada, no fim de uma expiração normal.')),
+  Medida('peito', tr('Peito'), tr('Na linha dos mamilos, braços soltos ao lado do corpo.')),
+  Medida('braco', tr('Braço'), tr('Braço direito contraído (bíceps), na parte mais grossa.')),
+  Medida('coxa', tr('Coxa'), tr('Coxa direita, no meio entre o quadril e o joelho, em pé e relaxado.')),
+  Medida('quadril', tr('Quadril'), tr('Na parte mais larga do bumbum, pés juntos.')),
 ];
 
 Medida? medidaPorId(String id) => medidas.where((m) => m.id == id).firstOrNull;

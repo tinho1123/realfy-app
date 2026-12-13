@@ -11,6 +11,7 @@ import '../widgets/tema.dart';
 import 'catalogo.dart';
 import 'premium.dart';
 import 'sessao_treino.dart' show segundosDe;
+import '../l10n/tr.dart';
 
 /// Máximo de exercícios em um treino montado (treino longo demais perde qualidade).
 const maxExerciciosTreino = 12;
@@ -36,15 +37,15 @@ class TelaVendaMonteTreino extends StatelessWidget {
     s: s,
     produto: produtoMonteSeuTreino,
     icone: Icons.edit_note_rounded,
-    subtitulo: 'Crie os seus próprios treinos com os exercícios do catálogo e use no passo a passo do Realfy.',
-    itens: const [
-      (Icons.menu_book_rounded, 'Escolha entre os exercícios do catálogo', 'Busca por nome, músculo ou equipamento, com o "como fazer" de cada um.'),
-      (Icons.home_rounded, 'Na academia ou em casa', 'Em casa, só exercícios sem equipamento: peso do corpo, mochila e garrafas de água.'),
-      (Icons.tune_rounded, 'Você define séries, repetições e descanso', 'Em cada exercício, e muda a ordem quando quiser.'),
-      (Icons.calendar_month_rounded, 'Coloque na sua semana', 'Escolha em que dia entra cada treino; os lembretes seguem a sua semana.'),
-      (Icons.show_chart_rounded, 'Cargas e recordes continuam', 'O histórico de cada exercício é o mesmo dos treinos do plano.'),
+    subtitulo: tr('Crie os seus próprios treinos com os exercícios do catálogo e use no passo a passo do Realfy.'),
+    itens: [
+      (Icons.menu_book_rounded, tr('Escolha entre os exercícios do catálogo'), tr('Busca por nome, músculo ou equipamento, com o "como fazer" de cada um.')),
+      (Icons.home_rounded, tr('Na academia ou em casa'), tr('Em casa, só exercícios sem equipamento: peso do corpo, mochila e garrafas de água.')),
+      (Icons.tune_rounded, tr('Você define séries, repetições e descanso'), tr('Em cada exercício, e muda a ordem quando quiser.')),
+      (Icons.calendar_month_rounded, tr('Coloque na sua semana'), tr('Escolha em que dia entra cada treino; os lembretes seguem a sua semana.')),
+      (Icons.show_chart_rounded, tr('Cargas e recordes continuam'), tr('O histórico de cada exercício é o mesmo dos treinos do plano.')),
     ],
-    nota: 'Paga uma vez e fica liberado nesta conta Google. Sem mensalidade.',
+    nota: tr('Paga uma vez e fica liberado nesta conta Google. Sem mensalidade.'),
     liberada: (_) => TelaEditorTreino(s: s, k: k),
   );
 }
@@ -64,7 +65,7 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
       widget.editar?.copia() ??
       TreinoPersonalizado(
         id: widget.s.novoIdTreino(),
-        nome: 'Meu treino ${widget.s.treinos.length + 1}',
+        nome: tr('Meu treino {0}', [widget.s.treinos.length + 1]),
         itens: [],
         local: (widget.s.perfil?.emCasa ?? false) ? 'casa' : 'academia',
       );
@@ -93,7 +94,7 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
 
   Future<void> _adicionar() async {
     if (t.itens.length >= maxExerciciosTreino) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Máximo de $maxExerciciosTreino exercícios por treino.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Máximo de {0} exercícios por treino.', [maxExerciciosTreino]))));
       return;
     }
     final id = await Navigator.push<String>(
@@ -107,25 +108,25 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
 
   void _salvar() {
     if (t.itens.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Adicione pelo menos 1 exercício.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Adicione pelo menos 1 exercício.'))));
       return;
     }
-    t.nome = _nome.text.trim().isEmpty ? 'Meu treino' : _nome.text.trim();
+    t.nome = _nome.text.trim().isEmpty ? tr('Meu treino') : _nome.text.trim();
     widget.s.salvarTreino(t);
     _mudou = false;
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('"${t.nome}" salvo. Coloque na sua semana em Treino > Minha semana.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('"{0}" salvo. Coloque na sua semana em Treino > Minha semana.', [t.nome]))));
   }
 
   Future<void> _apagar() async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Apagar treino?'),
-        content: Text('"${t.nome}" sai da lista e da sua semana. As séries e cargas que você já fez continuam no histórico.'),
+        title: Text(tr('Apagar treino?')),
+        content: Text(tr('"{0}" sai da lista e da sua semana. As séries e cargas que você já fez continuam no histórico.', [t.nome])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Apagar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Apagar'))),
         ],
       ),
     );
@@ -139,11 +140,11 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
       await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Sair sem salvar?'),
-          content: const Text('As mudanças neste treino serão perdidas.'),
+          title: Text(tr('Sair sem salvar?')),
+          content: Text(tr('As mudanças neste treino serão perdidas.')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Continuar editando')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sair')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Continuar editando'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Sair'))),
           ],
         ),
       ) ==
@@ -162,13 +163,13 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_novo ? 'Novo treino' : 'Editar treino', style: const TextStyle(fontWeight: FontWeight.w800)),
+          title: Text(_novo ? tr('Novo treino') : tr('Editar treino'), style: const TextStyle(fontWeight: FontWeight.w800)),
           actions: [
-            if (!_novo) IconButton(tooltip: 'Apagar treino', icon: const Icon(Icons.delete_outline_rounded), onPressed: _apagar),
-            TextButton(onPressed: _salvar, child: const Text('Salvar')),
+            if (!_novo) IconButton(tooltip: tr('Apagar treino'), icon: const Icon(Icons.delete_outline_rounded), onPressed: _apagar),
+            TextButton(onPressed: _salvar, child: Text(tr('Salvar'))),
           ],
         ),
-        floatingActionButton: FloatingActionButton.extended(onPressed: _adicionar, icon: const Icon(Icons.add_rounded), label: const Text('Exercício')),
+        floatingActionButton: FloatingActionButton.extended(onPressed: _adicionar, icon: const Icon(Icons.add_rounded), label: Text(tr('Exercício'))),
         body: ReorderableListView.builder(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
           header: Column(
@@ -178,22 +179,27 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
                 controller: _nome,
                 textCapitalization: TextCapitalization.sentences,
                 maxLength: 30,
-                decoration: const InputDecoration(labelText: 'Nome do treino', hintText: 'Ex.: Peito e tríceps'),
+                decoration: InputDecoration(labelText: tr('Nome do treino'), hintText: tr('Ex.: Peito e tríceps')),
                 onChanged: (_) => _mudou = true,
               ),
-              const Secao('Onde você vai fazer este treino?'),
-              Segmentos(opcoes: const [('academia', 'Academia'), ('casa', 'Em casa')], valor: t.local, onChanged: (v) => _alterar(() => t.local = v)),
+              Secao(tr('Onde você vai fazer este treino?')),
+              Segmentos(opcoes: [('academia', tr('Academia')), ('casa', tr('Em casa'))], valor: t.local, onChanged: (v) => _alterar(() => t.local = v)),
               if (t.local == 'casa')
                 Pequeno(
-                  'Em casa o catálogo mostra só exercícios sem equipamento: peso do corpo, mochila com livros e garrafas de água.'
-                  '${_temDeAcademia ? ' Atenção: este treino tem exercício de academia.' : ''}',
+                  tr('Em casa o catálogo mostra só exercícios sem equipamento: peso do corpo, mochila com livros e garrafas de água.{0}', [
+                    _temDeAcademia ? tr(' Atenção: este treino tem exercício de academia.') : '',
+                  ]),
                   muted: !_temDeAcademia,
                 ),
               if (t.itens.isEmpty)
-                const Nota('Toque em "+ Exercício" para escolher no catálogo. Depois ajuste séries, repetições e descanso de cada um.')
+                Nota(tr('Toque em "+ Exercício" para escolher no catálogo. Depois ajuste séries, repetições e descanso de cada um.'))
               else
                 Pequeno(
-                  '${t.itens.length} ${t.itens.length == 1 ? 'exercício' : 'exercícios'} · segure e arraste para mudar a ordem · ~${_minutos()} min',
+                  tr('{0} {1} · segure e arraste para mudar a ordem · ~{2} min', [
+                    t.itens.length,
+                    t.itens.length == 1 ? tr('exercício') : tr('exercícios'),
+                    _minutos(),
+                  ]),
                   muted: true,
                 ),
               const SizedBox(height: 2),
@@ -221,7 +227,7 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
       return Cartao(
         children: [
           LinhaEntre(
-            const Pequeno('Exercício não encontrado no catálogo', muted: true),
+            Pequeno(tr('Exercício não encontrado no catálogo'), muted: true),
             IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => _alterar(() => t.itens.removeAt(i))),
           ),
         ],
@@ -258,7 +264,7 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
               ),
             ),
             IconButton(
-              tooltip: 'Remover',
+              tooltip: tr('Remover'),
               icon: Icon(Icons.close_rounded, color: c.muted),
               onPressed: () => _alterar(() => t.itens.removeAt(i)),
             ),
@@ -273,12 +279,12 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
         ),
         Row(
           children: [
-            Expanded(child: _escolha<int>('Séries', it.series, [for (var n = 1; n <= 6; n++) n], (n) => '$n', (n) => _alterar(() => it.series = n))),
+            Expanded(child: _escolha<int>(tr('Séries'), it.series, [for (var n = 1; n <= 6; n++) n], (n) => '$n', (n) => _alterar(() => it.series = n))),
             const SizedBox(width: 8),
             Expanded(
               flex: 2,
               child: _escolha<(int, int)>(
-                v.tempo ? 'Segundos' : 'Repetições',
+                v.tempo ? tr('Segundos') : tr('Repetições'),
                 (it.repMin, it.repMax),
                 reps,
                 (r) => r.$1 == r.$2 ? '${r.$1}$un' : '${r.$1}–${r.$2}$un',
@@ -289,7 +295,7 @@ class _TelaEditorTreinoState extends State<TelaEditorTreino> {
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(flex: 2, child: _escolha<int>('Descanso', it.descansoSeg, descansos, descansoTxt, (d) => _alterar(() => it.descansoSeg = d))),
+            Expanded(flex: 2, child: _escolha<int>(tr('Descanso'), it.descansoSeg, descansos, descansoTxt, (d) => _alterar(() => it.descansoSeg = d))),
             const SizedBox(width: 8),
           ],
         ),
@@ -338,13 +344,15 @@ class _TelaMinhaSemanaState extends State<TelaMinhaSemana> {
     final temCustom = s.treinos.isNotEmpty;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Minha semana', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(tr('Minha semana'), style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: espacar([
           Pequeno(
-            'Escolha o que fazer em cada dia. O Início, a aba Treino, os lembretes e o resumo semanal seguem esta semana.${s.semana == null ? ' Hoje você está usando a semana do plano.' : ''}',
+            tr('Escolha o que fazer em cada dia. O Início, a aba Treino, os lembretes e o resumo semanal seguem esta semana.{0}', [
+              s.semana == null ? tr(' Hoje você está usando a semana do plano.') : '',
+            ]),
             muted: true,
           ),
           Cartao(
@@ -395,37 +403,48 @@ class _TelaMinhaSemanaState extends State<TelaMinhaSemana> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              Pill('$musc ${musc == 1 ? 'dia' : 'dias'} de musculação${lim != null ? ' (máx. $lim)' : ''}', tom: valida ? TomPill.ok : TomPill.warn),
-              Pill('${semana.values.where((t) => t == 'cardio').length} de cardio'),
-              Pill('${semana.values.where((t) => t == 'descanso').length} de descanso'),
+              Pill(
+                tr('{0} {1} de musculação{2}', [
+                  musc,
+                  musc == 1 ? tr('dia') : tr('dias'),
+                  lim != null ? tr(' (máx. {0})', [lim]) : '',
+                ]),
+                tom: valida ? TomPill.ok : TomPill.warn,
+              ),
+              Pill(tr('{0} de cardio', [semana.values.where((t) => t == 'cardio').length])),
+              Pill(tr('{0} de descanso', [semana.values.where((t) => t == 'descanso').length])),
             ],
           ),
           for (final a in avisos) Nota(a, aviso: true),
           if (lim != null)
             Pequeno(
-              p == null ? 'Sem a avaliação, o app considera você iniciante. Faça a avaliação no Perfil se já treina há 6 meses ou mais.' : 'Começando (menos de 6 meses de treino), 3 dias de musculação com cardio nos outros é o que dá resultado com segurança. Os dias a mais podem ser cardio.',
+              p == null
+                  ? tr('Sem a avaliação, o app considera você iniciante. Faça a avaliação no Perfil se já treina há 6 meses ou mais.')
+                  : tr(
+                      'Começando (menos de 6 meses de treino), 3 dias de musculação com cardio nos outros é o que dá resultado com segurança. Os dias a mais podem ser cardio.',
+                    ),
               muted: true,
             ),
           if (!temCustom)
-            Pequeno('Quer outro treino além do A, B, C e dos treinos em casa? Use o "Monte seu treino" na aba Treino e ele aparece aqui.', muted: true),
+            Pequeno(tr('Quer outro treino além do A, B, C e dos treinos em casa? Use o "Monte seu treino" na aba Treino e ele aparece aqui.'), muted: true),
           FilledButton(
             onPressed: valida
                 ? () {
                     s.setSemana(semana);
                     Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Semana salva. Os lembretes foram atualizados.')));
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Semana salva. Os lembretes foram atualizados.'))));
                   }
                 : null,
-            child: const Text('Salvar semana'),
+            child: Text(tr('Salvar semana')),
           ),
           if (s.semana != null)
             OutlinedButton(
               onPressed: () {
                 s.setSemana(null);
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Voltou para a semana do plano.')));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Voltou para a semana do plano.'))));
               },
-              child: Text(rx != null ? 'Voltar para a semana da avaliação' : 'Voltar para a semana do plano'),
+              child: Text(rx != null ? tr('Voltar para a semana da avaliação') : tr('Voltar para a semana do plano')),
             ),
         ], 14),
       ),

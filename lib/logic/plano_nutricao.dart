@@ -2,6 +2,7 @@ import '../models/perfil.dart';
 import '../servicos/coach_foto.dart';
 import 'nutricao.dart';
 import 'prescricao.dart';
+import '../l10n/tr.dart';
 
 /// Um alimento do plano gerado: o item com os valores (TACO ou estimativa da IA) e a medida caseira.
 class ItemPlano {
@@ -49,7 +50,7 @@ class PlanoNutricao {
         }).firstOrNull;
         if (it != null) itens.add(ItemPlano(it, '${x['medida'] ?? ''}'.trim()));
       }
-      if (itens.isNotEmpty) refeicoes.add(RefeicaoPlano('${r['nome'] ?? 'Refeição'}', '${r['horario'] ?? ''}', itens));
+      if (itens.isNotEmpty) refeicoes.add(RefeicaoPlano('${r['nome'] ?? tr('Refeição')}', '${r['horario'] ?? ''}', itens));
     }
     return PlanoNutricao(
       resumo: '${j['resumo'] ?? ''}'.trim(),
@@ -65,7 +66,7 @@ class PlanoNutricao {
   }
 
   /// Lista de compras em texto, para copiar e colar no app do mercado.
-  String get listaComprasTexto => ['Lista de compras da semana (Realfy)', for (final (i, q) in listaCompras) '- $i${q.isEmpty ? '' : ': $q'}'].join('\n');
+  String get listaComprasTexto => [tr('Lista de compras da semana (Realfy)'), for (final (i, q) in listaCompras) '- $i${q.isEmpty ? '' : ': $q'}'].join('\n');
 }
 
 /// Metas mandadas ao servidor: as mesmas da avaliação (calorias e o meio da faixa de proteína).
@@ -81,11 +82,11 @@ String perfilNutricao(Perfil p) => [
   '${p.idade} anos',
   '${p.pesoKg.toStringAsFixed(p.pesoKg % 1 == 0 ? 0 : 1)} kg',
   '${p.alturaCm} cm',
-  'treina ${p.dias}x por semana',
+  tr('treina {0}x por semana', [p.dias]),
   switch (p.atividade) {
-    'em_pe' => 'trabalha em pé',
-    'ativo' => 'dia a dia ativo',
-    _ => 'trabalha sentado',
+    'em_pe' => tr('trabalha em pé'),
+    'ativo' => tr('dia a dia ativo'),
+    _ => tr('trabalha sentado'),
   },
-  if (p.precisaLiberacao) 'respondeu sim em perguntas de saúde (pedir liberação médica)',
+  if (p.precisaLiberacao) tr('respondeu sim em perguntas de saúde (pedir liberação médica)'),
 ].join(', ');

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../data/repositorio.dart';
+import '../data/alimentos.dart';
+import '../l10n/tr.dart';
 import '../logic/cardapio_semana.dart';
 import '../logic/prescricao.dart';
 import '../logic/regras.dart';
@@ -65,6 +67,7 @@ class Diario extends ChangeNotifier {
   /// Perfil e preferências (salvos no celular).
   String? nome;
   String tema = 'sistema'; // sistema, claro, escuro
+  String idioma = 'auto'; // auto (idioma do celular), pt, en, es
   bool apresentado = false;
 
   /// Primeiros passos marcados à mão (ex.: 'lembretes', 'dispensado').
@@ -145,6 +148,7 @@ class Diario extends ChangeNotifier {
     codigoCoach = cofre.ler('codigo_coach');
     nome = await repo.lerConfig('nome');
     tema = await repo.lerConfig('tema') ?? 'sistema';
+    idioma = await repo.lerConfig('idioma') ?? 'auto';
     apresentado = await repo.lerConfig('apresentado') == '1';
     try {
       passos = ((jsonDecode(await repo.lerConfig('passos') ?? '[]') as List).cast<String>()).toSet();
@@ -317,6 +321,17 @@ class Diario extends ChangeNotifier {
     tema = t;
     notifyListeners();
     repo.salvarConfig('tema', t);
+  }
+
+  /// Troca o idioma na hora (Perfil > Idioma). 'auto' segue o idioma do celular.
+  void setIdioma(String i) {
+    idioma = i;
+    idiomaAtual = resolverIdioma(i);
+    Alimentos.retraduzir();
+    notifyListeners();
+    repo.salvarConfig('idioma', i);
+    // Notificações já agendadas ficam no idioma novo.
+    reagendarLembretes();
   }
 
   void concluirApresentacao() {

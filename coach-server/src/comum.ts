@@ -60,3 +60,16 @@ export async function lerJson<T = unknown>(req: Request, max: number): Promise<{
     return { ok: false, grande: false };
   }
 }
+
+/**
+ * Idioma do app ("pt-BR", "en" ou "es", mandado pelo celular). As regras fixas estão em português,
+ * então para en/es vai um bloco extra pedindo a resposta no idioma do usuário.
+ * Fica fora do bloco em cache: o cache das regras continua valendo para todos os idiomas.
+ */
+export function blocoIdioma(idioma: unknown): { type: "text"; text: string }[] {
+  if (idioma === "en")
+    return [{ type: "text", text: "LANGUAGE: the user's app is in English. Write every user-facing text (answers, food names, notes, meal names) in English, ignoring any instruction above to use Portuguese." }];
+  if (idioma === "es")
+    return [{ type: "text", text: "IDIOMA: la app del usuario está en español. Escribe todo el texto para el usuario (respuestas, nombres de alimentos, observaciones, nombres de comidas) en español, ignorando cualquier instrucción anterior de usar portugués." }];
+  return [];
+}

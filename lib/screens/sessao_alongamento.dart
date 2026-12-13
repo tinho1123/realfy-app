@@ -9,6 +9,7 @@ import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
 import '../widgets/tema.dart';
+import '../l10n/tr.dart';
 
 /// Alongamento guiado: uma posição por vez, 30 s cada (dos dois lados quando precisa).
 class SessaoAlongamento extends StatefulWidget {
@@ -78,15 +79,15 @@ class _SessaoAlongamentoState extends State<SessaoAlongamento> {
       context: context,
       builder: (ctx) => AlertDialog(
         icon: Icon(Icons.self_improvement_rounded, size: 40, color: context.cores.accent),
-        title: const Text('Alongamento concluído!'),
-        content: Text(widget.depoisDoCardio ? 'Cardio e alongamento de hoje feitos. Ótimo trabalho!' : 'Corpo solto e pronto para recuperar.'),
+        title: Text(tr('Alongamento concluído!')),
+        content: Text(widget.depoisDoCardio ? tr('Cardio e alongamento de hoje feitos. Ótimo trabalho!') : tr('Corpo solto e pronto para recuperar.')),
         actions: [
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               Navigator.pop(context);
             },
-            child: const Text('Fechar'),
+            child: Text(tr('Fechar')),
           ),
         ],
       ),
@@ -103,8 +104,8 @@ class _SessaoAlongamentoState extends State<SessaoAlongamento> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Alongamento', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-            Text('Passo ${i + 1} de ${passos.length}', style: TextStyle(fontSize: 12.5, color: c.muted)),
+            Text(tr('Alongamento'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+            Text(tr('Passo {0} de {1}', [i + 1, passos.length]), style: TextStyle(fontSize: 12.5, color: c.muted)),
           ],
         ),
         bottom: PreferredSize(
@@ -118,17 +119,15 @@ class _SessaoAlongamentoState extends State<SessaoAlongamento> {
           Row(
             children: [
               Expanded(child: Titulo(a.nome, size: 24)),
-              if (lado > 0) Pill(lado == 1 ? 'lado direito' : 'lado esquerdo', tom: TomPill.ok),
+              if (lado > 0) Pill(lado == 1 ? tr('lado direito') : tr('lado esquerdo'), tom: TomPill.ok),
             ],
           ),
-          Pequeno('Alonga: ${a.alvo}', muted: true),
+          Pequeno(tr('Alonga: {0}', [a.alvo]), muted: true),
           Container(
             height: 190,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(20)),
-            child: a.pose != null
-                ? Center(child: PoseSimples(a.pose!))
-                : Center(child: IconeQuadro(Icons.self_improvement_rounded, tam: 90, fundo: c.surface)),
+            child: a.pose != null ? Center(child: PoseSimples(a.pose!)) : Center(child: IconeQuadro(Icons.self_improvement_rounded, tam: 90, fundo: c.surface)),
           ),
           Cartao(
             gap: 10,
@@ -151,7 +150,7 @@ class _SessaoAlongamentoState extends State<SessaoAlongamento> {
                     Expanded(child: Text(a.passos[p], style: const TextStyle(fontSize: 14.5, height: 1.4))),
                   ],
                 ),
-              const Pequeno('Sem balançar e sem dor: só uma tensão confortável.', muted: true),
+              Pequeno(tr('Sem balançar e sem dor: só uma tensão confortável.'), muted: true),
             ],
           ),
         ], 14),
@@ -168,12 +167,7 @@ class _SessaoAlongamentoState extends State<SessaoAlongamento> {
                   alignment: Alignment.center,
                   children: [
                     SizedBox.expand(
-                      child: CircularProgressIndicator(
-                        value: rodando ? restante / total : 0,
-                        strokeWidth: 6,
-                        backgroundColor: c.surface2,
-                        color: c.accent,
-                      ),
+                      child: CircularProgressIndicator(value: rodando ? restante / total : 0, strokeWidth: 6, backgroundColor: c.surface2, color: c.accent),
                     ),
                     Text(rodando ? '$restante' : '${total}s', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
                   ],
@@ -184,11 +178,11 @@ class _SessaoAlongamentoState extends State<SessaoAlongamento> {
                 child: FilledButton.icon(
                   onPressed: rodando ? null : _iniciar,
                   icon: const Icon(Icons.play_arrow_rounded),
-                  label: Text(rodando ? 'Segure…' : 'Iniciar ${total}s'),
+                  label: Text(rodando ? tr('Segure…') : tr('Iniciar {0}s', [total])),
                 ),
               ),
               const SizedBox(width: 8),
-              OutlinedButton(onPressed: () => _proximo(), child: Text(i >= passos.length - 1 ? 'Concluir' : 'Próximo')),
+              OutlinedButton(onPressed: () => _proximo(), child: Text(i >= passos.length - 1 ? tr('Concluir') : tr('Próximo'))),
             ],
           ),
         ),

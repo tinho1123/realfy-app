@@ -4,9 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../l10n/tr.dart';
+
 /// Fotos de progresso: ficam numa pasta privada do app, só neste celular.
 class Fotos {
-  static const poses = [('frente', 'Frente'), ('lado', 'Lado'), ('costas', 'Costas')];
+  static List<(String, String)> get poses => [('frente', tr('Frente')), ('lado', tr('Lado')), ('costas', tr('Costas'))];
   static Directory? _pasta;
 
   static bool get disponivel => !kIsWeb;

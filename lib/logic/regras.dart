@@ -5,6 +5,7 @@ import 'prescricao.dart';
 import 'treinos.dart';
 export 'treinos.dart';
 import '../util/datas.dart';
+import '../l10n/tr.dart';
 
 /// Regras do plano (progressão, séries por semana, resumos). Mesma lógica do protótipo.
 Plano get plano => Plano.atual;
@@ -55,12 +56,12 @@ int sobraReps(String k) {
 
 String rirTexto(String k) {
   final w = semanaCiclo(k);
-  if (w <= 2) return 'pare com 3 repetições sobrando';
-  if (w <= 4) return 'pare com 2 repetições sobrando';
-  if (w <= 6) return 'pare com 1 a 2 repetições sobrando';
-  if (w == 7) return 'mantenha as cargas da semana 6';
-  if (w == 8) return 'semana de avaliação e alívio';
-  return 'ciclo 1 terminou: combine o ciclo 2 com seu coach';
+  if (w <= 2) return tr('pare com 3 repetições sobrando');
+  if (w <= 4) return tr('pare com 2 repetições sobrando');
+  if (w <= 6) return tr('pare com 1 a 2 repetições sobrando');
+  if (w == 7) return tr('mantenha as cargas da semana 6');
+  if (w == 8) return tr('semana de avaliação e alívio');
+  return tr('ciclo 1 terminou: combine o ciclo 2 com seu coach');
 }
 
 /// Datas das fotos: 13/12, 10/01 e depois a cada 4 semanas, sempre cobrindo pelo menos até `ate`.
@@ -110,48 +111,54 @@ Variante variante(Map<String, Dia> dias, Exercicio ex, String k) {
 
 /// Nome do equipamento de uma variante, pelo tipo de incremento de carga.
 String equipamento(Variante v) => switch (v.inc) {
-  'maquina' => 'Máquina',
-  'leg' => 'Máquina',
-  'polia' => 'Polia',
-  'smith' => 'Smith',
-  'barra' => 'Barra',
-  'halter' => 'Halteres',
-  'mochila' => 'Mochila',
-  'garrafa' => 'Garrafas de água',
-  _ => 'Peso do corpo',
+  'maquina' => tr('Máquina'),
+  'leg' => tr('Máquina'),
+  'polia' => tr('Polia'),
+  'smith' => tr('Smith'),
+  'barra' => tr('Barra'),
+  'halter' => tr('Halteres'),
+  'mochila' => tr('Mochila'),
+  'garrafa' => tr('Garrafas de água'),
+  _ => tr('Peso do corpo'),
 };
 
 String sugestao(Exercicio ex, Variante v, UltimaVez? uv, String k) {
   final r = faixa(ex, v);
   if (uv == null) {
     if (v.tempo) return '';
-    if (v.inc == null) return 'Primeira vez: faça cada série com boa forma, pare quando sentir que faltam só 2 ou 3 repetições e anote quantas fez.';
+    if (v.inc == null) return tr('Primeira vez: faça cada série com boa forma, pare quando sentir que faltam só 2 ou 3 repetições e anote quantas fez.');
     if (v.inc == 'mochila') {
-      return 'Primeira vez: coloque alguns livros ou garrafas de água na mochila. Anotar o peso é opcional: suba na balança com e sem a mochila e veja a diferença.';
+      return tr(
+        'Primeira vez: coloque alguns livros ou garrafas de água na mochila. Anotar o peso é opcional: suba na balança com e sem a mochila e veja a diferença.',
+      );
     }
-    if (v.inc == 'garrafa') return 'Primeira vez: comece com garrafas de 1,5 litro cheias (cerca de 1,5 kg cada). Anotar o peso é opcional.';
-    if (rx != null || v.ref == null) return 'Primeira vez neste exercício: faça o teste de carga abaixo e o app calcula o seu peso.';
-    return (v.ref != null && v.ref! > 0) ? 'Carga de referência: ${v.refTxt}.' : 'Ponto de partida: ${v.refTxt}. Faça uma série de teste e ajuste.';
+    if (v.inc == 'garrafa') return tr('Primeira vez: comece com garrafas de 1,5 litro cheias (cerca de 1,5 kg cada). Anotar o peso é opcional.');
+    if (rx != null || v.ref == null) return tr('Primeira vez neste exercício: faça o teste de carga abaixo e o app calcula o seu peso.');
+    return (v.ref != null && v.ref! > 0)
+        ? tr('Carga de referência: {0}.', [v.refTxt])
+        : tr('Ponto de partida: {0}. Faça uma série de teste e ajuste.', [v.refTxt]);
   }
   final sets = uv.sets.whereType<Serie>().where((s) => s.reps != null).toList();
   if (sets.isEmpty) {
     return soPesoDoCorpo(v)
-        ? 'Repita e anote as repetições.'
-        : 'Última carga: ${fmtKg(uv.sets.whereType<Serie>().firstOrNull?.kg)} kg. Repita e anote as repetições.';
+        ? tr('Repita e anote as repetições.')
+        : tr('Última carga: {0} kg. Repita e anote as repetições.', [fmtKg(uv.sets.whereType<Serie>().firstOrNull?.kg)]);
   }
   final topo = sets.every((s) => s.reps! >= r[1]), abaixo = sets.any((s) => s.reps! < r[0]);
-  if (v.tempo) return topo ? 'Segurou o tempo máximo em todas. Pode somar 5 a 10 s.' : 'Mantenha o tempo e capriche na forma.';
-  if (topo && semanaCiclo(k) == 7) return 'Bateu ${r[1]} em todas, mas esta é a semana de manter as cargas da semana 6. Repita a carga.';
-  if (topo && semanaCiclo(k) >= 8) return 'Bateu ${r[1]} em todas. Semana de avaliação: não suba a carga agora.';
-  if (topo && v.inc != null) return 'Bateu ${r[1]} em todas da última vez. Pode subir: ${plano.incrementos[v.inc]}.';
+  if (v.tempo) return topo ? tr('Segurou o tempo máximo em todas. Pode somar 5 a 10 s.') : tr('Mantenha o tempo e capriche na forma.');
+  if (topo && semanaCiclo(k) == 7) return tr('Bateu {0} em todas, mas esta é a semana de manter as cargas da semana 6. Repita a carga.', [r[1]]);
+  if (topo && semanaCiclo(k) >= 8) return tr('Bateu {0} em todas. Semana de avaliação: não suba a carga agora.', [r[1]]);
+  if (topo && v.inc != null) return tr('Bateu {0} em todas da última vez. Pode subir: {1}.', [r[1], plano.incrementos[v.inc]]);
   if (topo) {
-    return 'Bateu ${r[1]} em todas da última vez. Deixe mais difícil: desça em 3 segundos ou passe para uma versão mais difícil em "Fazer de outro jeito".';
+    return tr('Bateu {0} em todas da última vez. Deixe mais difícil: desça em 3 segundos ou passe para uma versão mais difícil em "Fazer de outro jeito".', [
+      r[1],
+    ]);
   }
   if (abaixo && soPesoDoCorpo(v)) {
-    return 'Na última vez ficou abaixo de ${r[0]} em alguma série. Repita até completar a faixa (se não sair, use uma versão mais fácil).';
+    return tr('Na última vez ficou abaixo de {0} em alguma série. Repita até completar a faixa (se não sair, use uma versão mais fácil).', [r[0]]);
   }
-  if (abaixo) return 'Na última vez ficou abaixo de ${r[0]} em alguma série. Mantenha a carga (ou desça um pouco) até completar a faixa.';
-  return soPesoDoCorpo(v) ? 'Tente 1 repetição a mais por série.' : 'Mantenha a carga e tente 1 repetição a mais por série.';
+  if (abaixo) return tr('Na última vez ficou abaixo de {0} em alguma série. Mantenha a carga (ou desça um pouco) até completar a faixa.', [r[0]]);
+  return soPesoDoCorpo(v) ? tr('Tente 1 repetição a mais por série.') : tr('Mantenha a carga e tente 1 repetição a mais por série.');
 }
 
 /// Nome do exercício (variante) pelo id. Se não achar, devolve o próprio id.
@@ -163,19 +170,19 @@ String fmtSets(List<Serie?> sets, {bool tempo = false}) =>
 
 String resumoTreino(Map<String, Dia> dias, String k) {
   final d = dias[k] ?? Dia(k), tipo = tipoDo(dias, k), partes = <String>[];
-  final tr = treinoDe(tipo);
-  if (tr != null) {
-    for (final ex in tr.ex) {
+  final trn = treinoDe(tipo);
+  if (trn != null) {
+    for (final ex in trn.ex) {
       final v = variante(dias, ex, k);
       final s = (d.ex[v.id] ?? []).where((x) => x != null && x.temDado).toList();
       if (s.isNotEmpty) partes.add('${v.nome}: ${fmtSets(s, tempo: v.tempo)}');
     }
   }
   if (tipo == 'cardio' && d.cardioMin != null) {
-    partes.add('Cardio ${fmtKg(d.cardioMin)} min${d.cardioAp?.isNotEmpty == true ? ' (${d.cardioAp})' : ''}');
+    partes.add(tr('Cardio {0} min{1}', [fmtKg(d.cardioMin), d.cardioAp?.isNotEmpty == true ? ' (${d.cardioAp})' : '']));
   }
-  if (d.along) partes.add('alongamento feito');
-  return '${nomeTipo(tipo)}${d.inicio != null ? ' · ${d.inicio}–${d.fim ?? '?'}' : ''}${partes.isNotEmpty ? ' · ${partes.join(' · ')}' : ' · sem séries anotadas'}';
+  if (d.along) partes.add(tr('alongamento feito'));
+  return '${nomeTipo(tipo)}${d.inicio != null ? ' · ${d.inicio}–${d.fim ?? '?'}' : ''}${partes.isNotEmpty ? ' · ${partes.join(' · ')}' : tr(' · sem séries anotadas')}';
 }
 
 /// Último peso registrado (até o dia [ate], se informado).
@@ -194,38 +201,69 @@ String contexto(Map<String, Dia> dias, String k) {
   final d = dias[k] ?? Dia(k), tipo = tipoDo(dias, k);
   final l = <String>[
     if (perfilAtual != null) perfilTexto(perfilAtual!),
-    'Agora: $k ${agoraHM()} (semana ${semanaCiclo(k)} do ciclo; ${rirTexto(k)}).',
-    'Hoje: ${nomeTipo(tipo)}; status ${d.status ?? 'pendente'}. ${resumoTreino(dias, k)}.',
-    'Proteína hoje: ${d.proteina} g (${d.refeicoes.isEmpty ? 'nada registrado' : d.refeicoes.map((m) => '${m.hora} ${m.desc} ${m.prot}g').join('; ')}).',
+    tr('Agora: {0} {1} (semana {2} do ciclo; {3}).', [k, agoraHM(), semanaCiclo(k), rirTexto(k)]),
+    tr('Hoje: {0}; status {1}. {2}.', [nomeTipo(tipo), d.status ?? 'pendente', resumoTreino(dias, k)]),
+    tr('Proteína hoje: {0} g ({1}).', [
+      d.proteina,
+      d.refeicoes.isEmpty ? tr('nada registrado') : d.refeicoes.map((m) => '${m.hora} ${m.desc} ${m.prot}g').join('; '),
+    ]),
   ];
   if (treinoDe(tipo) != null) {
     l.add(
-      'Exercícios de hoje: ${treinoDe(tipo)!.ex.map((ex) {
-        final v = variante(dias, ex, k), uv = ultimaVez(dias, v.id, k), r = faixa(ex, v);
-        return '${v.nome}, ${nSeries(ex.s, k)}×${r[0]}–${r[1]}${uv != null ? ', última vez ${fmtData(uv.k)} ${fmtSets(uv.sets, tempo: v.tempo)}' : ', referência ${v.refTxt}'}';
-      }).join(' | ')}',
+      tr('Exercícios de hoje: {0}', [
+        treinoDe(tipo)!.ex
+            .map((ex) {
+              final v = variante(dias, ex, k), uv = ultimaVez(dias, v.id, k), r = faixa(ex, v);
+              return '${v.nome}, ${nSeries(ex.s, k)}×${r[0]}–${r[1]}${uv != null ? tr(', última vez {0} {1}', [fmtData(uv.k), fmtSets(uv.sets, tempo: v.tempo)]) : tr(', referência {0}', [v.refTxt])}';
+            })
+            .join(' | '),
+      ]),
     );
   }
   final ult = <String>[];
   for (var i = 1; i <= 7; i++) {
     final x = addDays(k, -i), dd = dias[x] ?? Dia(x);
     ult.add(
-      '${fmtData(x)} ${nomeTipo(tipoDo(dias, x))} ${dd.status ?? 'sem registro'}, prot ${dd.proteina > 0 ? dd.proteina : '—'}g, sono ${fmtH(dd.sonoHoras)}${dd.pesoKg != null ? ', peso ${fmtKg(dd.pesoKg)}' : ''}',
+      tr('{0} {1} {2}, prot {3}g, sono {4}{5}', [
+        fmtData(x),
+        nomeTipo(tipoDo(dias, x)),
+        dd.status ?? tr('sem registro'),
+        dd.proteina > 0 ? dd.proteina : '—',
+        fmtH(dd.sonoHoras),
+        dd.pesoKg != null ? tr(', peso {0}', [fmtKg(dd.pesoKg)]) : '',
+      ]),
     );
   }
-  l.add('Últimos 7 dias: ${ult.join(' | ')}');
+  l.add(tr('Últimos 7 dias: {0}', [ult.join(' | ')]));
   l.add(
-    'Como o app funciona: se não der para ir à academia, a pessoa troca o treino do dia por um treino em casa tocando em "Treinar em casa hoje" no cartão do treino '
-    '(abas Hoje ou Treino), com vídeos, séries e descanso cronometrado. Treinos em casa: Casa A (superior), Casa B (pernas e core), Casa C (corpo inteiro), '
-    'sem equipamento (peso do corpo, mochila com livros, garrafas de água). Puxadas em casa são só remada com mochila e superman: '
-    'nunca sugira mesa, barra, porta ou apoio improvisado para puxar.',
+    tr(
+      'Como o app funciona: se não der para ir à academia, a pessoa troca o treino do dia por um treino em casa tocando em "Treinar em casa hoje" no cartão do treino (abas Hoje ou Treino), com vídeos, séries e descanso cronometrado. Treinos em casa: Casa A (superior), Casa B (pernas e core), Casa C (corpo inteiro), sem equipamento (peso do corpo, mochila com livros, garrafas de água). Puxadas em casa são só remada com mochila e superman: nunca sugira mesa, barra, porta ou apoio improvisado para puxar.',
+    ),
   );
   return l.join('\n');
 }
 
 String perfilTexto(Perfil p) {
   final r = prescrever(p);
-  return 'Perfil: ${p.sexo == 'f' ? 'mulher' : 'homem'}, ${p.idade} anos, ${fmtKg(p.pesoKg)} kg, ${p.alturaCm} cm; objetivo ${nomesObjetivo[p.objetivo]}; '
-      'experiência ${p.experiencia}; ${p.dias} dias/semana; treina ${p.emCasa ? 'em casa, sem equipamento' : 'na academia'}. Plano: ${r.series} séries de ${r.repMin}–${r.repMax}, descanso ${r.descansoTxt}, '
-      '~${r.kcal} kcal/dia, proteína ${r.protMin}–${r.protMax} g.${p.precisaLiberacao ? ' Respondeu SIM em perguntas de saúde: orientar liberação médica.' : ''}';
+  return tr(
+    'Perfil: {0}, {1} anos, {2} kg, {3} cm; objetivo {4}; experiência {5}; {6} dias/semana; treina {7}. Plano: {8} séries de {9}–{10}, descanso {11}, ~{12} kcal/dia, proteína {13}–{14} g.{15}',
+    [
+      p.sexo == 'f' ? 'mulher' : 'homem',
+      p.idade,
+      fmtKg(p.pesoKg),
+      p.alturaCm,
+      nomesObjetivo[p.objetivo],
+      p.experiencia,
+      p.dias,
+      p.emCasa ? tr('em casa, sem equipamento') : tr('na academia'),
+      r.series,
+      r.repMin,
+      r.repMax,
+      r.descansoTxt,
+      r.kcal,
+      r.protMin,
+      r.protMax,
+      p.precisaLiberacao ? tr(' Respondeu SIM em perguntas de saúde: orientar liberação médica.') : '',
+    ],
+  );
 }

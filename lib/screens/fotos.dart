@@ -8,6 +8,7 @@ import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
+import '../l10n/tr.dart';
 
 /// Miniatura de uma foto salva (ou um espaço vazio com ícone).
 class FotoSalva extends StatelessWidget {
@@ -45,7 +46,7 @@ class CartaoFotos extends StatelessWidget {
 
   Future<void> _tirar(BuildContext context, String pose) async {
     if (!Fotos.disponivel) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('As fotos funcionam no app do celular.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('As fotos funcionam no app do celular.'))));
       return;
     }
     final galeria = await showModalBottomSheet<bool>(
@@ -54,12 +55,8 @@ class CartaoFotos extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(leading: const Icon(Icons.photo_camera_outlined), title: const Text('Tirar foto agora'), onTap: () => Navigator.pop(ctx, false)),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Escolher da galeria'),
-              onTap: () => Navigator.pop(ctx, true),
-            ),
+            ListTile(leading: const Icon(Icons.photo_camera_outlined), title: Text(tr('Tirar foto agora')), onTap: () => Navigator.pop(ctx, false)),
+            ListTile(leading: const Icon(Icons.photo_library_outlined), title: Text(tr('Escolher da galeria')), onTap: () => Navigator.pop(ctx, true)),
           ],
         ),
       ),
@@ -76,7 +73,7 @@ class CartaoFotos extends StatelessWidget {
       if (antigo != null && antigo != nome) await Fotos.apagar(antigo);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não consegui abrir a câmera. Confira a permissão do Realfy.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Não consegui abrir a câmera. Confira a permissão do Realfy.'))));
       }
     }
   }
@@ -92,15 +89,15 @@ class CartaoFotos extends StatelessWidget {
           children: [
             const IconeQuadro(Icons.photo_camera_outlined),
             const SizedBox(width: 12),
-            const Expanded(child: Titulo('Fotos de evolução', size: 18)),
-            Pill(diaDeFoto ? 'hoje é dia de foto' : 'a cada 4 semanas', tom: diaDeFoto ? TomPill.warn : TomPill.normal),
+            Expanded(child: Titulo(tr('Fotos de evolução'), size: 18)),
+            Pill(diaDeFoto ? tr('hoje é dia de foto') : tr('a cada 4 semanas'), tom: diaDeFoto ? TomPill.warn : TomPill.normal),
           ],
         ),
         if (!diaDeFoto)
           Text.rich(
             TextSpan(
               children: [
-                const TextSpan(text: 'Próximas fotos: '),
+                TextSpan(text: tr('Próximas fotos: ')),
                 TextSpan(
                   text: fmtDiaLongo(prox),
                   style: const TextStyle(fontWeight: FontWeight.w800),
@@ -108,7 +105,7 @@ class CartaoFotos extends StatelessWidget {
               ],
             ),
           ),
-        Pequeno(d.fotosArq.isEmpty ? 'Toque em cada quadro para tirar a foto de hoje.' : 'Fotos de hoje. Toque para refazer.', muted: true),
+        Pequeno(d.fotosArq.isEmpty ? tr('Toque em cada quadro para tirar a foto de hoje.') : tr('Fotos de hoje. Toque para refazer.'), muted: true),
         Row(
           children: [
             for (final (pose, rotulo) in Fotos.poses) ...[
@@ -128,23 +125,20 @@ class CartaoFotos extends StatelessWidget {
             ],
           ],
         ),
-        const Pequeno(
-          'Mesma luz, mesmo lugar, de manhã e em jejum. Celular na altura do peito, a uns 2 metros. As fotos ficam só no seu celular.',
-          muted: true,
-        ),
+        Pequeno(tr('Mesma luz, mesmo lugar, de manhã e em jejum. Celular na altura do peito, a uns 2 metros. As fotos ficam só no seu celular.'), muted: true),
         if (datas.length >= 2)
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaComparar(s: s))),
               icon: const Icon(Icons.compare_rounded),
-              label: const Text('Comparar evolução'),
+              label: Text(tr('Comparar evolução')),
             ),
           )
         else if (datas.isNotEmpty)
-          Pequeno('Já tem fotos de ${datas.map(fmtData).join(', ')}. A comparação aparece quando houver fotos de duas datas.', muted: true),
+          Pequeno(tr('Já tem fotos de {0}. A comparação aparece quando houver fotos de duas datas.', [datas.map(fmtData).join(', ')]), muted: true),
         if (d.fotosArq.isEmpty && diaDeFoto && !d.fotos)
-          TextButton(onPressed: () => s.alterar(k, (x) => x.fotos = true), child: const Text('Tirei com a câmera do celular')),
+          TextButton(onPressed: () => s.alterar(k, (x) => x.fotos = true), child: Text(tr('Tirei com a câmera do celular'))),
       ],
     );
   }
@@ -177,12 +171,12 @@ class _TelaCompararState extends State<TelaComparar> {
     final dias = widget.s.dias;
     final semanas = (diffDays(_antes, _depois) / 7).round();
     return Scaffold(
-      appBar: AppBar(title: const Text('Comparar fotos')),
+      appBar: AppBar(title: Text(tr('Comparar fotos'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: espacar([
           Segmentos<String>(opcoes: Fotos.poses, valor: _pose, onChanged: (v) => setState(() => _pose = v)),
-          Row(children: [_seletor('Antes', _antes, (v) => _antes = v), const SizedBox(width: 12), _seletor('Depois', _depois, (v) => _depois = v)]),
+          Row(children: [_seletor(tr('Antes'), _antes, (v) => _antes = v), const SizedBox(width: 12), _seletor(tr('Depois'), _depois, (v) => _depois = v)]),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -195,7 +189,7 @@ class _TelaCompararState extends State<TelaComparar> {
               ),
             ],
           ),
-          if (semanas > 0) Center(child: Pill('$semanas ${semanas == 1 ? 'semana' : 'semanas'} de diferença', tom: TomPill.ok)),
+          if (semanas > 0) Center(child: Pill(tr('{0} {1} de diferença', [semanas, semanas == 1 ? tr('semana') : tr('semanas')]), tom: TomPill.ok)),
           _pesos(dias),
         ], 16),
       ),
@@ -210,6 +204,6 @@ class _TelaCompararState extends State<TelaComparar> {
 
     final a = peso(_antes), b = peso(_depois);
     if (a == null && b == null) return const SizedBox();
-    return Pequeno('Peso mais próximo: ${a ?? '—'} → ${b ?? '—'}', muted: true);
+    return Pequeno(tr('Peso mais próximo: {0} → {1}', [a ?? '—', b ?? '—']), muted: true);
   }
 }

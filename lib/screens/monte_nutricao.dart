@@ -15,6 +15,7 @@ import '../widgets/denuncia.dart';
 import '../widgets/tema.dart';
 import 'coach.dart' show coachUrl;
 import 'premium.dart';
+import '../l10n/tr.dart';
 
 /// Abre o "Monte sua nutrição": a venda se ainda não foi liberado, o plano se já foi.
 void abrirMonteSuaNutricao(BuildContext context, Diario s, String k) {
@@ -36,14 +37,14 @@ class TelaVendaMonteNutricao extends StatelessWidget {
     s: s,
     produto: produtoMonteSuaNutricao,
     icone: Icons.restaurant_menu_rounded,
-    subtitulo: 'A IA monta o seu plano alimentar do mês com as suas metas, o seu orçamento e o que você gosta de comer.',
-    itens: const [
-      (Icons.track_changes_rounded, 'Bate as suas metas', 'Calorias e proteína da sua avaliação; as contas vêm da Tabela TACO.'),
-      (Icons.savings_outlined, 'Comida barata e simples', 'Arroz, feijão, ovos, frango e o que couber no seu bolso.'),
-      (Icons.swap_horiz_rounded, 'Trocas e lista de compras', 'Para variar sem sair da meta e comprar só o necessário.'),
-      (Icons.event_repeat_rounded, '1 plano por mês + 3 ajustes', 'Não gostou de algo? Peça para trocar. Renova todo dia 1º.'),
+    subtitulo: tr('A IA monta o seu plano alimentar do mês com as suas metas, o seu orçamento e o que você gosta de comer.'),
+    itens: [
+      (Icons.track_changes_rounded, tr('Bate as suas metas'), tr('Calorias e proteína da sua avaliação; as contas vêm da Tabela TACO.')),
+      (Icons.savings_outlined, tr('Comida barata e simples'), tr('Arroz, feijão, ovos, frango e o que couber no seu bolso.')),
+      (Icons.swap_horiz_rounded, tr('Trocas e lista de compras'), tr('Para variar sem sair da meta e comprar só o necessário.')),
+      (Icons.event_repeat_rounded, tr('1 plano por mês + 3 ajustes'), tr('Não gostou de algo? Peça para trocar. Renova todo dia 1º.')),
     ],
-    nota: 'Paga uma vez. Gera 1 plano novo por mês, para sempre, nesta conta Google.',
+    nota: tr('Paga uma vez. Gera 1 plano novo por mês, para sempre, nesta conta Google.'),
     liberada: (_) => TelaMonteNutricao(s: s, k: k),
   );
 }
@@ -119,13 +120,13 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
       if (resp.plano != null) {
         s.setPlanoNutricao(resp.plano!);
         if (mounted) setState(() => _formulario = false);
-        _aviso(ajuste == null ? 'Plano do mês pronto!' : 'Plano ajustado.');
+        _aviso(ajuste == null ? tr('Plano do mês pronto!') : tr('Plano ajustado.'));
       }
     } on RespostaNutricaoErro catch (e) {
       if (e.restantes != null) s.setRestantesNutricao(e.restantes);
       _aviso(e.mensagem);
     } catch (e) {
-      _aviso(e is String ? e : 'Não consegui montar o plano agora. Tente de novo.');
+      _aviso(e is String ? e : tr('Não consegui montar o plano agora. Tente de novo.'));
     }
     if (mounted) setState(() => _carregando = false);
   }
@@ -149,13 +150,13 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
         ),
       ),
     );
-    _aviso('${r.nome} registrado hoje (+${r.total.prot.round()} g de proteína).');
+    _aviso(tr('{0} registrado hoje (+{1} g de proteína).', [r.nome, r.total.prot.round()]));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Monte sua nutrição')),
+      appBar: AppBar(title: Text(tr('Monte sua nutrição'))),
       body: ListenableBuilder(
         listenable: s,
         builder: (context, _) {
@@ -166,22 +167,22 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
             corpo = [
               const SizedBox(height: 40),
               const Center(child: CircularProgressIndicator()),
-              const Center(child: Pequeno('Montando o seu plano… pode levar até um minuto.', muted: true)),
+              Center(child: Pequeno(tr('Montando o seu plano… pode levar até um minuto.'), muted: true)),
             ];
           } else if (!_formulario && s.planoNutricao != null) {
             // O plano salvo abre mesmo sem internet; só gerar e ajustar precisam do servidor.
             corpo = _plano(context, PlanoNutricao.fromJson(s.planoNutricao!), podeIA);
           } else if (coachUrl.isEmpty) {
-            corpo = [const Nota('O servidor da IA ainda não foi ligado nesta versão do app.', aviso: true, icone: Icons.cloud_off_rounded)];
+            corpo = [Nota(tr('O servidor da IA ainda não foi ligado nesta versão do app.'), aviso: true, icone: Icons.cloud_off_rounded)];
           } else if (rx == null) {
-            corpo = [const Nota('Faça a avaliação inicial primeiro: é dela que saem as suas metas de calorias e proteína.', aviso: true)];
+            corpo = [Nota(tr('Faça a avaliação inicial primeiro: é dela que saem as suas metas de calorias e proteína.'), aviso: true)];
           } else if (cred == null) {
             corpo = [
-              const Nota('Nesta versão de teste, gerar o plano com IA precisa do código de acesso do servidor.', icone: Icons.science_outlined),
+              Nota(tr('Nesta versão de teste, gerar o plano com IA precisa do código de acesso do servidor.'), icone: Icons.science_outlined),
               FilledButton.icon(
                 onPressed: () => pedirCodigoAcesso(context, s),
                 icon: const Icon(Icons.key_rounded),
-                label: const Text('Tenho um código de acesso'),
+                label: Text(tr('Tenho um código de acesso')),
               ),
             ];
           } else {
@@ -196,7 +197,7 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
   String? get _saldoTxt {
     final r = s.restantesNutricao;
     if (r == null) return null;
-    return 'Neste mês: ${r['gerar']} plano(s) novo(s) e ${r['ajustar']} ajuste(s) restantes.';
+    return tr('Neste mês: {0} plano(s) novo(s) e {1} ajuste(s) restantes.', [r['gerar'], r['ajustar']]);
   }
 
   List<Widget> _form(BuildContext context) {
@@ -207,12 +208,12 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
         cor: context.cores.accentSoft,
         gap: 4,
         children: [
-          const Sobre('Suas metas (da avaliação)'),
-          Titulo('${metas['kcal']} kcal · ${metas['prot']} g de proteína', size: 20),
-          Pequeno('${metas['objetivo']}. Para mudar as metas, refaça a avaliação no Perfil.', muted: true),
+          Sobre(tr('Suas metas (da avaliação)')),
+          Titulo(tr('{0} kcal · {1} g de proteína', [metas['kcal'], metas['prot']]), size: 20),
+          Pequeno(tr('{0}. Para mudar as metas, refaça a avaliação no Perfil.', [metas['objetivo']]), muted: true),
         ],
       ),
-      const Secao('Refeições por dia'),
+      Secao(tr('Refeições por dia')),
       SegmentedButton<int>(
         segments: [
           for (final n in [3, 4, 5, 6]) ButtonSegment(value: n, label: Text('$n')),
@@ -220,12 +221,12 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
         selected: {_refeicoes},
         onSelectionChanged: (v) => setState(() => _refeicoes = v.first),
       ),
-      const Secao('Orçamento'),
+      Secao(tr('Orçamento')),
       SegmentedButton<String>(
-        segments: const [
-          ButtonSegment(value: 'apertado', label: Text('Apertado')),
-          ButtonSegment(value: 'medio', label: Text('Médio')),
-          ButtonSegment(value: 'livre', label: Text('Livre')),
+        segments: [
+          ButtonSegment(value: 'apertado', label: Text(tr('Apertado'))),
+          ButtonSegment(value: 'medio', label: Text(tr('Médio'))),
+          ButtonSegment(value: 'livre', label: Text(tr('Livre'))),
         ],
         selected: {_orcamento},
         onSelectionChanged: (v) => setState(() => _orcamento = v.first),
@@ -234,28 +235,28 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
         controller: _gosta,
         maxLength: 300,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(labelText: 'O que você gosta de comer', hintText: 'Ex.: ovos, frango, arroz, banana'),
+        decoration: InputDecoration(labelText: tr('O que você gosta de comer'), hintText: tr('Ex.: ovos, frango, arroz, banana')),
       ),
       TextField(
         controller: _evita,
         maxLength: 300,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(labelText: 'O que você não come', hintText: 'Ex.: peixe, fígado'),
+        decoration: InputDecoration(labelText: tr('O que você não come'), hintText: tr('Ex.: peixe, fígado')),
       ),
       TextField(
         controller: _restricoes,
         maxLength: 300,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(labelText: 'Restrições ou saúde (opcional)', hintText: 'Ex.: intolerância à lactose, sem panela de pressão'),
+        decoration: InputDecoration(labelText: tr('Restrições ou saúde (opcional)'), hintText: tr('Ex.: intolerância à lactose, sem panela de pressão')),
       ),
       if (_saldoTxt != null) Pequeno(_saldoTxt!, muted: true),
       FilledButton.icon(
         onPressed: podeGerar ? () => _pedir() : null,
         icon: const Icon(Icons.auto_awesome_rounded),
-        label: Text(podeGerar ? 'Gerar meu plano do mês' : 'Plano do mês já gerado (renova dia 1º)'),
+        label: Text(podeGerar ? tr('Gerar meu plano do mês') : tr('Plano do mês já gerado (renova dia 1º)')),
       ),
-      if (s.planoNutricao != null) TextButton(onPressed: () => setState(() => _formulario = false), child: const Text('Voltar para o meu plano')),
-      Pequeno('Tem doença, está grávida ou toma remédio? Confirme o plano com um nutricionista ou médico presencial.', muted: true),
+      if (s.planoNutricao != null) TextButton(onPressed: () => setState(() => _formulario = false), child: Text(tr('Voltar para o meu plano'))),
+      Pequeno(tr('Tem doença, está grávida ou toma remédio? Confirme o plano com um nutricionista ou médico presencial.'), muted: true),
     ];
   }
 
@@ -267,9 +268,18 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
         cor: c.accentSoft,
         gap: 6,
         children: [
-          Sobre('Plano do mês${s.planoNutricaoEm != null ? ' · gerado em ${fmtData(s.planoNutricaoEm!)}' : ''}'),
-          Titulo('${t.kcal.round()} kcal · ${t.prot.round()} g de proteína', size: 20),
-          Pequeno('${r != null ? 'Meta: ${r.kcal} kcal · ${r.protMin}–${r.protMax} g. ' : ''}Contas pela Tabela TACO (valores aproximados).', muted: true),
+          Sobre(
+            tr('Plano do mês{0}', [
+              s.planoNutricaoEm != null ? tr(' · gerado em {0}', [fmtData(s.planoNutricaoEm!)]) : '',
+            ]),
+          ),
+          Titulo(tr('{0} kcal · {1} g de proteína', [t.kcal.round(), t.prot.round()]), size: 20),
+          Pequeno(
+            tr('{0}Contas pela Tabela TACO (valores aproximados).', [
+              r != null ? tr('Meta: {0} kcal · {1}–{2} g. ', [r.kcal, r.protMin, r.protMax]) : '',
+            ]),
+            muted: true,
+          ),
           if (p.resumo.isNotEmpty) Pequeno(p.resumo),
         ],
       ),
@@ -300,24 +310,24 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
               ),
             Align(
               alignment: Alignment.centerLeft,
-              child: TextButton.icon(onPressed: () => _registrar(ref), icon: const Icon(Icons.add_rounded), label: const Text('Comi isso hoje')),
+              child: TextButton.icon(onPressed: () => _registrar(ref), icon: const Icon(Icons.add_rounded), label: Text(tr('Comi isso hoje'))),
             ),
           ],
         ),
       if (p.trocas.isNotEmpty) ...[
-        const Secao('Trocas equivalentes'),
+        Secao(tr('Trocas equivalentes')),
         Cartao(gap: 6, children: [for (final x in p.trocas) Pequeno('•  $x')]),
       ],
       if (p.listaCompras.isNotEmpty) ...[
         Secao(
-          'Lista de compras (7 dias)',
+          tr('Lista de compras (7 dias)'),
           acao: TextButton.icon(
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: p.listaComprasTexto));
-              _aviso('Lista copiada.');
+              _aviso(tr('Lista copiada.'));
             },
             icon: const Icon(Icons.copy_rounded, size: 18),
-            label: const Text('Copiar'),
+            label: Text(tr('Copiar')),
           ),
         ),
         Cartao(
@@ -334,21 +344,21 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
         ),
       ],
       if (p.dicas.isNotEmpty) ...[
-        const Secao('Dicas'),
+        Secao(tr('Dicas')),
         Cartao(gap: 6, children: [for (final x in p.dicas) Pequeno('•  $x')]),
       ],
       if (_saldoTxt != null) Pequeno(_saldoTxt!, muted: true),
       OutlinedButton.icon(
         onPressed: podeIA && (rest?['ajustar'] ?? 1) > 0 ? _ajustar : null,
         icon: const Icon(Icons.tune_rounded),
-        label: const Text('Pedir um ajuste'),
+        label: Text(tr('Pedir um ajuste')),
       ),
       TextButton.icon(
         onPressed: podeIA ? () => setState(() => _formulario = true) : null,
         icon: const Icon(Icons.refresh_rounded),
-        label: const Text('Gerar um plano novo'),
+        label: Text(tr('Gerar um plano novo')),
       ),
-      Pequeno('Tem doença, está grávida ou toma remédio? Confirme o plano com um nutricionista ou médico presencial.', muted: true),
+      Pequeno(tr('Tem doença, está grávida ou toma remédio? Confirme o plano com um nutricionista ou médico presencial.'), muted: true),
       // Regra da Google Play: o conteúdo gerado pela IA pode ser denunciado sem sair do app.
       Align(
         alignment: Alignment.centerLeft,
@@ -356,7 +366,7 @@ class _TelaMonteNutricaoState extends State<TelaMonteNutricao> {
           style: TextButton.styleFrom(foregroundColor: c.muted),
           onPressed: () => denunciarRespostaIA(context, credencial: s.credencial('nutricao'), onde: 'nutricao', resposta: jsonEncode(s.planoNutricao)),
           icon: const Icon(Icons.flag_outlined, size: 18),
-          label: const Text('Denunciar este plano'),
+          label: Text(tr('Denunciar este plano')),
         ),
       ),
     ];
@@ -386,16 +396,16 @@ class _FolhaAjusteState extends State<_FolhaAjuste> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: espacar([
-        const Titulo('O que quer mudar?', size: 22),
+        Titulo(tr('O que quer mudar?'), size: 22),
         TextField(
           controller: _ctrl,
           autofocus: true,
           maxLength: 300,
           maxLines: 3,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: 'Ex.: troque o peixe do jantar por frango; café da manhã mais rápido'),
+          decoration: InputDecoration(hintText: tr('Ex.: troque o peixe do jantar por frango; café da manhã mais rápido')),
         ),
-        FilledButton(onPressed: () => Navigator.pop(context, _ctrl.text.trim()), child: const Text('Ajustar o plano')),
+        FilledButton(onPressed: () => Navigator.pop(context, _ctrl.text.trim()), child: Text(tr('Ajustar o plano'))),
       ], 14),
     ),
   );

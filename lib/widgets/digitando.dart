@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'tema.dart';
+import '../l10n/tr.dart';
 
 /// Depois desse tempo sem resposta, o balão de "digitando…" vira um
 /// esqueleto (skeleton) da resposta, para mostrar que ela está sendo montada.
@@ -61,7 +62,7 @@ class _BalaoDigitandoState extends State<BalaoDigitando> with SingleTickerProvid
     final largura = MediaQuery.sizeOf(context).width * .8;
     return Semantics(
       liveRegion: true,
-      label: _skeleton ? 'Coach montando a resposta' : 'Coach digitando',
+      label: _skeleton ? tr('Coach montando a resposta') : tr('Coach digitando'),
       child: ExcludeSemantics(
         child: Align(
           alignment: Alignment.centerLeft,
@@ -101,10 +102,7 @@ class _BalaoDigitandoState extends State<BalaoDigitando> with SingleTickerProvid
             child: Container(
               width: 8,
               height: 8,
-              decoration: BoxDecoration(
-                color: Color.lerp(c.muted, c.accent, _pulo(_anim.value, i)),
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: Color.lerp(c.muted, c.accent, _pulo(_anim.value, i)), shape: BoxShape.circle),
             ),
           ),
       ],
@@ -124,11 +122,7 @@ class _BalaoDigitandoState extends State<BalaoDigitando> with SingleTickerProvid
           height: 11,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6),
-            gradient: LinearGradient(
-              begin: Alignment(x - .6, 0),
-              end: Alignment(x + .6, 0),
-              colors: [c.line, brilho, c.line],
-            ),
+            gradient: LinearGradient(begin: Alignment(x - .6, 0), end: Alignment(x + .6, 0), colors: [c.line, brilho, c.line]),
           ),
         ),
       );
@@ -142,7 +136,7 @@ class _BalaoDigitandoState extends State<BalaoDigitando> with SingleTickerProvid
           barra(.92),
           barra(.6),
           const SizedBox(height: 2),
-          Text('Montando a resposta…', style: TextStyle(color: c.muted, fontSize: 12)),
+          Text(tr('Montando a resposta…'), style: TextStyle(color: c.muted, fontSize: 12)),
         ],
       );
     },

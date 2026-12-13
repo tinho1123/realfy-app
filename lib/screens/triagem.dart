@@ -7,6 +7,7 @@ import '../state/diario.dart';
 import '../util/datas.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
+import '../l10n/tr.dart';
 
 /// Avaliação inicial: objetivo, corpo, rotina e saúde. No fim mostra o plano calculado.
 class Triagem extends StatefulWidget {
@@ -96,7 +97,7 @@ class _TriagemState extends State<Triagem> {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.arrow_back_rounded),
-                    tooltip: 'Voltar',
+                    tooltip: tr('Voltar'),
                     onPressed: _i == 0 ? (widget.aoConcluir != null && _antes != null ? () => Navigator.maybePop(context) : null) : () => _ir(_i - 1),
                   ),
                   Expanded(child: Barra((_i + 1) / _passos, altura: 6)),
@@ -125,7 +126,7 @@ class _TriagemState extends State<Triagem> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: !_valido ? null : (ultimo ? _concluir : () => _ir(_i + 1)),
-                  child: Text(ultimo ? 'Começar meu plano' : (_i == _passos - 2 ? 'Ver meu plano' : 'Continuar')),
+                  child: Text(ultimo ? tr('Começar meu plano') : (_i == _passos - 2 ? tr('Ver meu plano') : tr('Continuar'))),
                 ),
               ),
             ),
@@ -176,32 +177,33 @@ class _TriagemState extends State<Triagem> {
         ),
       );
 
-  Widget _objetivoPg(Cores c) => _pagina(c, 'Qual é o seu objetivo?', 'O treino, as repetições, o cardio e a alimentação mudam conforme o que você quer.', [
-    _opcao(
-      c,
-      icone: Icons.fitness_center_rounded,
-      titulo: 'Ganhar massa muscular',
-      texto: 'Mais músculo e força. Séries de 8 a 12 repetições e um pouco mais de comida.',
-      sel: _objetivo == 'massa',
-      onTap: () => _objetivo = 'massa',
-    ),
-    _opcao(
-      c,
-      icone: Icons.local_fire_department_rounded,
-      titulo: 'Perder gordura',
-      texto: 'Emagrecer mantendo os músculos. Mais repetições, mais cardio e déficit calórico.',
-      sel: _objetivo == 'emagrecer',
-      onTap: () => _objetivo = 'emagrecer',
-    ),
-    _opcao(
-      c,
-      icone: Icons.favorite_rounded,
-      titulo: 'Saúde e disposição',
-      texto: 'Mais energia, coração forte e menos dores. Treino moderado e constante.',
-      sel: _objetivo == 'saude',
-      onTap: () => _objetivo = 'saude',
-    ),
-  ]);
+  Widget _objetivoPg(Cores c) =>
+      _pagina(c, tr('Qual é o seu objetivo?'), tr('O treino, as repetições, o cardio e a alimentação mudam conforme o que você quer.'), [
+        _opcao(
+          c,
+          icone: Icons.fitness_center_rounded,
+          titulo: tr('Ganhar massa muscular'),
+          texto: tr('Mais músculo e força. Séries de 8 a 12 repetições e um pouco mais de comida.'),
+          sel: _objetivo == 'massa',
+          onTap: () => _objetivo = 'massa',
+        ),
+        _opcao(
+          c,
+          icone: Icons.local_fire_department_rounded,
+          titulo: tr('Perder gordura'),
+          texto: tr('Emagrecer mantendo os músculos. Mais repetições, mais cardio e déficit calórico.'),
+          sel: _objetivo == 'emagrecer',
+          onTap: () => _objetivo = 'emagrecer',
+        ),
+        _opcao(
+          c,
+          icone: Icons.favorite_rounded,
+          titulo: tr('Saúde e disposição'),
+          texto: tr('Mais energia, coração forte e menos dores. Treino moderado e constante.'),
+          sel: _objetivo == 'saude',
+          onTap: () => _objetivo = 'saude',
+        ),
+      ]);
 
   Widget _campo(TextEditingController t, String rotulo, String sufixo, {bool decimal = false}) => TextField(
     controller: t,
@@ -211,60 +213,60 @@ class _TriagemState extends State<Triagem> {
     decoration: InputDecoration(labelText: rotulo, suffixText: sufixo),
   );
 
-  Widget _corpoPg(Cores c) => _pagina(c, 'Sobre você', 'Usamos esses dados para calcular calorias, proteína e o ponto de partida do treino.', [
-    Segmentos(opcoes: const [('m', 'Homem'), ('f', 'Mulher')], valor: _sexo, onChanged: (v) => setState(() => _sexo = v)),
-    _campo(_idade, 'Idade', 'anos'),
+  Widget _corpoPg(Cores c) => _pagina(c, tr('Sobre você'), tr('Usamos esses dados para calcular calorias, proteína e o ponto de partida do treino.'), [
+    Segmentos(opcoes: [('m', tr('Homem')), ('f', tr('Mulher'))], valor: _sexo, onChanged: (v) => setState(() => _sexo = v)),
+    _campo(_idade, tr('Idade'), 'anos'),
     Row(
       children: [
-        Expanded(child: _campo(_peso, 'Peso', 'kg', decimal: true)),
+        Expanded(child: _campo(_peso, tr('Peso'), 'kg', decimal: true)),
         const SizedBox(width: 12),
-        Expanded(child: _campo(_altura, 'Altura', 'cm')),
+        Expanded(child: _campo(_altura, tr('Altura'), 'cm')),
       ],
     ),
-    if ((_idadeV ?? 18) < 18) const Nota('Menores de 18 anos devem treinar com acompanhamento de um profissional.', aviso: true),
+    if ((_idadeV ?? 18) < 18) Nota(tr('Menores de 18 anos devem treinar com acompanhamento de um profissional.'), aviso: true),
     if (!_corpoOk && _idade.text.isNotEmpty && _peso.text.isNotEmpty && _altura.text.isNotEmpty)
-      const Pequeno('Confira os valores: idade de 14 a 90, peso de 30 a 250 kg e altura de 120 a 230 cm.', muted: true),
+      Pequeno(tr('Confira os valores: idade de 14 a 90, peso de 30 a 250 kg e altura de 120 a 230 cm.'), muted: true),
   ]);
 
-  Widget _rotinaPg(Cores c) => _pagina(c, 'Sua rotina', 'Assim o plano cabe na sua semana e começa no nível certo.', [
-    const Secao('Experiência com musculação'),
-    _opcao(c, icone: Icons.emoji_people_rounded, titulo: 'Nunca treinei', texto: 'Começo do zero', sel: _exp == 'nunca', onTap: () => _exp = 'nunca'),
+  Widget _rotinaPg(Cores c) => _pagina(c, tr('Sua rotina'), tr('Assim o plano cabe na sua semana e começa no nível certo.'), [
+    Secao(tr('Experiência com musculação')),
+    _opcao(c, icone: Icons.emoji_people_rounded, titulo: tr('Nunca treinei'), texto: tr('Começo do zero'), sel: _exp == 'nunca', onTap: () => _exp = 'nunca'),
     _opcao(
       c,
       icone: Icons.directions_walk_rounded,
-      titulo: 'Menos de 6 meses',
-      texto: 'Já conheço alguns aparelhos',
+      titulo: tr('Menos de 6 meses'),
+      texto: tr('Já conheço alguns aparelhos'),
       sel: _exp == 'iniciante',
       onTap: () => _exp = 'iniciante',
     ),
     _opcao(
       c,
       icone: Icons.directions_run_rounded,
-      titulo: '6 meses ou mais',
-      texto: 'Treino com regularidade',
+      titulo: tr('6 meses ou mais'),
+      texto: tr('Treino com regularidade'),
       sel: _exp == 'intermediario',
       onTap: () => _exp = 'intermediario',
     ),
     const SizedBox(height: 6),
-    const Secao('Onde você vai treinar?'),
-    Segmentos(opcoes: const [('academia', 'Academia'), ('casa', 'Em casa')], valor: _local, onChanged: (v) => setState(() => _local = v)),
+    Secao(tr('Onde você vai treinar?')),
+    Segmentos(opcoes: [('academia', tr('Academia')), ('casa', tr('Em casa'))], valor: _local, onChanged: (v) => setState(() => _local = v)),
     Pequeno(
       _local == 'casa'
-          ? 'Em casa, sem equipamento: peso do corpo, uma mochila com livros e garrafas de água. Nada de barra ou apoio improvisado.'
-          : 'Treinos com aparelhos, halteres e barras. Nos dias em que não der para ir, dá para trocar por um treino em casa.',
+          ? tr('Em casa, sem equipamento: peso do corpo, uma mochila com livros e garrafas de água. Nada de barra ou apoio improvisado.')
+          : tr('Treinos com aparelhos, halteres e barras. Nos dias em que não der para ir, dá para trocar por um treino em casa.'),
       muted: true,
     ),
     const SizedBox(height: 6),
-    const Secao('Quantos dias por semana você pode treinar?'),
+    Secao(tr('Quantos dias por semana você pode treinar?')),
     Wrap(
       spacing: 8,
       children: [for (var d = 2; d <= 6; d++) ChoiceChip(label: Text('$d dias'), selected: _dias == d, onSelected: (_) => setState(() => _dias = d))],
     ),
     Pequeno(_resumoDias(_dias), muted: true),
     const SizedBox(height: 6),
-    const Secao('Fora do treino, seu dia é…'),
+    Secao(tr('Fora do treino, seu dia é…')),
     Segmentos(
-      opcoes: const [('sentado', 'Sentado'), ('em_pe', 'Em pé'), ('ativo', 'Ativo')],
+      opcoes: [('sentado', tr('Sentado')), ('em_pe', tr('Em pé')), ('ativo', tr('Ativo'))],
       valor: _atividade,
       onChanged: (v) => setState(() => _atividade = v),
     ),
@@ -272,34 +274,39 @@ class _TriagemState extends State<Triagem> {
 
   String _resumoDias(int d) {
     final s = semanaPara(d, casa: _local == 'casa'), m = s.values.where(isMusc).length, cd = s.values.where((t) => t == 'cardio').length;
-    return '$m dias de musculação${cd > 0 ? ' e $cd de cardio' : ''}. Para começar, musculação fica em até 3 dias: assim o corpo recupera entre os treinos.';
+    return tr('{0} dias de musculação{1}. Para começar, musculação fica em até 3 dias: assim o corpo recupera entre os treinos.', [
+      m,
+      cd > 0 ? tr(' e {0} de cardio', [cd]) : '',
+    ]);
   }
 
   Widget _saudePg(Cores c) =>
-      _pagina(c, 'Sua saúde', 'Perguntas rápidas de segurança, usadas por profissionais antes de começar um treino. Responda com sinceridade.', [
+      _pagina(c, tr('Sua saúde'), tr('Perguntas rápidas de segurança, usadas por profissionais antes de começar um treino. Responda com sinceridade.'), [
         for (var i = 0; i < _nPerguntas; i++)
           Cartao(
             padding: const EdgeInsets.all(14),
             children: [
               Text(i < perguntasSaude.length ? perguntasSaude[i] : perguntaGestante, style: TextStyle(fontSize: 15, height: 1.35, color: c.ink)),
-              Segmentos<bool?>(opcoes: const [(false, 'Não'), (true, 'Sim')], valor: _saude[i], onChanged: (v) => setState(() => _saude[i] = v)),
+              Segmentos<bool?>(opcoes: [(false, tr('Não')), (true, tr('Sim'))], valor: _saude[i], onChanged: (v) => setState(() => _saude[i] = v)),
             ],
           ),
       ]);
 
   Widget _resultadoPg(Cores c) {
     final p = _perfil, r = prescrever(p);
-    const dn = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-    return _pagina(c, 'Seu plano está pronto', '${nomesObjetivo[p.objetivo]} · ${p.dias} dias por semana${p.emCasa ? ' · em casa' : ''}', [
+    final dn = [tr('Dom'), tr('Seg'), tr('Ter'), tr('Qua'), tr('Qui'), tr('Sex'), tr('Sáb')];
+    return _pagina(c, tr('Seu plano está pronto'), tr('{0} · {1} dias por semana{2}', [nomesObjetivo[p.objetivo], p.dias, p.emCasa ? tr(' · em casa') : '']), [
       if (r.liberacao)
-        const Nota(
-          'Você respondeu "sim" em alguma pergunta de saúde. Antes de treinar, passe por um médico e leve este plano. Até lá, o app deixa o treino no nível mais leve: poucas séries e longe da falha.',
+        Nota(
+          tr(
+            'Você respondeu "sim" em alguma pergunta de saúde. Antes de treinar, passe por um médico e leve este plano. Até lá, o app deixa o treino no nível mais leve: poucas séries e longe da falha.',
+          ),
           aviso: true,
           icone: Icons.medical_services_outlined,
         ),
       Cartao(
         children: [
-          const Titulo('Sua semana', size: 17),
+          Titulo(tr('Sua semana'), size: 17),
           Row(
             children: [
               for (var i = 1; i <= 7; i++)
@@ -310,42 +317,56 @@ class _TriagemState extends State<Triagem> {
       ),
       Cartao(
         children: [
-          const Titulo('Musculação', size: 17),
+          Titulo(tr('Musculação'), size: 17),
           Linha3([
-            Metrica(icone: Icons.repeat_rounded, valor: '${r.series}', rotulo: 'séries'),
-            Metrica(icone: Icons.tag_rounded, valor: '${r.repMin}–${r.repMax}', rotulo: 'repetições'),
-            Metrica(icone: Icons.timer_outlined, valor: r.objetivo == 'massa' ? '90s–2m' : r.descansoTxt, rotulo: 'descanso'),
+            Metrica(icone: Icons.repeat_rounded, valor: '${r.series}', rotulo: tr('séries')),
+            Metrica(icone: Icons.tag_rounded, valor: '${r.repMin}–${r.repMax}', rotulo: tr('repetições')),
+            Metrica(icone: Icons.timer_outlined, valor: r.objetivo == 'massa' ? '90s–2m' : r.descansoTxt, rotulo: tr('descanso')),
           ]),
           if (r.iniciante)
-            Pequeno('Nas 2 primeiras semanas, ${r.series - 1 < 2 ? 2 : r.series - 1} séries por exercício para o corpo se adaptar.', muted: true),
+            Pequeno(tr('Nas 2 primeiras semanas, {0} séries por exercício para o corpo se adaptar.', [r.series - 1 < 2 ? 2 : r.series - 1]), muted: true),
           Pequeno(
             p.emCasa
-                ? 'Treinos em casa sem equipamento (Casa A, B e C). Cada exercício tem a sua faixa de repetições; quando você bater o topo, o app sugere a versão mais difícil ou mais peso na mochila.'
-                : 'O peso de cada exercício é calculado no primeiro treino: você faz uma série de teste e o app acha a carga certa para você. Depois ele sobe a carga quando você bater o topo da faixa.',
+                ? tr(
+                    'Treinos em casa sem equipamento (Casa A, B e C). Cada exercício tem a sua faixa de repetições; quando você bater o topo, o app sugere a versão mais difícil ou mais peso na mochila.',
+                  )
+                : tr(
+                    'O peso de cada exercício é calculado no primeiro treino: você faz uma série de teste e o app acha a carga certa para você. Depois ele sobe a carga quando você bater o topo da faixa.',
+                  ),
             muted: true,
           ),
         ],
       ),
       Cartao(
         children: [
-          const Titulo('Cardio', size: 17),
+          Titulo(tr('Cardio'), size: 17),
           Text(
             r.diasCardio > 0
-                ? '${r.diasCardio}× por semana, ${r.cardioMin} a ${r.cardioMax} min, num ritmo em que dá para conversar.'
-                : 'Nos dias de musculação, ${p.objetivo == 'emagrecer' ? '15 a 20' : '10'} min de ${p.emCasa ? 'caminhada rápida' : 'esteira ou bike'} no fim do treino.',
+                ? tr('{0}× por semana, {1} a {2} min, num ritmo em que dá para conversar.', [r.diasCardio, r.cardioMin, r.cardioMax])
+                : tr('Nos dias de musculação, {0} min de {1} no fim do treino.', [
+                    p.objetivo == 'emagrecer' ? '15 a 20' : '10',
+                    p.emCasa ? tr('caminhada rápida') : tr('esteira ou bike'),
+                  ]),
           ),
         ],
       ),
       Cartao(
         children: [
-          const Titulo('Alimentação', size: 17),
+          Titulo(tr('Alimentação'), size: 17),
           Linha3([
-            Metrica(icone: Icons.local_fire_department_outlined, valor: '${r.kcal}', rotulo: 'kcal por dia'),
-            Metrica(icone: Icons.egg_alt_outlined, valor: '${r.protMin}–${r.protMax}', rotulo: 'g de proteína'),
-            Metrica(icone: Icons.water_drop_outlined, valor: fmtKg(r.aguaL), rotulo: 'litros de água'),
+            Metrica(icone: Icons.local_fire_department_outlined, valor: '${r.kcal}', rotulo: tr('kcal por dia')),
+            Metrica(icone: Icons.egg_alt_outlined, valor: '${r.protMin}–${r.protMax}', rotulo: tr('g de proteína')),
+            Metrica(icone: Icons.water_drop_outlined, valor: fmtKg(r.aguaL), rotulo: tr('litros de água')),
           ]),
           Pequeno(
-            'IMC ${r.imc.toStringAsFixed(1).replaceAll('.', ',')} (${r.imcTxt}). Calorias estimadas pela fórmula de Mifflin-St Jeor${p.objetivo == 'massa' ? ' com 10% a mais' : (p.objetivo == 'emagrecer' ? ' com 20% a menos' : '')}. É uma estimativa: ajuste pelo seu peso nas próximas semanas. Para um plano alimentar completo, procure um nutricionista.',
+            tr(
+              'IMC {0} ({1}). Calorias estimadas pela fórmula de Mifflin-St Jeor{2}. É uma estimativa: ajuste pelo seu peso nas próximas semanas. Para um plano alimentar completo, procure um nutricionista.',
+              [
+                r.imc.toStringAsFixed(1).dec,
+                r.imcTxt,
+                p.objetivo == 'massa' ? tr(' com 10% a mais') : (p.objetivo == 'emagrecer' ? tr(' com 20% a menos') : ''),
+              ],
+            ),
             muted: true,
           ),
         ],

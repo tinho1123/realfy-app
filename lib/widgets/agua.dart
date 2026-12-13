@@ -4,6 +4,7 @@ import '../logic/agua.dart';
 import '../state/diario.dart';
 import 'comuns.dart';
 import 'tema.dart';
+import '../l10n/tr.dart';
 
 /// Controle de água do dia: quanto já bebeu, a meta e botões de +1 copo / +1 garrafa.
 class CartaoAgua extends StatelessWidget {
@@ -27,19 +28,19 @@ class CartaoAgua extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Sobre('Água hoje'),
+                  Sobre(tr('Água hoje')),
                   const SizedBox(height: 2),
                   Titulo('${fmtLitros(ml)} de ${fmtLitros(meta)}', size: 20),
                   const SizedBox(height: 2),
                   Pequeno(
-                    faltaCopos > 0 ? 'Faltam $faltaCopos ${faltaCopos == 1 ? 'copo' : 'copos'} de 250 ml' : 'Meta batida!',
+                    faltaCopos > 0 ? tr('Faltam {0} {1} de 250 ml', [faltaCopos, faltaCopos == 1 ? tr('copo') : tr('copos')]) : tr('Meta batida!'),
                     muted: true,
                   ),
                 ],
               ),
             ),
             IconButton(
-              tooltip: 'Tirar 1 copo',
+              tooltip: tr('Tirar 1 copo'),
               onPressed: ml > 0 ? () => _somar(-copoMl) : null,
               icon: Icon(Icons.remove_circle_outline_rounded, color: c.muted),
             ),
@@ -52,23 +53,15 @@ class CartaoAgua extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
-                onPressed: () => _somar(copoMl),
-                icon: const Icon(Icons.local_drink_outlined, size: 18),
-                label: const Text('+1 copo'),
-              ),
+              child: FilledButton.icon(onPressed: () => _somar(copoMl), icon: const Icon(Icons.local_drink_outlined, size: 18), label: Text(tr('+1 copo'))),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => _somar(500),
-                icon: const Icon(Icons.water_drop_outlined, size: 18),
-                label: const Text('+500 ml'),
-              ),
+              child: OutlinedButton.icon(onPressed: () => _somar(500), icon: const Icon(Icons.water_drop_outlined, size: 18), label: Text(tr('+500 ml'))),
             ),
           ],
         ),
-        const Pequeno('Meta: 35 ml por kg do seu peso, mais 500 ml em dia de treino. Chá, café e suco também contam.', muted: true),
+        Pequeno(tr('Meta: 35 ml por kg do seu peso, mais 500 ml em dia de treino. Chá, café e suco também contam.'), muted: true),
       ],
     );
   }

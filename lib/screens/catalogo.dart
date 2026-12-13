@@ -10,6 +10,7 @@ import '../widgets/musculos.dart';
 import '../widgets/tema.dart';
 import '../widgets/video_exercicio.dart';
 import 'sessao_treino.dart' show passosDe;
+import '../l10n/tr.dart';
 
 /// Grupos musculares do catálogo e os músculos de cada um (chaves de widgets/musculos.dart).
 const gruposMusculares = <String, List<String>>{
@@ -104,24 +105,24 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
     }).toList();
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.escolher ? 'Adicionar exercício' : 'Catálogo de exercícios', style: const TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(widget.escolher ? tr('Adicionar exercício') : tr('Catálogo de exercícios'), style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: [
           TextField(
-            decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: 'Buscar exercício, músculo ou equipamento'),
+            decoration: InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: tr('Buscar exercício, músculo ou equipamento')),
             onChanged: (t) => setState(() => _busca = t),
           ),
           const SizedBox(height: 12),
           Segmentos(
-            opcoes: const [('todos', 'Todos'), ('academia', 'Academia'), ('casa', 'Em casa')],
+            opcoes: [('todos', tr('Todos')), ('academia', tr('Academia')), ('casa', tr('Em casa'))],
             valor: _local,
             onChanged: (v) => setState(() => _local = v),
           ),
           if (_local == 'casa') ...[
             const SizedBox(height: 8),
-            const Pequeno('Sem equipamento: peso do corpo, mochila com livros e garrafas de água.', muted: true),
+            Pequeno(tr('Sem equipamento: peso do corpo, mochila com livros e garrafas de água.'), muted: true),
           ],
           const SizedBox(height: 12),
           SizedBox(
@@ -132,7 +133,11 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
                 for (final g in [null, ...gruposMusculares.keys])
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(label: Text(g ?? 'Todos (${todos.length})'), selected: _grupo == g, onSelected: (_) => setState(() => _grupo = g)),
+                    child: ChoiceChip(
+                      label: Text(g ?? tr('Todos ({0})', [todos.length])),
+                      selected: _grupo == g,
+                      onSelected: (_) => setState(() => _grupo = g),
+                    ),
                   ),
               ],
             ),
@@ -140,8 +145,8 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
           const SizedBox(height: 12),
           Pequeno(
             lista.isEmpty
-                ? 'Nenhum exercício encontrado.'
-                : '${lista.length} ${lista.length == 1 ? 'exercício' : 'exercícios'}${_local == 'casa' ? ' em casa' : (_local == 'academia' ? ' na academia' : '')}${_grupo != null ? ' que trabalham $_grupo como músculo principal' : ''}',
+                ? tr('Nenhum exercício encontrado.')
+                : '${lista.length} ${lista.length == 1 ? tr('exercício') : tr('exercícios')}${_local == 'casa' ? tr(' em casa') : (_local == 'academia' ? tr(' na academia') : '')}${_grupo != null ? tr(' que trabalham {0} como músculo principal', [_grupo]) : ''}',
             muted: true,
           ),
           const SizedBox(height: 8),
@@ -167,10 +172,10 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
                       if (!widget.escolher)
                         Icon(Icons.chevron_right, color: c.muted)
                       else if (widget.jaEscolhidos.contains(x.v.id))
-                        const Pill('já está no treino', tom: TomPill.ok)
+                        Pill(tr('já está no treino'), tom: TomPill.ok)
                       else ...[
                         IconButton(
-                          tooltip: 'Ver como fazer',
+                          tooltip: tr('Ver como fazer'),
                           icon: Icon(Icons.info_outline_rounded, color: c.muted),
                           onPressed: () => Navigator.push(
                             context,
@@ -225,10 +230,10 @@ class TelaExercicioCatalogo extends StatelessWidget {
               children: [
                 Pill(equipamento(x.v)),
                 Pill('${nomeTipo(x.treino)} · ${plano.treinos[x.treino]!.sub}'),
-                if (uv != null) Pill('última vez ${fmtData(uv.k)}', tom: TomPill.ok),
+                if (uv != null) Pill(tr('última vez {0}', [fmtData(uv.k)]), tom: TomPill.ok),
               ],
             ),
-            ParPoses(x.poses[0], 'Início', x.poses[1], x.poses[1] == 'plankBad' ? 'Errado: quadril caído' : 'Fim'),
+            ParPoses(x.poses[0], tr('Início'), x.poses[1], x.poses[1] == 'plankBad' ? tr('Errado: quadril caído') : tr('Fim')),
             Cartao(
               gap: 10,
               children: [
@@ -236,7 +241,7 @@ class TelaExercicioCatalogo extends StatelessWidget {
                   children: [
                     Icon(Icons.accessibility_new_rounded, size: 20, color: c.accentDeep),
                     const SizedBox(width: 8),
-                    const Titulo('Músculos trabalhados', size: 16),
+                    Titulo(tr('Músculos trabalhados'), size: 16),
                   ],
                 ),
                 MapaMusculos(principais: x.musculos.p, secundarios: x.musculos.s),
@@ -249,11 +254,11 @@ class TelaExercicioCatalogo extends StatelessWidget {
                   children: [
                     Icon(Icons.menu_book_rounded, size: 20, color: c.accentDeep),
                     const SizedBox(width: 8),
-                    const Titulo('Como fazer', size: 16),
+                    Titulo(tr('Como fazer'), size: 16),
                   ],
                 ),
                 for (final (i, p) in passosDe(x.v.tec ?? x.ex.tec).indexed) Text('${i + 1}. $p', style: const TextStyle(fontSize: 14.5, height: 1.4)),
-                if (uv != null) Pequeno('Sua última vez: ${fmtSets(uv.sets, tempo: x.v.tempo)}', muted: true),
+                if (uv != null) Pequeno(tr('Sua última vez: {0}', [fmtSets(uv.sets, tempo: x.v.tempo)]), muted: true),
               ],
             ),
             CartaoVideo(s: s, varianteId: x.v.id, nome: x.v.nome, padrao: x.v.yt),
@@ -261,7 +266,7 @@ class TelaExercicioCatalogo extends StatelessWidget {
               Cartao(
                 gap: 8,
                 children: [
-                  const Titulo('Outras formas de fazer', size: 16),
+                  Titulo(tr('Outras formas de fazer'), size: 16),
                   for (final o in outras)
                     InkWell(
                       onTap: () => Navigator.pushReplacement(

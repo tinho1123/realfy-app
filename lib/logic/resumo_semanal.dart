@@ -3,6 +3,7 @@ import '../util/datas.dart';
 import 'agua.dart';
 import 'recordes.dart';
 import 'regras.dart';
+import '../l10n/tr.dart';
 
 /// Resumo completo de uma semana (segunda a domingo): treinos, proteína, sono,
 /// água, peso e recordes. Base do check-in de domingo.
@@ -143,38 +144,58 @@ List<String> destaques(ResumoSemanal r, {String? hojeK}) {
   final out = <String>[], k = hojeK ?? hoje(), emAndamento = r.ate.compareTo(k) > 0;
   if (r.musMeta > 0) {
     if (r.musFeitos >= r.musMeta) {
-      out.add('Fez todas as ${r.musMeta} sessões de musculação. Consistência é o que mais conta.');
+      out.add(tr('Fez todas as {0} sessões de musculação. Consistência é o que mais conta.', [r.musMeta]));
     } else if (emAndamento) {
-      out.add('Musculação: ${r.musFeitos} de ${r.musMeta} sessões até agora. Faltam ${r.musMeta - r.musFeitos} nesta semana.');
+      out.add(tr('Musculação: {0} de {1} sessões até agora. Faltam {2} nesta semana.', [r.musFeitos, r.musMeta, r.musMeta - r.musFeitos]));
     } else {
-      out.add('Musculação: ${r.musFeitos} de ${r.musMeta} sessões. Tente não deixar faltar na próxima semana.');
+      out.add(tr('Musculação: {0} de {1} sessões. Tente não deixar faltar na próxima semana.', [r.musFeitos, r.musMeta]));
     }
   }
   if (r.protMedia != null && r.protMedia! < r.protMeta) {
-    out.add('Proteína média abaixo de ${r.protMeta} g. Somar ovos ou frango numa refeição resolve.');
+    out.add(tr('Proteína média abaixo de {0} g. Somar ovos ou frango numa refeição resolve.', [r.protMeta]));
   }
-  if (r.protDias > 0 && r.protDias < 5) out.add('Proteína registrada em só ${r.protDias} dias: anote todos para a média ficar real.');
-  if (r.sonoMedia != null && r.sonoMedia! < 7) out.add('Sono médio abaixo de 7 h. Recuperação e ganho de músculo dependem dele.');
-  if (r.aguaDias > 0 && r.aguaNaMeta < r.aguaDias) out.add('Água: meta batida em ${r.aguaNaMeta} de ${r.aguaDias} dias registrados.');
+  if (r.protDias > 0 && r.protDias < 5) out.add(tr('Proteína registrada em só {0} dias: anote todos para a média ficar real.', [r.protDias]));
+  if (r.sonoMedia != null && r.sonoMedia! < 7) out.add(tr('Sono médio abaixo de 7 h. Recuperação e ganho de músculo dependem dele.'));
+  if (r.aguaDias > 0 && r.aguaNaMeta < r.aguaDias) out.add(tr('Água: meta batida em {0} de {1} dias registrados.', [r.aguaNaMeta, r.aguaDias]));
   if (r.recordes.isNotEmpty) {
-    out.add('${r.recordes.length == 1 ? '1 recorde novo' : '${r.recordes.length} recordes novos'} na semana. Está ficando mais forte!');
+    out.add(
+      tr('{0} na semana. Está ficando mais forte!', [
+        r.recordes.length == 1 ? tr('1 recorde novo') : tr('{0} recordes novos', [r.recordes.length]),
+      ]),
+    );
   }
-  if (r.pesoAtual == null) out.add('${emAndamento ? 'Ainda sem' : 'Sem'} pesagem nesta semana. Pese na segunda, em jejum.');
+  if (r.pesoAtual == null) out.add(tr('{0} pesagem nesta semana. Pese na segunda, em jejum.', [emAndamento ? tr('Ainda sem') : tr('Sem')]));
   return out;
 }
 
 /// Texto do resumo para copiar (mandar para o coach ou guardar).
 String resumoSemanalTexto(ResumoSemanal r, String Function(String id) nomeExercicio) {
   final l = <String>[
-    'Resumo da semana ${fmtData(r.de)} a ${fmtData(r.ate)}',
-    'Musculação: ${r.musFeitos}/${r.musMeta} · Cardio: ${r.carFeitos}/${r.carMeta}',
-    'Proteína média: ${r.protMedia != null ? '${r.protMedia!.round()} g (${r.protDias} dias, ${r.protNaMeta} na meta de ${r.protMeta} g)' : 'sem registro'}',
-    'Sono médio: ${r.sonoMedia != null ? '${fmtH(r.sonoMedia)} (${r.sonoDias} noites, ${r.sono7h} com 7 h ou mais)' : 'sem registro'}',
-    'Água média: ${r.aguaMedia != null ? '${fmtLitros(r.aguaMedia!)} (${r.aguaDias} dias, ${r.aguaNaMeta} na meta)' : 'sem registro'}',
-    'Peso: ${r.pesoAtual != null ? '${fmtKg(r.pesoAtual!.$2)} kg em ${fmtData(r.pesoAtual!.$1)}${r.variacaoPeso != null ? ' (${fmtVariacao(r.variacaoPeso!)} desde ${fmtData(r.pesoAnterior!.$1)})' : ''}' : 'sem pesagem'}',
-    if (r.recordes.isEmpty) 'Recordes: nenhum',
+    tr('Resumo da semana {0} a {1}', [fmtData(r.de), fmtData(r.ate)]),
+    tr('Musculação: {0}/{1} · Cardio: {2}/{3}', [r.musFeitos, r.musMeta, r.carFeitos, r.carMeta]),
+    tr('Proteína média: {0}', [
+      r.protMedia != null ? tr('{0} g ({1} dias, {2} na meta de {3} g)', [r.protMedia!.round(), r.protDias, r.protNaMeta, r.protMeta]) : tr('sem registro'),
+    ]),
+    tr('Sono médio: {0}', [
+      r.sonoMedia != null ? tr('{0} ({1} noites, {2} com 7 h ou mais)', [fmtH(r.sonoMedia), r.sonoDias, r.sono7h]) : tr('sem registro'),
+    ]),
+    tr('Água média: {0}', [
+      r.aguaMedia != null ? tr('{0} ({1} dias, {2} na meta)', [fmtLitros(r.aguaMedia!), r.aguaDias, r.aguaNaMeta]) : tr('sem registro'),
+    ]),
+    tr('Peso: {0}', [
+      r.pesoAtual != null
+          ? tr('{0} kg em {1}{2}', [
+              fmtKg(r.pesoAtual!.$2),
+              fmtData(r.pesoAtual!.$1),
+              r.variacaoPeso != null ? tr(' ({0} desde {1})', [fmtVariacao(r.variacaoPeso!), fmtData(r.pesoAnterior!.$1)]) : '',
+            ])
+          : tr('sem pesagem'),
+    ]),
+    if (r.recordes.isEmpty) tr('Recordes: nenhum'),
     if (r.recordes.isNotEmpty)
-      'Recordes: ${r.recordes.map((x) => '${nomeExercicio(x.$2.id)} ${fmtKg(x.$2.hoje.maxKg)} kg × ${x.$2.hoje.repsNoMax} (${fmtData(x.$1)})').join('; ')}',
+      tr('Recordes: {0}', [
+        r.recordes.map((x) => tr('{0} {1} kg × {2} ({3})', [nomeExercicio(x.$2.id), fmtKg(x.$2.hoje.maxKg), x.$2.hoje.repsNoMax, fmtData(x.$1)])).join('; '),
+      ]),
   ];
   return l.join('\n');
 }

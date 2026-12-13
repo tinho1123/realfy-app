@@ -22,6 +22,7 @@ import 'state/diario.dart';
 import 'util/datas.dart';
 import 'widgets/desenhos.dart';
 import 'widgets/tema.dart';
+import 'l10n/tr.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +36,9 @@ Future<void> main() async {
   final nuvem = Sincronizador(sp, cofre: cofre);
   final diario = Diario(RepositorioSincronizado(RepositorioLocal(), nuvem.marcar), loja: loja, nuvem: nuvem, cofre: cofre);
   await diario.carregar();
+  // Idioma: o escolhido em Perfil > Idioma ou o do celular (sem pedir localização).
+  idiomaAtual = resolverIdioma(diario.idioma);
+  if (idiomaAtual != 'pt') Alimentos.retraduzir();
   nuvem.aoReceber = diario.recarregarDaNuvem;
   WidgetsBinding.instance.addObserver(nuvem);
   unawaited(nuvem.sincronizar());
@@ -64,8 +68,9 @@ class RealfyApp extends StatelessWidget {
       },
       theme: temaRealfy(Cores.claro, Brightness.light),
       darkTheme: temaRealfy(Cores.escuro, Brightness.dark),
-      locale: const Locale('pt', 'BR'),
-      supportedLocales: const [Locale('pt', 'BR')],
+      // Idioma do celular (sem pedir localização) ou o escolhido em Perfil > Idioma; sem suporte, inglês.
+      locale: localeDo(idiomaAtual),
+      supportedLocales: [for (final i in idiomasSuportados) localeDo(i)],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: Raiz(diario: diario),
     ),
@@ -94,7 +99,8 @@ class _RaizState extends State<Raiz> {
         ? Apresentacao(key: const ValueKey('apresentacao'), s: s)
         : s.perfil == null
         ? Triagem(key: const ValueKey('triagem'), s: s)
-        : Inicio(key: const ValueKey('inicio'), diario: s);
+        // A chave com o idioma remonta as abas ao trocar em Perfil > Idioma, para todos os textos mudarem na hora.
+        : Inicio(key: ValueKey('inicio-$idiomaAtual'), diario: s);
     return AnimatedSwitcher(duration: const Duration(milliseconds: 400), child: tela);
   }
 }
@@ -148,7 +154,7 @@ class _InicioState extends State<Inicio> {
       ),
       // Coach em todas as abas, sem ocupar uma aba inteira.
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Falar com o coach',
+        tooltip: tr('Falar com o coach'),
         heroTag: 'coach',
         onPressed: () => Navigator.push(
           context,
@@ -170,11 +176,11 @@ class _InicioState extends State<Inicio> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _aba,
         onDestinationSelected: _ir,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today_rounded), label: 'Hoje'),
-          NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center_rounded), label: 'Treino'),
-          NavigationDestination(icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant_rounded), label: 'Comida'),
-          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights_rounded), label: 'Progresso'),
+        destinations: [
+          NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today_rounded), label: tr('Hoje')),
+          NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center_rounded), label: tr('Treino')),
+          NavigationDestination(icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant_rounded), label: tr('Comida')),
+          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights_rounded), label: tr('Progresso')),
         ],
       ),
     );

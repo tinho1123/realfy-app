@@ -14,6 +14,7 @@ import 'cardapio_semana.dart';
 import 'monte_nutricao.dart';
 import 'refeicao_foto.dart';
 import 'registrar_refeicao.dart';
+import '../l10n/tr.dart';
 
 /// Aba Comida: proteína do dia, registrar refeição, refeições de hoje e plano alimentar.
 class TelaNutricao extends StatelessWidget {
@@ -31,7 +32,7 @@ class TelaNutricao extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
         children: espacar([
-          const Titulo('Comida', size: 30),
+          Titulo(tr('Comida'), size: 30),
           Cartao(
             children: [
               Row(
@@ -55,7 +56,7 @@ class TelaNutricao extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text('$p', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
-                            Text('gramas', style: TextStyle(fontSize: 11, color: c.muted)),
+                            Text(tr('gramas'), style: TextStyle(fontSize: 11, color: c.muted)),
                           ],
                         ),
                       ],
@@ -66,11 +67,18 @@ class TelaNutricao extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Sobre('Proteína hoje'),
+                        Sobre(tr('Proteína hoje')),
                         const SizedBox(height: 4),
-                        Titulo(falta > 0 ? 'Faltam $falta g' : 'Meta batida!', size: 22),
+                        Titulo(falta > 0 ? tr('Faltam {0} g', [falta]) : tr('Meta batida!'), size: 22),
                         const SizedBox(height: 4),
-                        Pequeno('Meta diária: $protMin–$protMax g${rx != null ? ' · ${rx!.kcal} kcal' : ''}', muted: true),
+                        Pequeno(
+                          tr('Meta diária: {0}–{1} g{2}', [
+                            protMin,
+                            protMax,
+                            rx != null ? tr(' · {0} kcal', [rx!.kcal]) : '',
+                          ]),
+                          muted: true,
+                        ),
                       ],
                     ),
                   ),
@@ -81,15 +89,11 @@ class TelaNutricao extends StatelessWidget {
                 if (rx != null) BarraMeta(titulo: faltaKcal(d.macros.kcal, rx!.kcal), valor: d.macros.kcal, meta: rx!.kcal.toDouble(), unidade: 'kcal'),
                 Linha3Macros(d.macros),
               ],
-              if (falta > 0) Nota('Ideias rápidas: 3 ovos = 18 g · 150 g de frango = 42 g · 1 copo de leite = 6 g.', icone: Icons.egg_alt_outlined),
+              if (falta > 0) Nota(tr('Ideias rápidas: 3 ovos = 18 g · 150 g de frango = 42 g · 1 copo de leite = 6 g.'), icone: Icons.egg_alt_outlined),
             ],
           ),
-          FilledButton.icon(
-            onPressed: () => abrirRegistroRefeicao(context, s, k),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Registrar refeição'),
-          ),
-          const Secao('Refeições de hoje'),
+          FilledButton.icon(onPressed: () => abrirRegistroRefeicao(context, s, k), icon: const Icon(Icons.add_rounded), label: Text(tr('Registrar refeição'))),
+          Secao(tr('Refeições de hoje')),
           if (ms.isEmpty)
             Cartao(
               children: [
@@ -98,7 +102,7 @@ class TelaNutricao extends StatelessWidget {
                     const IconeQuadro(Icons.free_breakfast_outlined),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Pequeno('Nada registrado ainda. Toque em Registrar refeição. Ex.: pão de queijo + 2 ovos cozidos dá uns 16 g.', muted: true),
+                      child: Pequeno(tr('Nada registrado ainda. Toque em Registrar refeição. Ex.: pão de queijo + 2 ovos cozidos dá uns 16 g.'), muted: true),
                     ),
                   ],
                 ),
@@ -144,8 +148,8 @@ class TelaNutricao extends StatelessWidget {
                         [
                           m.hora,
                           if (m.kcal != null) '${m.kcal!.round()} kcal',
-                          if (m.fotos.isNotEmpty) m.fotos.length == 1 ? '1 foto' : '${m.fotos.length} fotos',
-                          if (m.modo == 'ia') 'com IA',
+                          if (m.fotos.isNotEmpty) m.fotos.length == 1 ? tr('1 foto') : '${m.fotos.length} fotos',
+                          if (m.modo == 'ia') tr('com IA'),
                         ].join(' · '),
                       ),
                       trailing: Text(
@@ -156,8 +160,8 @@ class TelaNutricao extends StatelessWidget {
                   ),
               ],
             ),
-          if (ms.isNotEmpty) Pequeno('Toque numa refeição com foto para somar outra foto ou corrigir. Arraste para a esquerda para apagar.', muted: true),
-          const Secao('Plano alimentar'),
+          if (ms.isNotEmpty) Pequeno(tr('Toque numa refeição com foto para somar outra foto ou corrigir. Arraste para a esquerda para apagar.'), muted: true),
+          Secao(tr('Plano alimentar')),
           Cartao(
             onTap: () => abrirMonteSuaNutricao(context, s, k),
             children: [
@@ -171,12 +175,14 @@ class TelaNutricao extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Flexible(child: Titulo('Monte sua nutrição', size: 16)),
-                            if (!s.liberado(produtoMonteSuaNutricao)) ...[const SizedBox(width: 8), const Pill('Premium', icone: Icons.lock_outline_rounded)],
+                            Flexible(child: Titulo(tr('Monte sua nutrição'), size: 16)),
+                            if (!s.liberado(produtoMonteSuaNutricao)) ...[const SizedBox(width: 8), Pill(tr('Premium'), icone: Icons.lock_outline_rounded)],
                           ],
                         ),
                         Pequeno(
-                          s.planoNutricao != null ? 'Ver o seu plano alimentar do mês' : 'A IA monta o seu plano alimentar do mês, com lista de compras',
+                          s.planoNutricao != null
+                              ? tr('Ver o seu plano alimentar do mês')
+                              : tr('A IA monta o seu plano alimentar do mês, com lista de compras'),
                           muted: true,
                         ),
                       ],
@@ -197,7 +203,7 @@ class TelaNutricao extends StatelessWidget {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [const Titulo('Cardápio da semana', size: 16), Pequeno(_resumoCardapio(), muted: true)],
+                      children: [Titulo(tr('Cardápio da semana'), size: 16), Pequeno(_resumoCardapio(), muted: true)],
                     ),
                   ),
                   Icon(Icons.chevron_right_rounded, color: c.muted),
@@ -205,7 +211,7 @@ class TelaNutricao extends StatelessWidget {
               ),
             ],
           ),
-          const Secao('Últimos 7 dias'),
+          Secao(tr('Últimos 7 dias')),
           Cartao(
             children: [Barras7(k: k, valor: (dk) => protDia(s.dias, dk).toDouble(), meta: protMin.toDouble())],
           ),
@@ -216,8 +222,8 @@ class TelaNutricao extends StatelessWidget {
 
   String _resumoCardapio() {
     final cd = cardapioAtual(s);
-    if (cd == null) return 'O que comer na semana e a lista de compras';
-    return '~${cd.dia.prot.round()} g de proteína e ~${cd.dia.kcal.round()} kcal por dia, com lista de compras';
+    if (cd == null) return tr('O que comer na semana e a lista de compras');
+    return tr('~{0} g de proteína e ~{1} kcal por dia, com lista de compras', [cd.dia.prot.round(), cd.dia.kcal.round()]);
   }
 
   void _abrirFoto(BuildContext context, {Refeicao? editar}) => Navigator.push(

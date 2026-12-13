@@ -1,21 +1,22 @@
 import 'dart:math' as math;
 
 import '../models/perfil.dart';
+import '../l10n/tr.dart';
 
 /// Perguntas de saúde antes de começar (baseadas no questionário PAR-Q+).
 /// Qualquer "sim" pede liberação de um médico antes de treinar pesado.
-const perguntasSaude = [
-  'Algum médico já disse que você tem problema no coração ou pressão alta?',
-  'Você sente dor no peito em repouso, no dia a dia ou quando faz esforço?',
-  'Você perdeu o equilíbrio por tontura ou desmaiou nos últimos 12 meses?',
-  'Você tem alguma outra doença crônica diagnosticada (diabetes, asma, etc.)?',
-  'Você toma remédio de uso contínuo para alguma doença?',
-  'Você tem problema em osso, articulação ou músculo que piora com exercício?',
-  'Algum médico já disse que você só deve se exercitar com acompanhamento?',
+List<String> get perguntasSaude => [
+  tr('Algum médico já disse que você tem problema no coração ou pressão alta?'),
+  tr('Você sente dor no peito em repouso, no dia a dia ou quando faz esforço?'),
+  tr('Você perdeu o equilíbrio por tontura ou desmaiou nos últimos 12 meses?'),
+  tr('Você tem alguma outra doença crônica diagnosticada (diabetes, asma, etc.)?'),
+  tr('Você toma remédio de uso contínuo para alguma doença?'),
+  tr('Você tem problema em osso, articulação ou músculo que piora com exercício?'),
+  tr('Algum médico já disse que você só deve se exercitar com acompanhamento?'),
 ];
-const perguntaGestante = 'Você está grávida ou teve bebê nos últimos 6 meses?';
+String get perguntaGestante => tr('Você está grávida ou teve bebê nos últimos 6 meses?');
 
-const nomesObjetivo = {'massa': 'Ganhar massa muscular', 'emagrecer': 'Perder gordura', 'saude': 'Saúde e disposição'};
+Map<String, String> get nomesObjetivo => {'massa': tr('Ganhar massa muscular'), 'emagrecer': tr('Perder gordura'), 'saude': tr('Saúde e disposição')};
 
 /// O plano calculado a partir da avaliação.
 class Prescricao {
@@ -53,9 +54,9 @@ class Prescricao {
   int get diasCardio => semana.values.where((t) => t == 'cardio').length;
 
   String get imcTxt {
-    if (menor) return 'para menores de 18, avalie com um profissional pela curva de crescimento';
-    if (imc < 18.5) return 'abaixo do peso';
-    if (imc < 25) return 'peso adequado';
+    if (menor) return tr('para menores de 18, avalie com um profissional pela curva de crescimento');
+    if (imc < 18.5) return tr('abaixo do peso');
+    if (imc < 25) return tr('peso adequado');
     if (imc < 30) return 'sobrepeso';
     return 'obesidade';
   }

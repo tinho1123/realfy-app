@@ -2,7 +2,7 @@
 // com trocas e lista de compras), usando alimentos da Tabela TACO para o app fazer as contas.
 // Limite por mês (padrão: 1 plano + 3 ajustes): a vez é reservada antes da IA e devolvida se falhar.
 import Anthropic from "@anthropic-ai/sdk";
-import { erroIA, IDS_TACO, json, LISTA_TACO, num, lerJson } from "./comum";
+import { blocoIdioma, erroIA, IDS_TACO, json, LISTA_TACO, num, lerJson } from "./comum";
 import { filtrarMensagem, type Guarda } from "./guarda";
 
 interface EnvNutri {
@@ -196,7 +196,7 @@ export async function gerarNutricao(
       model: env.MODEL || "claude-haiku-5-5",
       max_tokens: 6000,
       output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA_NUTRI } },
-      system: [{ type: "text", text: REGRAS_NUTRI, cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: REGRAS_NUTRI, cache_control: { type: "ephemeral" } }, ...blocoIdioma(body?.idioma)],
       messages: [{ role: "user", content: linhas.join("\n") }],
     });
     await gastar(res.usage);

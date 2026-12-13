@@ -9,6 +9,7 @@ import '../state/diario.dart';
 import '../widgets/comuns.dart';
 import '../widgets/tema.dart';
 import 'refeicao_foto.dart' show Linha3Macros;
+import '../l10n/tr.dart';
 
 /// Metas usadas no cardápio: as da avaliação (meio da faixa de proteína) ou um padrão até a pessoa fazer a avaliação.
 (int, int) metasCardapio() => (((protMin + protMax) / 2).round(), rx?.kcal ?? 2400);
@@ -53,16 +54,16 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
     final cd = _carregado ? cardapioAtual(s) : null;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cardápio da semana'),
+        title: Text(tr('Cardápio da semana')),
         actions: [
           if (cd != null)
             IconButton(
-              tooltip: 'Copiar cardápio e lista',
+              tooltip: tr('Copiar cardápio e lista'),
               icon: const Icon(Icons.copy_rounded),
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: cd.texto));
                 if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Copiado! Cole no app do mercado ou no WhatsApp.')));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Copiado! Cole no app do mercado ou no WhatsApp.'))));
               },
             ),
         ],
@@ -82,8 +83,8 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Sobre('Por dia'),
-                              Titulo('${cd.dia.prot.round()} g de proteína', size: 22),
+                              Sobre(tr('Por dia')),
+                              Titulo(tr('{0} g de proteína', [cd.dia.prot.round()]), size: 22),
                               Pequeno('${cd.dia.kcal.round()} kcal', muted: true),
                             ],
                           ),
@@ -92,14 +93,18 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
                     ),
                     Linha3Macros(cd.dia),
                     Pequeno(
-                      'Meta: ${cd.protMeta} g de proteína e ${cd.kcalMeta} kcal.${rx == null ? ' Faça a avaliação para o app usar as suas metas.' : ''}',
+                      tr('Meta: {0} g de proteína e {1} kcal.{2}', [
+                        cd.protMeta,
+                        cd.kcalMeta,
+                        rx == null ? tr(' Faça a avaliação para o app usar as suas metas.') : '',
+                      ]),
                       muted: true,
                     ),
                     for (final a in cd.avisos) Nota(a, aviso: true),
                   ],
                 ),
-                const Secao('Todo dia (seg a dom)'),
-                Pequeno('O mesmo cardápio na semana toda deixa a compra e o preparo mais fáceis (dá para cozinhar 2–3 dias de uma vez).', muted: true),
+                Secao(tr('Todo dia (seg a dom)')),
+                Pequeno(tr('O mesmo cardápio na semana toda deixa a compra e o preparo mais fáceis (dá para cozinhar 2–3 dias de uma vez).'), muted: true),
                 for (final r in cd.refeicoes)
                   Cartao(
                     gap: 10,
@@ -107,7 +112,7 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
                       Row(
                         children: [
                           Expanded(child: Titulo(r.nome, size: 16)),
-                          Pill('${r.total.prot.round()} g prot.', tom: TomPill.ok),
+                          Pill(tr('{0} g prot.', [r.total.prot.round()]), tom: TomPill.ok),
                         ],
                       ),
                       for (final i in r.itens)
@@ -133,10 +138,10 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
                     ],
                   ),
                 Nota(
-                  'Pode trocar: 150 g de frango (~43 g de proteína) ≈ 6 ovos (~40 g). Tempere com alho, cebola e ervas; sal com moderação.',
+                  tr('Pode trocar: 150 g de frango (~43 g de proteína) ≈ 6 ovos (~40 g). Tempere com alho, cebola e ervas; sal com moderação.'),
                   icone: Icons.swap_horiz_rounded,
                 ),
-                Secao('Lista de compras (7 dias)'),
+                Secao(tr('Lista de compras (7 dias)')),
                 Cartao(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   gap: 0,
@@ -148,8 +153,8 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
                       ),
                   ],
                 ),
-                Pequeno('As quantidades já contam o que o arroz e o feijão crescem e o osso do frango.', muted: true),
-                const Secao('O que entra no cardápio'),
+                Pequeno(tr('As quantidades já contam o que o arroz e o feijão crescem e o osso do frango.'), muted: true),
+                Secao(tr('O que entra no cardápio')),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -163,7 +168,7 @@ class _TelaCardapioSemanaState extends State<TelaCardapioSemana> {
                   ],
                 ),
                 Pequeno(
-                  'Valores nutricionais da Tabela TACO (leite: USDA). Não substitui um nutricionista; se tiver alguma doença ou restrição, procure um.',
+                  tr('Valores nutricionais da Tabela TACO (leite: USDA). Não substitui um nutricionista; se tiver alguma doença ou restrição, procure um.'),
                   muted: true,
                 ),
               ], 14),

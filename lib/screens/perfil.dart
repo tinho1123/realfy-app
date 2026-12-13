@@ -12,6 +12,7 @@ import 'conta.dart';
 import 'lembretes.dart';
 import 'premium.dart';
 import 'triagem.dart';
+import '../l10n/tr.dart';
 
 /// Perfil e configurações: nome, tema (claro/escuro) e backup dos dados.
 class TelaPerfil extends StatelessWidget {
@@ -25,7 +26,7 @@ class TelaPerfil extends StatelessWidget {
       final c = context.cores;
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Perfil', style: TextStyle(fontWeight: FontWeight.w800)),
+          title: Text(tr('Perfil'), style: TextStyle(fontWeight: FontWeight.w800)),
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -47,28 +48,36 @@ class TelaPerfil extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Titulo(s.nome ?? 'Sem nome', size: 20),
-                          Pequeno(s.perfil == null ? 'Avaliação não feita' : 'Objetivo: ${nomesObjetivo[s.perfil!.objetivo]}', muted: true),
+                          Titulo(s.nome ?? tr('Sem nome'), size: 20),
+                          Pequeno(s.perfil == null ? tr('Avaliação não feita') : tr('Objetivo: {0}', [nomesObjetivo[s.perfil!.objetivo]]), muted: true),
                         ],
                       ),
                     ),
                   ],
                 ),
-                CampoSalva(rotulo: 'Seu nome', valor: s.nome ?? '', onSalvar: s.setNome),
+                CampoSalva(rotulo: tr('Seu nome'), valor: s.nome ?? '', onSalvar: s.setNome),
               ],
             ),
             _cartaoPremium(context, c),
-            const Secao('Avaliação e plano'),
+            Secao(tr('Avaliação e plano')),
             Cartao(
               children: [
                 if (rx != null) ...[
                   Pequeno(
-                    '${rx!.diasMusc} dias de musculação${rx!.diasCardio > 0 ? ' + ${rx!.diasCardio} de cardio' : ''} · ${rx!.series} séries de ${rx!.repMin}–${rx!.repMax} · '
-                    '${rx!.kcal} kcal e ${rx!.protMin}–${rx!.protMax} g de proteína por dia',
+                    tr('{0} dias de musculação{1} · {2} séries de {3}–{4} · {5} kcal e {6}–{7} g de proteína por dia', [
+                      rx!.diasMusc,
+                      rx!.diasCardio > 0 ? tr(' + {0} de cardio', [rx!.diasCardio]) : '',
+                      rx!.series,
+                      rx!.repMin,
+                      rx!.repMax,
+                      rx!.kcal,
+                      rx!.protMin,
+                      rx!.protMax,
+                    ]),
                   ),
-                  if (rx!.liberacao) const Nota('Lembre de passar pelo médico antes de aumentar a intensidade.', aviso: true),
+                  if (rx!.liberacao) Nota(tr('Lembre de passar pelo médico antes de aumentar a intensidade.'), aviso: true),
                 ] else
-                  const Pequeno('Responda a avaliação para o app montar o treino e a alimentação para o seu objetivo.', muted: true),
+                  Pequeno(tr('Responda a avaliação para o app montar o treino e a alimentação para o seu objetivo.'), muted: true),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
@@ -79,42 +88,63 @@ class TelaPerfil extends StatelessWidget {
                       ),
                     ),
                     icon: const Icon(Icons.assignment_outlined),
-                    label: Text(s.perfil == null ? 'Fazer avaliação' : 'Refazer avaliação'),
+                    label: Text(s.perfil == null ? tr('Fazer avaliação') : tr('Refazer avaliação')),
                   ),
                 ),
               ],
             ),
-            const Secao('Lembretes'),
+            Secao(tr('Lembretes')),
             CartaoLembretes(s: s),
-            const Secao('Aparência'),
+            Secao(tr('Idioma')),
             Cartao(
               children: [
-                Segmentos<String>(opcoes: const [('claro', 'Claro'), ('escuro', 'Escuro'), ('sistema', 'Automático')], valor: s.tema, onChanged: s.setTema),
-                const Pequeno('Automático segue o modo do seu celular. A escolha fica salva.', muted: true),
+                for (final (v, nome) in [('auto', tr('Automático (idioma do celular)')), for (final i in idiomasSuportados) (i, nomesIdiomas[i]!)])
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    leading: Icon(v == 'auto' ? Icons.phone_android_rounded : Icons.language_rounded, color: c.muted),
+                    title: Text(nome, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    trailing: s.idioma == v ? Icon(Icons.check_circle_rounded, color: c.accentDeep) : null,
+                    onTap: () => s.setIdioma(v),
+                  ),
+                Pequeno(tr('No automático, o Realfy usa o idioma do celular. Se não for português nem espanhol, abre em inglês.'), muted: true),
               ],
             ),
-            const Secao('Seus dados'),
+            Secao(tr('Aparência')),
+            Cartao(
+              children: [
+                Segmentos<String>(
+                  opcoes: [('claro', tr('Claro')), ('escuro', tr('Escuro')), ('sistema', tr('Automático'))],
+                  valor: s.tema,
+                  onChanged: s.setTema,
+                ),
+                Pequeno(tr('Automático segue o modo do seu celular. A escolha fica salva.'), muted: true),
+              ],
+            ),
+            Secao(tr('Seus dados')),
             CartaoConta(s: s),
             Cartao(
               children: [
-                const Pequeno(
-                  'Backup manual: copie o texto e guarde num lugar seguro (por exemplo, um e-mail para você). Leva os registros, mas não as fotos: elas ficam no celular.',
+                Pequeno(
+                  tr(
+                    'Backup manual: copie o texto e guarde num lugar seguro (por exemplo, um e-mail para você). Leva os registros, mas não as fotos: elas ficam no celular.',
+                  ),
                 ),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.copy_rounded),
-                  label: const Text('Copiar backup'),
+                  label: Text(tr('Copiar backup')),
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: s.exportar()));
                     if (context.mounted) {
                       ScaffoldMessenger.of(context)
-                          .showSnackBar(const SnackBar(content: Text('Backup copiado. Cole num lugar seguro, como um e-mail para você.')));
+                          .showSnackBar(SnackBar(content: Text(tr('Backup copiado. Cole num lugar seguro, como um e-mail para você.'))));
                     }
                   },
                 ),
-                OutlinedButton.icon(icon: const Icon(Icons.download_rounded), label: const Text('Importar backup'), onPressed: () => _importar(context)),
+                OutlinedButton.icon(icon: const Icon(Icons.download_rounded), label: Text(tr('Importar backup')), onPressed: () => _importar(context)),
               ],
             ),
-            const Secao('Sobre'),
+            Secao(tr('Sobre')),
             Cartao(
               children: [
                 const Row(
@@ -124,14 +154,16 @@ class TelaPerfil extends StatelessWidget {
                     Expanded(child: Titulo('Realfy', size: 18)),
                   ],
                 ),
-                const Pequeno(
-                  '$appVersaoTexto · Treino, nutrição, sono e evolução. As orientações não substituem médico, nutricionista ou fisioterapeuta presencial.',
+                Pequeno(
+                  tr('{0} · Treino, nutrição, sono e evolução. As orientações não substituem médico, nutricionista ou fisioterapeuta presencial.', [
+                    appVersaoTexto,
+                  ]),
                   muted: true,
                 ),
-                TextButton(onPressed: () => _reverApresentacao(context), child: const Text('Ver a apresentação de novo')),
+                TextButton(onPressed: () => _reverApresentacao(context), child: Text(tr('Ver a apresentação de novo'))),
                 if (coachUrl.isNotEmpty) ...[
-                  Link('Política de privacidade', paginaDoServidor('privacidade')),
-                  Link('Como excluir a conta', paginaDoServidor('excluir-conta')),
+                  Link(tr('Política de privacidade'), paginaDoServidor('privacidade')),
+                  Link(tr('Como excluir a conta'), paginaDoServidor('excluir-conta')),
                 ],
               ],
             ),
@@ -154,11 +186,11 @@ class TelaPerfil extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Titulo(s.premium ? 'Você é Premium' : 'Realfy Premium', size: 17),
+                Titulo(s.premium ? tr('Você é Premium') : 'Realfy Premium', size: 17),
                 Pequeno(
                   s.premium
-                      ? 'Coach IA, foto do prato com IA, Monte seu treino e Monte sua nutrição liberados'
-                      : 'Coach IA, foto do prato com IA, Monte seu treino e Monte sua nutrição',
+                      ? tr('Coach IA, foto do prato com IA, Monte seu treino e Monte sua nutrição liberados')
+                      : tr('Coach IA, foto do prato com IA, Monte seu treino e Monte sua nutrição'),
                   muted: true,
                 ),
               ],
@@ -179,24 +211,24 @@ class TelaPerfil extends StatelessWidget {
     final texto = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Importar backup'),
+        title: Text(tr('Importar backup')),
         content: TextField(
           controller: c,
           maxLines: 8,
-          decoration: const InputDecoration(hintText: 'Cole aqui o texto do backup'),
+          decoration: InputDecoration(hintText: tr('Cole aqui o texto do backup')),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('Importar')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: Text(tr('Importar'))),
         ],
       ),
     );
     if (texto == null || texto.trim().isEmpty || !context.mounted) return;
     String msg;
     try {
-      msg = '${s.importar(texto)} dias importados.';
+      msg = tr('{0} dias importados.', [s.importar(texto)]);
     } catch (_) {
-      msg = 'Texto inválido.';
+      msg = tr('Texto inválido.');
     }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../data/alimentos.dart';
 import 'nutricao.dart';
+import '../l10n/tr.dart';
 
 /// Um item do mercado: como se compra (embalagem) e quanto rende de comida pronta.
 class ItemMercado {
@@ -24,15 +25,15 @@ class ItemMercado {
 /// Itens simples e baratos que entram no cardápio (a pessoa pode tirar os que não quer).
 /// Rendimentos aproximados: arroz cru vira ~2,8x cozido (TACO: 358 → 128 kcal), feijão ~2,5x,
 /// frango a passarinho com osso dá ~55% de carne assada, banana ~65% sem casca, cenoura ~90% descascada.
-const mercadoPadrao = <ItemMercado>[
-  ItemMercado('ovo-cozido', 'Ovos', 'bandeja com 30', 30, 50, porUnidade: true),
-  ItemMercado('frango-passarinho', 'Frango a passarinho', 'pacote de 1 kg', 1000, .55),
-  ItemMercado('arroz', 'Arroz', 'pacote de 1 kg', 1000, 2.8),
-  ItemMercado('feijao-carioca', 'Feijão carioca', 'pacote de 1 kg', 1000, 2.5),
-  ItemMercado('banana-prata', 'Banana prata', '1 kg', 1000, .65, granel: true),
-  ItemMercado('cenoura', 'Cenoura', '1 kg', 1000, .9, granel: true),
-  ItemMercado('aveia', 'Aveia em flocos', 'pacote de 170 g', 170, 1),
-  ItemMercado('leite', 'Leite integral', 'caixa de 1 L', 1000, 1),
+List<ItemMercado> get mercadoPadrao => <ItemMercado>[
+  ItemMercado('ovo-cozido', tr('Ovos'), tr('bandeja com 30'), 30, 50, porUnidade: true),
+  ItemMercado('frango-passarinho', tr('Frango a passarinho'), tr('pacote de 1 kg'), 1000, .55),
+  ItemMercado('arroz', tr('Arroz'), tr('pacote de 1 kg'), 1000, 2.8),
+  ItemMercado('feijao-carioca', tr('Feijão carioca'), tr('pacote de 1 kg'), 1000, 2.5),
+  ItemMercado('banana-prata', tr('Banana prata'), tr('1 kg'), 1000, .65, granel: true),
+  ItemMercado('cenoura', tr('Cenoura'), tr('1 kg'), 1000, .9, granel: true),
+  ItemMercado('aveia', tr('Aveia em flocos'), tr('pacote de 170 g'), 170, 1),
+  ItemMercado('leite', tr('Leite integral'), tr('caixa de 1 L'), 1000, 1),
 ];
 
 /// O que a pessoa escolheu: itens que não quer no cardápio.
@@ -72,7 +73,7 @@ class LinhaCompra {
   String get quantidadeTxt {
     if (item.granel) return '~${_peso(precisa)}';
     final n = embalagens == 1 ? '1 ${item.embalagem}' : '$embalagens × ${item.embalagem}';
-    return '$n (usa ~${item.porUnidade ? '${precisa.ceil()} ovos' : _peso(precisa)})';
+    return tr('{0} (usa ~{1})', [n, item.porUnidade ? '${precisa.ceil()} ovos' : _peso(precisa)]);
   }
 }
 
@@ -89,11 +90,11 @@ class CardapioSemana {
   Macros get dia => refeicoes.fold(Macros.zero, (a, r) => a + r.total);
 
   String get texto => [
-    'Cardápio da semana (Realfy) — repetir todo dia',
+    tr('Cardápio da semana (Realfy) — repetir todo dia'),
     for (final r in refeicoes) '${r.nome}: ${r.itens.map((i) => '${i.nome} (${i.medida})').join(', ')}',
-    'Por dia: ~${dia.prot.round()} g de proteína, ~${dia.kcal.round()} kcal',
+    tr('Por dia: ~{0} g de proteína, ~{1} kcal', [dia.prot.round(), dia.kcal.round()]),
     '',
-    'Lista de compras (7 dias)',
+    tr('Lista de compras (7 dias)'),
     for (final l in compras) '- ${l.item.nome}: ${l.quantidadeTxt}',
   ].join('\n');
 }
@@ -159,34 +160,34 @@ CardapioSemana montarCardapio({required int protMeta, required int kcalMeta, req
   if (kcalDia() < kcal - 150 && base.containsKey('feijao-carioca')) feijaoJanta = true;
 
   ItemCardapio item(String id, double g, String medida) => ItemCardapio(id, Alimentos.porId(id)?.nome ?? id, g, medida, m(id, g));
-  String colheres(double g) => '${fmtQtd((g / 45 * 2).round() / 2)} colheres de servir · ${g.round()} g';
+  String colheres(double g) => tr('{0} colheres de servir · {1} g', [fmtQtd((g / 45 * 2).round() / 2), g.round()]);
   final ovosCafe = math.min(ovos, 3), ovosJanta = ovos - ovosCafe;
   final frangoAlmoco = (frango / 2 / 10).ceil() * 10.0, frangoJanta = frango - frangoAlmoco;
   final arrozAlmoco = (arroz / 2 / 10).round() * 10.0, arrozJanta = arroz - arrozAlmoco;
-  String pedacos(double g) => '${g.round()} g · ~${(g / 25).round()} pedaços';
+  String pedacos(double g) => tr('{0} g · ~{1} pedaços', [g.round(), (g / 25).round()]);
 
   final refeicoes = [
-    RefeicaoCardapio('Café da manhã', [
-      if (ovosCafe > 0) item('ovo-cozido', ovosCafe * 50.0, ovosCafe == 1 ? '1 unidade' : '$ovosCafe unidades'),
-      if (base.containsKey('banana-prata')) item('banana-prata', 60, '1 unidade'),
+    RefeicaoCardapio(tr('Café da manhã'), [
+      if (ovosCafe > 0) item('ovo-cozido', ovosCafe * 50.0, ovosCafe == 1 ? tr('1 unidade') : '$ovosCafe unidades'),
+      if (base.containsKey('banana-prata')) item('banana-prata', 60, tr('1 unidade')),
     ]),
-    RefeicaoCardapio('Almoço', [
+    RefeicaoCardapio(tr('Almoço'), [
       if (arrozAlmoco > 0) item('arroz', arrozAlmoco, colheres(arrozAlmoco)),
-      if (base.containsKey('feijao-carioca')) item('feijao-carioca', 80, '1 concha média'),
+      if (base.containsKey('feijao-carioca')) item('feijao-carioca', 80, tr('1 concha média')),
       if (frangoAlmoco > 0) item('frango-passarinho', frangoAlmoco, pedacos(frangoAlmoco)),
-      if (base.containsKey('cenoura')) item('cenoura', 80, '1 unidade média'),
+      if (base.containsKey('cenoura')) item('cenoura', 80, tr('1 unidade média')),
     ]),
-    RefeicaoCardapio('Lanche', [
-      if (base.containsKey('leite')) item('leite', 200, '1 copo de 200 ml'),
-      if (aveia > 0) item('aveia', aveia, '${(aveia / 15).round()} colheres de sopa'),
-      if (temBanana) item('banana-prata', bananaExtra ? 120 : 60, bananaExtra ? '2 unidades' : '1 unidade'),
+    RefeicaoCardapio(tr('Lanche'), [
+      if (base.containsKey('leite')) item('leite', 200, tr('1 copo de 200 ml')),
+      if (aveia > 0) item('aveia', aveia, tr('{0} colheres de sopa', [(aveia / 15).round()])),
+      if (temBanana) item('banana-prata', bananaExtra ? 120 : 60, bananaExtra ? tr('2 unidades') : tr('1 unidade')),
     ]),
-    RefeicaoCardapio('Jantar', [
+    RefeicaoCardapio(tr('Jantar'), [
       if (arrozJanta > 0) item('arroz', arrozJanta, colheres(arrozJanta)),
-      if (feijaoJanta) item('feijao-carioca', 80, '1 concha média'),
+      if (feijaoJanta) item('feijao-carioca', 80, tr('1 concha média')),
       if (frangoJanta > 0) item('frango-passarinho', frangoJanta, pedacos(frangoJanta)),
-      if (ovosJanta > 0) item('ovo-cozido', ovosJanta * 50.0, ovosJanta == 1 ? '1 ovo' : '$ovosJanta unidades, mexidos ou cozidos'),
-      if (base.containsKey('cenoura')) item('cenoura', 80, '1 unidade média'),
+      if (ovosJanta > 0) item('ovo-cozido', ovosJanta * 50.0, ovosJanta == 1 ? tr('1 ovo') : tr('{0} unidades, mexidos ou cozidos', [ovosJanta])),
+      if (base.containsKey('cenoura')) item('cenoura', 80, tr('1 unidade média')),
     ]),
   ]..removeWhere((r) => r.itens.isEmpty);
 
@@ -208,9 +209,9 @@ CardapioSemana montarCardapio({required int protMeta, required int kcalMeta, req
   final c = CardapioSemana(refeicoes: refeicoes, compras: compras, protMeta: prot, kcalMeta: kcal, avisos: []);
   final d = c.dia;
   if (d.prot < prot - 5) {
-    c.avisos.add('Com os itens escolhidos não dá para bater a proteína (fica em ~${d.prot.round()} g). Coloque ovos ou frango de volta.');
+    c.avisos.add(tr('Com os itens escolhidos não dá para bater a proteína (fica em ~{0} g). Coloque ovos ou frango de volta.', [d.prot.round()]));
   }
-  if (d.kcal < kcal - 150) c.avisos.add('Faltam ~${(kcal - d.kcal).round()} kcal por dia: some mais arroz, banana ou aveia.');
-  if (d.kcal > kcal + 200) c.avisos.add('Passa ~${(d.kcal - kcal).round()} kcal da meta: diminua o arroz.');
+  if (d.kcal < kcal - 150) c.avisos.add(tr('Faltam ~{0} kcal por dia: some mais arroz, banana ou aveia.', [(kcal - d.kcal).round()]));
+  if (d.kcal > kcal + 200) c.avisos.add(tr('Passa ~{0} kcal da meta: diminua o arroz.', [(d.kcal - kcal).round()]));
   return c;
 }

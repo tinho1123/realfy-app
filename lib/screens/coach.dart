@@ -11,6 +11,7 @@ import '../widgets/denuncia.dart';
 import '../widgets/digitando.dart';
 import '../widgets/tema.dart';
 import 'premium.dart';
+import '../l10n/tr.dart';
 
 /// Endereço do servidor do coach, definido na compilação:
 ///   flutter build apk --dart-define=COACH_URL=https://realfy-coach.SEU-USUARIO.workers.dev
@@ -75,7 +76,7 @@ class _TelaCoachState extends State<TelaCoach> {
           .post(
             Uri.parse(coachUrl),
             headers: {'content-type': 'application/json', 'authorization': credencial},
-            body: jsonEncode({'contexto': contexto(s.dias, widget.k), 'messages': ult.map((m) => m.toJson()).toList()}),
+            body: jsonEncode({'idioma': idiomaServidor, 'contexto': contexto(s.dias, widget.k), 'messages': ult.map((m) => m.toJson()).toList()}),
           )
           .timeout(const Duration(seconds: 60));
       final j = (() {
@@ -87,14 +88,14 @@ class _TelaCoachState extends State<TelaCoach> {
       })();
       if (r.statusCode == 401 && s.acessoDono) {
         s.setCodigoCoach(null);
-        throw 'Código de acesso errado. Digite de novo.';
+        throw tr('Código de acesso errado. Digite de novo.');
       }
-      if (r.statusCode == 401 || r.statusCode == 403 || r.statusCode == 503) throw j['erro'] ?? 'Não consegui confirmar a sua assinatura. Tente de novo.';
-      if (r.statusCode == 429) throw j['erro'] ?? 'Limite de mensagens atingido. Tente mais tarde.';
-      if (r.statusCode != 200) throw j['erro'] ?? 'Não consegui responder agora. Tente de novo.';
-      s.setChat([...s.chat, ChatMsg('assistant', '${j['text'] ?? '(sem resposta)'}')]);
+      if (r.statusCode == 401 || r.statusCode == 403 || r.statusCode == 503) throw j['erro'] ?? tr('Não consegui confirmar a sua assinatura. Tente de novo.');
+      if (r.statusCode == 429) throw j['erro'] ?? tr('Limite de mensagens atingido. Tente mais tarde.');
+      if (r.statusCode != 200) throw j['erro'] ?? tr('Não consegui responder agora. Tente de novo.');
+      s.setChat([...s.chat, ChatMsg('assistant', '${j['text'] ?? tr('(sem resposta)')}')]);
     } catch (e) {
-      s.setChat([...s.chat, ChatMsg('sys', e is String ? e : 'Sem conexão com o coach. Tente de novo.')]);
+      s.setChat([...s.chat, ChatMsg('sys', e is String ? e : tr('Sem conexão com o coach. Tente de novo.'))]);
     }
     if (mounted) {
       setState(() => _pendente = false);
@@ -113,11 +114,11 @@ class _TelaCoachState extends State<TelaCoach> {
             spacing: 12,
             children: [
               IconeQuadro(Icons.auto_awesome_rounded),
-              const Expanded(child: Titulo('Seu coach de IA está chegando', size: 18)),
+              Expanded(child: Titulo(tr('Seu coach de IA está chegando'), size: 18)),
             ],
           ),
-          const Text('O chat com o coach precisa de um pequeno servidor para guardar a chave da IA com segurança. Ele ainda não foi ligado nesta versão.'),
-          Pequeno('Enquanto isso, registre tudo nas abas. Seus dados ficam neste celular e o coach vai usá-los quando for ligado.', muted: true),
+          Text(tr('O chat com o coach precisa de um pequeno servidor para guardar a chave da IA com segurança. Ele ainda não foi ligado nesta versão.')),
+          Pequeno(tr('Enquanto isso, registre tudo nas abas. Seus dados ficam neste celular e o coach vai usá-los quando for ligado.'), muted: true),
         ],
       );
     } else if (s.credencial('coach') == null) {
@@ -127,17 +128,17 @@ class _TelaCoachState extends State<TelaCoach> {
             spacing: 12,
             children: [
               IconeQuadro(Icons.workspace_premium_rounded),
-              const Expanded(child: Titulo('O coach de IA é do Premium', size: 18)),
+              Expanded(child: Titulo(tr('O coach de IA é do Premium'), size: 18)),
             ],
           ),
-          const Text('Converse com o coach sobre treino, alimentação e sono, com base no que você registra no Realfy.'),
-          Pequeno('Os registros continuam grátis. O Premium também libera a foto do prato com IA, o Monte sua nutrição e o Monte seu treino.', muted: true),
+          Text(tr('Converse com o coach sobre treino, alimentação e sono, com base no que você registra no Realfy.')),
+          Pequeno(tr('Os registros continuam grátis. O Premium também libera a foto do prato com IA, o Monte sua nutrição e o Monte seu treino.'), muted: true),
           FilledButton.icon(
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaPremium(s: s))),
             icon: const Icon(Icons.workspace_premium_rounded),
-            label: const Text('Conhecer o Premium'),
+            label: Text(tr('Conhecer o Premium')),
           ),
-          TextButton(onPressed: () => pedirCodigoAcesso(context, s), child: const Text('Tenho um código de acesso')),
+          TextButton(onPressed: () => pedirCodigoAcesso(context, s), child: Text(tr('Tenho um código de acesso'))),
         ],
       );
     } else {
@@ -145,14 +146,16 @@ class _TelaCoachState extends State<TelaCoach> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          const Cartao(
+          Cartao(
             children: [
               Pequeno(
-                'Fale como no chat: "comi 3 ovos e arroz, deu quanto de proteína?", "o leg press ficou leve, subo?". Por enquanto o coach responde; o registro você faz nas abas.',
+                tr(
+                  'Fale como no chat: "comi 3 ovos e arroz, deu quanto de proteína?", "o leg press ficou leve, subo?". Por enquanto o coach responde; o registro você faz nas abas.',
+                ),
               ),
             ],
           ),
-          if (s.chat.isEmpty) Center(child: Pequeno('Nenhuma conversa ainda.', muted: true)),
+          if (s.chat.isEmpty) Center(child: Pequeno(tr('Nenhuma conversa ainda.'), muted: true)),
           for (final (i, m) in s.chat.indexed)
             Align(
               alignment: m.role == 'user' ? Alignment.centerRight : (m.role == 'sys' ? Alignment.center : Alignment.centerLeft),
@@ -193,7 +196,7 @@ class _TelaCoachState extends State<TelaCoach> {
                                 pergunta: s.chat.take(i).lastWhere((x) => x.role == 'user', orElse: () => ChatMsg('user', '')).content,
                               ),
                               icon: const Icon(Icons.flag_outlined, size: 16),
-                              label: const Text('Denunciar'),
+                              label: Text(tr('Denunciar')),
                             ),
                           ),
                         ],
@@ -210,23 +213,23 @@ class _TelaCoachState extends State<TelaCoach> {
                   minLines: 1,
                   maxLines: 5,
                   maxLength: 1000,
-                  decoration: const InputDecoration(hintText: 'Escreva para o coach'),
+                  decoration: InputDecoration(hintText: tr('Escreva para o coach')),
                 ),
               ),
               const SizedBox(width: 8),
-              FilledButton(onPressed: _pendente ? null : _enviar, child: const Text('Enviar')),
+              FilledButton(onPressed: _pendente ? null : _enviar, child: Text(tr('Enviar'))),
             ],
           ),
           if (s.chat.isNotEmpty || s.acessoDono)
             Wrap(
               spacing: 8,
               children: [
-                if (s.chat.isNotEmpty) TextButton(onPressed: () => s.setChat([]), child: const Text('Limpar conversa')),
+                if (s.chat.isNotEmpty) TextButton(onPressed: () => s.setChat([]), child: Text(tr('Limpar conversa'))),
                 if (s.acessoDono)
                   TextButton.icon(
                     onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TelaDenuncias(credencial: s.credencial('coach')!))),
                     icon: const Icon(Icons.flag_outlined, size: 18),
-                    label: const Text('Denúncias recebidas'),
+                    label: Text(tr('Denúncias recebidas')),
                   ),
               ],
             ),
@@ -238,10 +241,10 @@ class _TelaCoachState extends State<TelaCoach> {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: [
         Text(
-          'Coach',
+          tr('Coach'),
           style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: c.ink),
         ),
-        Pequeno('Tire dúvidas de treino e alimentação', muted: true),
+        Pequeno(tr('Tire dúvidas de treino e alimentação'), muted: true),
         const SizedBox(height: 16),
         corpo,
       ],

@@ -4,6 +4,7 @@ import '../state/diario.dart';
 import '../widgets/comuns.dart';
 import '../widgets/desenhos.dart';
 import '../widgets/tema.dart';
+import '../l10n/tr.dart';
 
 /// Logo do Realfy: "R" branco num quadrado verde, com um traço de progresso.
 class Logo extends StatelessWidget {
@@ -87,7 +88,7 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
                     style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: -1, color: c.ink),
                   ),
                   const SizedBox(height: 4),
-                  Text('Treino, comida e sono no mesmo lugar', style: TextStyle(fontSize: 14, color: c.muted)),
+                  Text(tr('Treino, comida e sono no mesmo lugar'), style: TextStyle(fontSize: 14, color: c.muted)),
                 ],
               ),
             ),
@@ -105,19 +106,19 @@ class _Slide {
   const _Slide(this.icone, this.titulo, this.texto, {this.pose});
 }
 
-const _slides = [
+List<_Slide> get _slides => [
   _Slide(
     Icons.fitness_center_rounded,
-    'Treine com um plano de verdade',
-    'Escolha o treino do dia e siga o passo a passo, um exercício por vez, com desenho, carga sugerida e cronômetro de descanso.',
+    tr('Treine com um plano de verdade'),
+    tr('Escolha o treino do dia e siga o passo a passo, um exercício por vez, com desenho, carga sugerida e cronômetro de descanso.'),
     pose: 'benchA',
   ),
   _Slide(
     Icons.restaurant_rounded,
-    'Coma para crescer',
-    'Registre suas refeições e acompanhe a proteína do dia. Atalhos prontos para ovo, frango, leite e muito mais.',
+    tr('Coma para crescer'),
+    tr('Registre suas refeições e acompanhe a proteína do dia. Atalhos prontos para ovo, frango, leite e muito mais.'),
   ),
-  _Slide(Icons.insights_rounded, 'Veja sua evolução', 'Peso, sono, cargas e fotos ficam guardados. Toda semana um check-in mostra como você foi.'),
+  _Slide(Icons.insights_rounded, tr('Veja sua evolução'), tr('Peso, sono, cargas e fotos ficam guardados. Toda semana um check-in mostra como você foi.')),
 ];
 
 /// Apresentação inicial: 3 telas + pedido do nome.
@@ -188,7 +189,7 @@ class _ApresentacaoState extends State<Apresentacao> {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: c.ink),
                   ),
                   const Spacer(),
-                  if (!ultimo) TextButton(onPressed: () => _pg.jumpToPage(_total - 1), child: const Text('Pular')),
+                  if (!ultimo) TextButton(onPressed: () => _pg.jumpToPage(_total - 1), child: Text(tr('Pular'))),
                 ],
               ),
             ),
@@ -222,7 +223,7 @@ class _ApresentacaoState extends State<Apresentacao> {
                     child: ListenableBuilder(
                       listenable: _nome,
                       builder: (_, _) =>
-                          FilledButton(onPressed: ultimo && _nome.text.trim().isEmpty ? null : _avancar, child: Text(ultimo ? 'Começar' : 'Continuar')),
+                          FilledButton(onPressed: ultimo && _nome.text.trim().isEmpty ? null : _avancar, child: Text(ultimo ? tr('Começar') : tr('Continuar'))),
                     ),
                   ),
                 ],
@@ -264,15 +265,15 @@ class _ApresentacaoState extends State<Apresentacao> {
         const SizedBox(height: 30),
         IconeQuadro(Icons.waving_hand_rounded, tam: 64, fundo: c.accentSoft),
         const SizedBox(height: 28),
-        const Titulo('Como podemos te chamar?', size: 28),
+        Titulo(tr('Como podemos te chamar?'), size: 28),
         const SizedBox(height: 10),
-        Text('Seu nome aparece nas saudações e no seu perfil.', style: TextStyle(fontSize: 16, height: 1.5, color: c.muted)),
+        Text(tr('Seu nome aparece nas saudações e no seu perfil.'), style: TextStyle(fontSize: 16, height: 1.5, color: c.muted)),
         const SizedBox(height: 26),
         TextField(
           controller: _nome,
           textCapitalization: TextCapitalization.words,
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-          decoration: const InputDecoration(hintText: 'Seu nome', prefixIcon: Icon(Icons.person_outline)),
+          decoration: InputDecoration(hintText: tr('Seu nome'), prefixIcon: Icon(Icons.person_outline)),
           onChanged: (_) => _editou = true,
           onSubmitted: (_) => _avancar(),
         ),
